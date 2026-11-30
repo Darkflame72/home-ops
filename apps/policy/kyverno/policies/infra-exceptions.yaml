@@ -272,6 +272,29 @@ spec:
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
+  name: silo-run-as-root
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      Silo's omnibus image starts an s6 supervisor as root and drops to
+      PUID/PGID, so it cannot run non-root or with a read-only root filesystem
+      (see apps/media/silo/values.yaml). The silo-redis Dragonfly pod is
+      covered by dragonfly-run-as-root instead.
+spec:
+  policyRefs:
+    - name: require-run-as-nonroot
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: silo-workloads
+      expression: >-
+        object.metadata.namespace == 'media' &&
+        object.metadata.name.startsWith('silo-') &&
+        !object.metadata.name.startsWith('silo-redis')
+
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
   name: openebs-localpv-provisioner-run-as-root
   namespace: policy
   annotations:
@@ -365,7 +388,8 @@ spec:
           object.metadata.name.startsWith('bar-assistant-redis') ||
           object.metadata.name.startsWith('harbor-redis'))) ||
         (object.metadata.namespace == 'media' &&
-         object.metadata.name.startsWith('immich-redis'))
+         (object.metadata.name.startsWith('immich-redis') ||
+          object.metadata.name.startsWith('silo-redis')))
 
 ---
 apiVersion: policies.kyverno.io/v1
@@ -579,3 +603,28 @@ spec:
         object.metadata.namespace == 'arc-systems' &&
         object.metadata.name.startsWith('crosscut-runners-') &&
         object.metadata.name.contains('listener')
+
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: otel-collector-contrib-signature-unverified
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      docker.io/otel/opentelemetry-collector-contrib:0.162.0 has the same digest
+      as the upstream GHCR release image (checked 2026-11-30), but its cosign
+      signature is from a personal GitHub account rather than the
+      opentelemetry-collector-releases base-release.yaml workflow the policy
+      expects. Exempted for the observability collector workloads until upstream
+      confirms the signing identity; the policy still applies to other pods.
+spec:
+  policyRefs:
+    - name: verify-image-signatures-otel-collector-contrib
+      kind: ImageValidatingPolicy
+  matchConditions:
+    - name: otel-collector-workloads
+      expression: >-
+        object.metadata.namespace == 'observability' &&
+        (object.metadata.name.startsWith('control-plane-collector') ||
+         object.metadata.name.startsWith('opentelemetry-kube-stack-'))
