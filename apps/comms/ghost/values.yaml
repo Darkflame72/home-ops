@@ -115,7 +115,7 @@ controllers:
         image:
           repository: ghcr.io/tryghost/activitypub
           # renovate: datasource=docker depName=ghcr.io/tryghost/activitypub
-          tag: 1.3.0@sha256:59f0a7470df4ee27b609bd97f4189bf3c6c3f3ecf87f434bbe338fafd5f80070
+          tag: 1.3.1@sha256:710b6ee3a2d329991e854cc569e0c02b9c3acf590b24267f4c0941f49432cca3
         securityContext:
           runAsUser: 1000
           runAsGroup: 1000
