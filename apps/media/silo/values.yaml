@@ -110,9 +110,6 @@ controllers:
           startup:
             enabled: true
             spec:
-              httpGet:
-                path: /api/v1/health
-                port: *port
               failureThreshold: 60
               periodSeconds: 5
         # The omnibus image starts an s6 supervisor as root and drops to PUID/PGID,
