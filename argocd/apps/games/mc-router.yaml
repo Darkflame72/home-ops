@@ -17,7 +17,7 @@ spec:
       ref: repo
     - repoURL: https://itzg.github.io/minecraft-server-charts/
       chart: mc-router
-      targetRevision: 1.5.0
+      targetRevision: 1.5.1
       helm:
         releaseName: mc-router
         valueFiles:
