@@ -16,7 +16,7 @@ spec:
       ref: repo
     - repoURL: ghcr.io/fluent/helm-charts
       chart: fluent-bit
-      targetRevision: 0.58.4
+      targetRevision: 0.59.0
       helm:
         releaseName: fluent-bit
         valueFiles:
