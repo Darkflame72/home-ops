@@ -18,7 +18,7 @@ spec:
       ref: repo
     - repoURL: ghcr.io/grafana/helm-charts
       chart: mimir-distributed
-      targetRevision: 6.2.2
+      targetRevision: 6.2.3
       helm:
         releaseName: mimir
         valueFiles:
