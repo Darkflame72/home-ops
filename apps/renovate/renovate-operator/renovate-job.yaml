@@ -6,7 +6,7 @@ metadata:
 spec:
   schedule: "0 3 * * *"
   # renovate: datasource=docker depName=renovate/renovate
-  image: renovate/renovate:45.4.0@sha256:fee4fdbe137e25cfaa5f4a53f6be4869afae9fd6e32dc94c8855554d8f020f89
+  image: renovate/renovate:45.12.1@sha256:2b85a6298319d2e1261293e00cec9009cbf47915f69828219e7c87c1b861f8ce
   secretRef: renovate-secret
   parallelism: 1
   resources:
