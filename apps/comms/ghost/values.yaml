@@ -46,7 +46,7 @@ controllers:
         image:
           repository: ghcr.io/tryghost/activitypub-migrations
           # renovate: datasource=docker depName=ghcr.io/tryghost/activitypub-migrations
-          tag: 1.3.3@sha256:384c4af29c564c2f1fe6143ea47c7486d38a99b6c466b06322fcb733b9381382
+          tag: 1.3.6@sha256:8eb33c6331d6cc37f6ed95755f1baaebd066e904ffb6670dfa217427807f3d18
         securityContext:
           runAsUser: 1000
           runAsNonRoot: true
