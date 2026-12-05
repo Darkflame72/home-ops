@@ -288,7 +288,7 @@ spec:
     - name: silo-workloads
       expression: >-
         object.metadata.namespace == 'media' &&
-        object.metadata.name.startsWith('silo-') &&
+        (object.metadata.name == 'silo' || object.metadata.name.startsWith('silo-')) &&
         !object.metadata.name.startsWith('silo-redis')
 
 ---
