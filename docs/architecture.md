@@ -1,7 +1,7 @@
 # Architecture
 
 This page is the overview. Each layer has its own page with the details, so facts are only written
-once. For the bootstrap steps, see the [Setup Guide](setup.md).
+once. For the bootstrap steps and the handover to ArgoCD, see the [Setup Guide](setup.md).
 
 ## Layers
 
