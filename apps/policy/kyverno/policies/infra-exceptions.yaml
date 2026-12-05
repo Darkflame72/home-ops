@@ -628,29 +628,3 @@ spec:
         object.metadata.namespace == 'observability' &&
         (object.metadata.name.startsWith('control-plane-collector') ||
          object.metadata.name.startsWith('opentelemetry-kube-stack-'))
-
----
-apiVersion: policies.kyverno.io/v1
-kind: PolicyException
-metadata:
-  name: silo-run-as-root
-  namespace: policy
-  annotations:
-    policies.kyverno.io/description: >-
-      The silo-server image is an omnibus image. Its s6 supervisor starts as
-      root and drops to PUID/PGID (1000) itself, and the container runs with
-      allowPrivilegeEscalation false and drop-ALL capabilities plus a few
-      re-added ones. Forcing runAsNonRoot would crash-loop it. The silo-meilisearch,
-      silo-redis and silo-pg pods are separate and are not excepted.
-spec:
-  policyRefs:
-    - name: require-run-as-nonroot
-      kind: ValidatingPolicy
-  matchConditions:
-    - name: silo-server-workloads
-      expression: >-
-        object.metadata.namespace == 'media' &&
-        object.metadata.name.startsWith('silo-') &&
-        !object.metadata.name.startsWith('silo-meilisearch') &&
-        !object.metadata.name.startsWith('silo-redis') &&
-        !object.metadata.name.startsWith('silo-pg')
