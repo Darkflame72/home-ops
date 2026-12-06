@@ -38,7 +38,7 @@ entries:
   - model: authentik_providers_oauth2.oauth2provider
     id: skills-provider
     identifiers:
-      pk: 90
+      pk: 200
       name: "Provider for skills-mcp"
     attrs:
       # Browser sign-in is a public client using PKCE, so there is no client secret.

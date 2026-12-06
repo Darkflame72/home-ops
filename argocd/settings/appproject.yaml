@@ -21,6 +21,7 @@ spec:
     - ghcr.io/bjw-s-labs/helm
     - ghcr.io/cloudnative-pg/charts
     - ghcr.io/coredns/charts
+    - ghcr.io/exosomatic/charts
     - ghcr.io/external-secrets/charts
     - ghcr.io/falcosecurity/charts
     - ghcr.io/fluent/helm-charts
