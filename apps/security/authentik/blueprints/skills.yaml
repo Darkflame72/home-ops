@@ -44,6 +44,10 @@ entries:
       # Browser sign-in is a public client using PKCE, so there is no client secret.
       client_type: public
       client_id: skills
+      # Without grant_types, Authentik rejects response_type=code as "otherwise malformed".
+      grant_types:
+        - authorization_code
+        - refresh_token
       redirect_uris:
         - matching_mode: strict
           redirect_uri_type: authorization
