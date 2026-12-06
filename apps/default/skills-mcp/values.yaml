@@ -1,12 +1,16 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/exosomatic/skills-mcp/main/charts/skills-mcp/values.schema.json
 image:
   repository: ghcr.io/exosomatic/skills-mcp
-  tag: "0.1.0@sha256:19f741c08c7602ce19a4094aeb43d3c3744099f109d5e7698e348c18fb60de63"
+  tag: "sha-a6c5943"
 
 replicaCount: 1
 
 # Postgres comes from the CNPG Cluster in cluster.yaml. CNPG writes the
 # app credentials into the skills-postgres-app Secret; its `uri` key is DATABASE_URL.
+migrations:
+  # First install runs after the CNPG cluster is created by this app's sync.
+  afterInstall: true
+
 database:
   existingSecret: skills-postgres-app
   existingSecretKey: uri
