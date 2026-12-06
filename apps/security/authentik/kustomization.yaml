@@ -34,5 +34,6 @@ configMapGenerator:
       - blueprints/opencloud.yaml
       - blueprints/kiali.yaml
       - blueprints/argocd.yaml
+      - blueprints/skills.yaml
 generatorOptions:
   disableNameSuffixHash: true

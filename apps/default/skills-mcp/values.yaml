@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/exosomatic/skills-mcp/main/charts/skills-mcp/values.schema.json
+image:
+  repository: ghcr.io/exosomatic/skills-mcp
+  tag: "0.1.0"
+
+replicaCount: 1
+
+# Postgres comes from the CNPG Cluster in cluster.yaml. CNPG writes the
+# app credentials into the skills-postgres-app Secret; its `uri` key is DATABASE_URL.
+database:
+  existingSecret: skills-postgres-app
+  existingSecretKey: uri
+
+postgresql:
+  enabled: false
+
+# No identity provider yet: keys only. bootstrapKey creates the first key on
+# install and prints it once to the migration/bootstrap Job log.
+bootstrapKey:
+  enabled: false
+
+allowedHosts:
+  - skills.darkflame.dev
+
+# Sign-in through Authentik (blueprints/skills.yaml). The provider is a public
+# client with PKCE, so only the encryption key is secret; it comes from the
+# skills-mcp-secret ExternalSecret.
+auth:
+  publicUrl: https://skills.darkflame.dev
+  sessionTtlSeconds: 43200
+  existingSecret: skills-mcp-secret
+  encryptionKeyKey: AUTH_ENCRYPTION_KEY
+  oidc:
+    issuer: https://auth.darkflame.dev/application/o/skills/
+    audience: https://skills.darkflame.dev/mcp
+    clientId: skills
+    scopeClaim: scope
+    readScope: skills:read
+    writeScope: skills:write
+
+content:
+  backend: filesystem
+  filesystem:
+    accessMode: ReadWriteOnce
+    storageClass: openebs-hostpath
+    size: 10Gi
+
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+      sectionName: https
+  hostnames:
+    - skills.darkflame.dev
+  paths:
+    - type: PathPrefix
+      value: /
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

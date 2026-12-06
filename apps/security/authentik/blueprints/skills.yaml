@@ -1,0 +1,87 @@
+version: 1
+metadata:
+  name: skills-mcp
+entries:
+  # Scopes the skills-mcp server checks on JWT access tokens (AUTH_OIDC_READ_SCOPE /
+  # AUTH_OIDC_WRITE_SCOPE, plus the default skills:admin). The expression adds no
+  # claims: the scope only has to be granted and appear in the token's scope claim.
+  - model: authentik_providers_oauth2.scopemapping
+    id: skills-scope-read
+    identifiers:
+      pk: 5b1e6c2a-8d4f-4f3e-9a7b-2c6d0e1f4a01
+      name: "skills-mcp scope: skills:read"
+    attrs:
+      scope_name: skills:read
+      description: Read skills from skills-mcp
+      expression: "return {}"
+
+  - model: authentik_providers_oauth2.scopemapping
+    id: skills-scope-write
+    identifiers:
+      pk: 5b1e6c2a-8d4f-4f3e-9a7b-2c6d0e1f4a02
+      name: "skills-mcp scope: skills:write"
+    attrs:
+      scope_name: skills:write
+      description: Create and change skills in skills-mcp
+      expression: "return {}"
+
+  - model: authentik_providers_oauth2.scopemapping
+    id: skills-scope-admin
+    identifiers:
+      pk: 5b1e6c2a-8d4f-4f3e-9a7b-2c6d0e1f4a03
+      name: "skills-mcp scope: skills:admin"
+    attrs:
+      scope_name: skills:admin
+      description: Manage skills-mcp API keys
+      expression: "return {}"
+
+  - model: authentik_providers_oauth2.oauth2provider
+    id: skills-provider
+    identifiers:
+      pk: 90
+      name: "Provider for skills-mcp"
+    attrs:
+      # Browser sign-in is a public client using PKCE, so there is no client secret.
+      client_type: public
+      client_id: skills
+      redirect_uris:
+        - matching_mode: strict
+          redirect_uri_type: authorization
+          url: "https://skills.darkflame.dev/api/v1/auth/callback"
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-explicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
+      access_token_validity: minutes=5
+      refresh_token_validity: days=30
+      include_claims_in_id_token: true
+      sub_mode: hashed_user_id
+      # Must match AUTH_OIDC_AUDIENCE: the server rejects tokens whose aud differs.
+      audience: "https://skills.darkflame.dev/mcp"
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'openid'"]]
+        - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'email'"]]
+        - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'profile'"]]
+        - !KeyOf skills-scope-read
+        - !KeyOf skills-scope-write
+        - !KeyOf skills-scope-admin
+
+  - model: authentik_core.application
+    id: skills-application
+    identifiers:
+      slug: skills
+    attrs:
+      name: skills-mcp
+      provider: !KeyOf skills-provider
+      policy_engine_mode: any
+
+  # Admins only, matching the other homelab apps. Widen this binding to let other groups sign in.
+  - model: authentik_policies.policybinding
+    identifiers:
+      pk: 0ca8d4ef-7bf3-4966-8e46-d57344c19e1a
+    attrs:
+      target: !KeyOf skills-application
+      group: !Find [authentik_core.group, [name, "authentik Admins"]]
+      order: 0
+      enabled: true
+      negate: false
+      timeout: 30
