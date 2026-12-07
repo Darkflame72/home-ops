@@ -59,8 +59,6 @@ entries:
       refresh_token_validity: days=30
       include_claims_in_id_token: true
       sub_mode: hashed_user_id
-      # Must match AUTH_OIDC_AUDIENCE: the server rejects tokens whose aud differs.
-      audience: "https://skills.darkflame.dev/mcp"
       property_mappings:
         - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'openid'"]]
         - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'email'"]]
