@@ -8,7 +8,7 @@ controllers:
           # Rolling channel (not Production). Per the 9.x.x rolling upgrade guide.
           repository: docker.io/opencloudeu/opencloud-rolling
           # renovate: datasource=docker depName=opencloudeu/opencloud-rolling
-          tag: 9.2.0@sha256:a39e4ec09806703055cbf37bc75be953b9e744a871e7555cc7e2d512a865041a
+          tag: 9.3.0@sha256:3275456e4a1b9a00cf115f6be4ce3cc2a64874bbe91603939019bf9a326fb08f
         # The official image's CMD is just ["server"], which crash-loops with
         # "jwt_secret has not been set properly" unless `opencloud init` has
         # already run against /etc/opencloud. Mirrors the official
