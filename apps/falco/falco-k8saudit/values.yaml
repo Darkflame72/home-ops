@@ -120,6 +120,8 @@ customRules:
           ka.target.name in ("crosscut-db-app", "crosscut-sync-token")) or
         (ka.user.name = "system:serviceaccount:agents:agentgateway" and ka.target.namespace = "agents" and ka.target.name = "agentgateway-proxy-session-key") or
         (ka.user.name = "system:serviceaccount:system-upgrade:tuppr" and ka.target.namespace = "system-upgrade" and ka.target.name = "tuppr-talosconfig") or
+        (ka.user.name = "system:serviceaccount:default:skills-postgres" and ka.target.namespace = "default" and
+          ka.target.name in ("skills-postgres-app", "skills-postgres-ca", "skills-postgres-replication", "skills-postgres-server", "skills-postgres-superuser", "pg-monitor-secret")) or
         ka.user.name = "talos:admin"
     # Helm charts create their own ServiceAccounts, and the kubelet identity performs those creations.
     - macro: user_known_node_serviceaccount_creation
@@ -177,10 +179,14 @@ customRules:
     # controller, observability and the collector image (reviewed 2026-10-24).
     - macro: user_known_otel_daemon_collector
       condition: (ka.user.name = "system:serviceaccount:kube-system:daemon-set-controller" and ka.target.namespace = "observability" and ka.req.pod.containers.image.repository in ("otel/opentelemetry-collector-contrib"))
+    # The Istio CNI DaemonSet mounts the host CNI and netns directories by design. Scoped to the DaemonSet controller,
+    # istio-system and the install-cni image. Only the Sensitive Mount rule uses it (reviewed 2026-12-09).
+    - macro: user_known_istio_cni_daemon
+      condition: (ka.user.name = "system:serviceaccount:kube-system:daemon-set-controller" and ka.target.namespace = "istio-system" and ka.req.pod.containers.image.repository in ("docker.io/istio/install-cni"))
     - rule: Create Sensitive Mount Pod
       override:
         condition: append
-      condition: and not user_known_cilium_pods and not user_known_otel_daemon_collector and not user_known_host_mount_daemons and not user_known_rook_ceph_jobs
+      condition: and not user_known_cilium_pods and not user_known_otel_daemon_collector and not user_known_host_mount_daemons and not user_known_rook_ceph_jobs and not user_known_istio_cni_daemon
     # Rook runs the OSD prepare jobs with the Ceph image, which needs privileged access to the disks.
     - macro: user_known_rook_ceph_jobs
       condition: (ka.user.name = "system:serviceaccount:kube-system:job-controller" and ka.target.namespace = "rook-ceph" and ka.req.pod.containers.image.repository in ("quay.io/ceph/ceph"))

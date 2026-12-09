@@ -78,7 +78,7 @@ customRules:
     - rule: Packet socket created in container
       override:
         condition: append
-      condition: and not (k8s.ns.name = "forgejo-runners" and container.name = "dind" and proc.exepath = "/usr/local/bin/dockerd" and user.uid = 0)
+      condition: and not (k8s.ns.name = "forgejo-runners" and container.name = "dind" and proc.name = "dockerd" and user.uid = 0)
     # ARC runner namespaces are excluded from the syscall rules below at the operator's request (2026-11-19). Runners execute
     # package post-install tooling and build binaries as root by design, and many of their events cannot be attributed to a container.
     # The k8s audit rules (falco-k8saudit) are not changed by this.
@@ -110,6 +110,11 @@ customRules:
       override:
         condition: append
       condition: and not (k8s.ns.name = "default" and container.name = "nextcloud" and proc.name = "sh" and proc.cmdline startswith "sh -c -- command -v -- " and (proc.cmdline contains "libreoffice" or proc.cmdline contains "openoffice"))
+    # bar-assistant's s6 health check runs its data/check script through sh as www-data (reviewed 2026-12-09).
+    - rule: Run shell untrusted
+      override:
+        condition: append
+      condition: and not (k8s.ns.name = "default" and container.name = "api" and k8s.pod.name startswith "bar-assistant-" and user.name = "www-data" and proc.cmdline = "sh ./data/check")
     # initdb runs locale -a through dash while bootstrapping a new Postgres cluster. Pod metadata is missing for this
     # process, so it is scoped to the postgres user, the single-user initdb backend and the exact command (reviewed 2026-11-05).
     - rule: Run shell untrusted
@@ -223,15 +228,16 @@ customRules:
           and proc.exepath = "/gatus-sidecar" and user.uid = 1000 and proc.cmdline startswith "gatus-sidecar") or
         (k8s.ns.name = "system-upgrade" and k8s.pod.name startswith "tuppr-" and container.name = "manager"
           and proc.exepath = "/manager" and user.uid = 65532 and proc.cmdline startswith "manager --log-level=info") or
-        (container.image.repository = "ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar" and proc.exepath = "/manager" and proc.cmdline startswith "manager instance") or
+        (container.image.repository = "ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar" and proc.name = "manager" and proc.cmdline startswith "manager instance") or
         ((k8s.ns.name = "comms" or k8s.ns.name = "default" or k8s.ns.name = "games" or k8s.ns.name = "media" or
           k8s.ns.name = "observability" or k8s.ns.name = "opencloud" or k8s.ns.name = "security") and container.name = "mover"
           and proc.exepath = "/usr/local/bin/kopiur-mover" and proc.cmdline startswith "kopiur-mover")
     # CloudNativePG instance manager serves its status port over a network socket on stdout/stdin (reviewed 2026-11-22).
+    # Matched on the command and container, not the image: CNPG runs in custom images too (e.g. immich-pg18 uses vectorchord) (reviewed 2026-12-09).
     - rule: Redirect STDOUT/STDIN to Network Connection in Container
       override:
         condition: append
-      condition: and not (proc.name = "manager" and proc.cmdline startswith "manager instance run" and container.image.repository = "ghcr.io/cloudnative-pg/postgresql" and user.uid = 26)
+      condition: and not (proc.name = "manager" and proc.cmdline startswith "manager instance run --status-port-tls" and container.name = "postgres" and user.uid = 26)
     # Rook-Ceph sidecars run scripted bash loops: the toolbox config watcher and the logrotate loop (reviewed 2026-11-22).
     - rule: Terminal shell in container
       override:
