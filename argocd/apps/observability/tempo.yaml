@@ -18,7 +18,7 @@ spec:
       ref: repo
     - repoURL: ghcr.io/grafana-community/helm-charts
       chart: tempo
-      targetRevision: 3.2.1
+      targetRevision: 3.2.2
       helm:
         releaseName: tempo
         valueFiles:
