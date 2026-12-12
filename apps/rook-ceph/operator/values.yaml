@@ -1,7 +1,4 @@
 # No yaml-language-server schema available: rook/rook-ceph (no values.schema.json)
-csi:
-  serviceMonitor:
-    enabled: true
 image:
   repository: ghcr.io/rook/ceph
 monitoring:
