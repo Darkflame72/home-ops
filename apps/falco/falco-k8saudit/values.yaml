@@ -75,6 +75,8 @@ customRules:
       condition: (ka.user.name = "system:serviceaccount:observability:kiali" and ka.target.namespace = "istio-system")
     # Kopia backups read application secrets in the namespaces they back up. The crosscut-db CloudNativePG ServiceAccount
     # reads its Barman Cloud backup secret through its own RoleBinding (reviewed 2026-11-19).
+    # Argo CD reads these managed Secret resources while serving app state. Keep the exception
+    # limited to this service account, the observed namespaces and the observed names (reviewed 2026-12-12).
     - macro: user_known_secret_get_activities
       condition: >
         (ka.user.name = "system:serviceaccount:observability:grafana-operator" and ka.target.namespace = "observability") or
@@ -118,8 +120,6 @@ customRules:
           ka.target.name in ("cnpg-backup-secret", "crosscut-db-server", "crosscut-db-replication", "crosscut-db-ca", "crosscut-db-app", "pg-monitor-secret")) or
         (ka.user.name = "system:serviceaccount:crosscut-dev:crosscut-db-reader" and ka.target.namespace = "crosscut-dev" and
           ka.target.name in ("crosscut-db-app", "crosscut-sync-token")) or
-        # Argo CD reads these managed Secret resources while serving app state. Keep the exception
-        # limited to this service account, the observed namespaces and the observed names (reviewed 2026-12-12).
         (ka.user.name = "system:serviceaccount:argocd:argocd-server" and ka.target.namespace = "games" and
           ka.target.name in ("minecraft-curseforge", "minecraft-discordsrv-config", "minecraft-rcon")) or
         (ka.user.name = "system:serviceaccount:argocd:argocd-server" and ka.target.namespace = "rook-ceph" and
