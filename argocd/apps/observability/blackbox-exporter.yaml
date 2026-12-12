@@ -17,7 +17,7 @@ spec:
       ref: repo
     - repoURL: ghcr.io/prometheus-community/charts
       chart: prometheus-blackbox-exporter
-      targetRevision: 12.1.0
+      targetRevision: 12.1.1
       helm:
         releaseName: blackbox-exporter
         valueFiles:
