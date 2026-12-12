@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/exosomatic/skills-mcp/main/charts/skills-mcp/values.schema.json
 image:
   repository: ghcr.io/exosomatic/skills-mcp
-  tag: "sha-4f302d7"
+  tag: "sha-be5d01b"
 
 replicaCount: 1
 
@@ -48,6 +48,20 @@ content:
     accessMode: ReadWriteOnce
     storageClass: openebs-hostpath
     size: 10Gi
+
+# Keep the Rook-Ceph operating skill in Git and publish it into the service after each chart upgrade.
+# Pruning stays disabled so the sync job cannot remove skills created through the UI/API.
+skills:
+  sync:
+    enabled: true
+    prefix: ""
+    prune: false
+    revision: "dea2271ef6a246a82b1bf5e8a777dc271e3ce009c1ec9ea29dc8f2331a0d56e2"
+    sources:
+      - configMap: skills-mcp-rook-ceph-upgrade
+        items:
+          - key: SKILL.md
+            path: rook-ceph-upgrade/SKILL.md
 
 httpRoute:
   enabled: true

@@ -4,3 +4,9 @@ kind: Kustomization
 resources:
   - ./cluster.yaml
   - ./external-secret.yaml
+configMapGenerator:
+  - name: skills-mcp-rook-ceph-upgrade
+    files:
+      - SKILL.md=skills/rook-ceph-upgrade/SKILL.md
+    options:
+      disableNameSuffixHash: true

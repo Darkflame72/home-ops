@@ -17,7 +17,7 @@ spec:
       ref: repo
     - repoURL: ghcr.io/exosomatic/charts
       chart: skills-mcp
-      targetRevision: 0.1.0-sha-4f302d7
+      targetRevision: 0.1.0-sha-be5d01b
       helm:
         releaseName: skills-mcp
         valueFiles:

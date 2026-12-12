@@ -52,6 +52,10 @@ entries:
         - matching_mode: strict
           redirect_uri_type: authorization
           url: "https://skills.darkflame.dev/api/v1/auth/callback"
+        # Codex uses a loopback callback with a server-specific path and a port selected at login.
+        - matching_mode: regex
+          redirect_uri_type: authorization
+          url: '^http://127\.0\.0\.1(:[0-9]+)?/callback(/[A-Za-z0-9_-]+)?$'
         # Local test client for the bearer path (PKCE, fixed port).
         - matching_mode: strict
           redirect_uri_type: authorization
