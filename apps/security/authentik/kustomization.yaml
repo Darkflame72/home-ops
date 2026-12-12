@@ -17,7 +17,6 @@ configMapGenerator:
       - blueprints/00-groups.yaml
       - blueprints/01-access-control.yaml
       - blueprints/bar-assistant.yaml
-      - blueprints/device-code-flow.yaml
       - blueprints/recovery.yaml
       - blueprints/silo.yaml
       - blueprints/forgejo.yaml

@@ -586,28 +586,6 @@ spec:
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
-  name: arc-crosscut-listener
-  namespace: policy
-  annotations:
-    policies.kyverno.io/description: >-
-      The ARC scale-set listener pod is created by the gha runner scale-set controller and
-      runs as root in its generated spec. Its resources are set through listenerTemplate in
-      apps/arc/crosscut-runners. Pinned to the crosscut-runners listener pod.
-spec:
-  policyRefs:
-    - name: require-run-as-nonroot
-      kind: ValidatingPolicy
-  matchConditions:
-    - name: crosscut-listener
-      expression: >-
-        object.metadata.namespace == 'arc-systems' &&
-        object.metadata.name.startsWith('crosscut-runners-') &&
-        object.metadata.name.contains('listener')
-
----
-apiVersion: policies.kyverno.io/v1
-kind: PolicyException
-metadata:
   name: otel-collector-contrib-signature-unverified
   namespace: policy
   annotations:

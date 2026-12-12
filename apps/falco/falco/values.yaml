@@ -22,7 +22,6 @@ driver:
 customRules:
   customized-local-rules.yaml: |-
     # Expected node-level behaviour, not alerted on (reviewed 2026-10-21).
-    # ARC runner jobs execute test binaries they just compiled in their workspace (crosscut cargo-nextest), reviewed 2026-10-24.
     # Containerd runs these CNI plugins when pods start.
     # Forgejo runner jobs run in containers started by the dind daemon, which Falco cannot attribute to a
     # Kubernetes namespace or container name. Scoped by job workspace and toolcache binaries instead (reviewed 2026-10-22).
@@ -126,7 +125,6 @@ customRules:
     # Scoped to the sidecar image, binary and command line. Comments must stay outside the folded condition block.
     - macro: user_known_contact_k8s_api_server_activities
       condition: >
-        (k8s.ns.name = "crosscut-dev" and proc.exepath = "/usr/local/bin/crosscut-sync" and proc.name = "tokio-rt-worker") or
         (k8s.ns.name = "argo-rollouts" and proc.exepath = "/bin/rollouts-controller") or
         (k8s.ns.name = "policy" and proc.exepath = "/ko-app/kyverno-init") or
         (k8s.ns.name = "external-secrets" and proc.exepath = "/usr/bin/external-secrets") or
@@ -139,9 +137,6 @@ customRules:
         (k8s.ns.name = "games" and proc.exepath = "/mc-router") or
         (k8s.ns.name = "network" and proc.exepath = "/usr/local/bin/envoy-gateway") or
         (container.image.repository = "ghcr.io/cloudnative-pg/postgresql" and proc.exepath = "/controller/manager") or
-        (k8s.ns.name = "crosscut-dev" and proc.exepath = "/usr/local/bin/crosscut-sync" and proc.cmdline startswith "crosscut-sync serve") or
-        (k8s.ns.name = "crosscut-dev" and k8s.pod.name startswith "crosscut-worker-" and container.name = "worker"
-          and proc.exepath = "/usr/local/bin/crosscut-worker" and user.uid = 65532 and proc.cmdline startswith "crosscut-worker") or
         (k8s.ns.name = "argocd" and k8s.pod.name startswith "argocd-notifications-controller-" and container.name = "notifications-controller"
           and proc.exepath = "/usr/local/bin/argocd" and user.uid = 999 and proc.cmdline startswith "argocd-notifica") or
         (k8s.ns.name = "observability" and container.name = "sync" and proc.name = "kubectl"

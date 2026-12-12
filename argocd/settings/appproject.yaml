@@ -11,7 +11,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: '0'
 spec:
-  description: Applications reconciled from home-ops (and home-ops-private)
+  description: Applications reconciled from home-ops
   sourceRepos:
     - code.forgejo.org/forgejo-helm
     - cr.agentgateway.dev/charts
@@ -42,9 +42,7 @@ spec:
     - ghcr.io/rook
     - ghcr.io/spegel-org/helm-charts
     - ghcr.io/stakater/charts
-    - harbor.darkflame.dev/crosscut/charts
     - https://cloudnative-pg.github.io/charts
-    - https://github.com/Darkflame72/home-ops-private.git
     - https://github.com/Darkflame72/home-ops.git
     - https://helm.goharbor.io
     - https://itzg.github.io/minecraft-server-charts/

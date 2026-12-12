@@ -73,8 +73,6 @@ customRules:
       items: ["talos:admin"]
     - macro: user_known_portforward_activities
       condition: (ka.user.name = "system:serviceaccount:observability:kiali" and ka.target.namespace = "istio-system")
-    # Kopia backups read application secrets in the namespaces they back up. The crosscut-db CloudNativePG ServiceAccount
-    # reads its Barman Cloud backup secret through its own RoleBinding (reviewed 2026-11-19).
     # Argo CD reads these managed Secret resources while serving app state. Keep the exception
     # limited to this service account, the observed namespaces and the observed names (reviewed 2026-12-12).
     - macro: user_known_secret_get_activities
@@ -91,7 +89,7 @@ customRules:
         (ka.user.name = "system:serviceaccount:kopiur-system:kopiur" and
           ka.target.namespace in ("kopiur-system", "comms", "default", "opencloud", "media", "games", "observability", "security", "renovate")) or
         (ka.user.name = "system:serviceaccount:external-secrets:external-secrets" and
-          ka.target.namespace in ("external-secrets", "default", "media", "security", "observability", "agents", "argocd", "comms", "renovate", "network", "games", "opencloud", "cert-manager", "rook-ceph", "kube-system", "kopiur-system", "forgejo-runners", "database", "arc-runners", "crosscut-dev")) or
+          ka.target.namespace in ("external-secrets", "default", "media", "security", "observability", "agents", "argocd", "comms", "renovate", "network", "games", "opencloud", "cert-manager", "rook-ceph", "kube-system", "kopiur-system", "forgejo-runners", "database", "arc-runners")) or
         (ka.user.name = "system:serviceaccount:observability:policy-reporter-ui" and ka.target.namespace = "observability") or
         (ka.user.name = "system:serviceaccount:network:envoy-gateway-gateway-helm-certgen" and ka.target.namespace = "network") or
         (ka.user.name = "system:serviceaccount:network:envoy-gateway" and ka.target.namespace = "network") or
@@ -116,10 +114,6 @@ customRules:
         (ka.user.name = "system:serviceaccount:comms:gotosocial-postgres" and ka.target.namespace = "comms") or
         (ka.user.name = "system:serviceaccount:security:vaultwarden-postgres" and ka.target.namespace = "security") or
         (ka.user.name = "system:serviceaccount:observability:phoenix-postgres" and ka.target.namespace = "observability") or
-        (ka.user.name = "system:serviceaccount:crosscut-dev:crosscut-db" and ka.target.namespace = "crosscut-dev" and
-          ka.target.name in ("cnpg-backup-secret", "crosscut-db-server", "crosscut-db-replication", "crosscut-db-ca", "crosscut-db-app", "pg-monitor-secret")) or
-        (ka.user.name = "system:serviceaccount:crosscut-dev:crosscut-db-reader" and ka.target.namespace = "crosscut-dev" and
-          ka.target.name in ("crosscut-db-app", "crosscut-sync-token")) or
         (ka.user.name = "system:serviceaccount:argocd:argocd-server" and ka.target.namespace = "games" and
           ka.target.name in ("minecraft-curseforge", "minecraft-discordsrv-config", "minecraft-rcon")) or
         (ka.user.name = "system:serviceaccount:argocd:argocd-server" and ka.target.namespace = "rook-ceph" and

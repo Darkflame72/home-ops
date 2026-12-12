@@ -4,6 +4,5 @@ kind: Kustomization
 resources:
   - ./appproject.yaml
   - ./applications.yaml
-  - ./private-apps.yaml
   - ./repositories.yaml
   - ./settings.yaml
