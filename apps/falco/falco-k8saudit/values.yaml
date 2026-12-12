@@ -118,7 +118,14 @@ customRules:
           ka.target.name in ("cnpg-backup-secret", "crosscut-db-server", "crosscut-db-replication", "crosscut-db-ca", "crosscut-db-app", "pg-monitor-secret")) or
         (ka.user.name = "system:serviceaccount:crosscut-dev:crosscut-db-reader" and ka.target.namespace = "crosscut-dev" and
           ka.target.name in ("crosscut-db-app", "crosscut-sync-token")) or
+        # Argo CD reads these managed Secret resources while serving app state. Keep the exception
+        # limited to this service account, the observed namespaces and the observed names (reviewed 2026-12-12).
+        (ka.user.name = "system:serviceaccount:argocd:argocd-server" and ka.target.namespace = "games" and
+          ka.target.name in ("minecraft-curseforge", "minecraft-discordsrv-config", "minecraft-rcon")) or
+        (ka.user.name = "system:serviceaccount:argocd:argocd-server" and ka.target.namespace = "rook-ceph" and
+          ka.target.name in ("cluster-peer-token-rook-ceph", "rook-ceph-admin-keyring", "rook-ceph-config", "rook-ceph-crash-collector-keyring", "rook-ceph-dashboard-password", "rook-ceph-exporter-keyring", "rook-ceph-mgr-a-keyring", "rook-ceph-mgr-b-keyring", "rook-ceph-mon", "rook-ceph-mons-keyring", "rook-ceph-rgw-ceph-objectstore-a-keyring", "rook-csi-cephfs-node", "rook-csi-cephfs-provisioner", "rook-csi-rbd-node", "rook-csi-rbd-provisioner")) or
         (ka.user.name = "system:serviceaccount:agents:agentgateway" and ka.target.namespace = "agents" and ka.target.name = "agentgateway-proxy-session-key") or
+        (ka.user.name = "system:serviceaccount:agents:agentgateway" and ka.target.namespace = "agents" and ka.target.name = "kgateway-xds-cert") or
         (ka.user.name = "system:serviceaccount:system-upgrade:tuppr" and ka.target.namespace = "system-upgrade" and ka.target.name = "tuppr-talosconfig") or
         (ka.user.name = "system:serviceaccount:default:skills-postgres" and ka.target.namespace = "default" and
           ka.target.name in ("skills-postgres-app", "skills-postgres-ca", "skills-postgres-replication", "skills-postgres-server", "skills-postgres-superuser", "pg-monitor-secret")) or
@@ -148,10 +155,15 @@ customRules:
     # every node restart (reviewed 2026-10-25).
     - macro: user_known_kube_system_controller_pods
       condition: (ka.user.name in ("system:serviceaccount:kube-system:replicaset-controller", "system:serviceaccount:kube-system:daemon-set-controller") and ka.target.namespace = "kube-system")
+    # Kubelet recreates the scheduler and controller-manager static pods during the Kubernetes version rollout.
+    # Keep this limited to those two control-plane images and the node identity (reviewed 2026-12-12).
+    - macro: user_known_kubelet_control_plane_pods
+      condition: (ka.user.name startswith "system:node:" and ka.target.namespace = "kube-system" and
+        ka.req.pod.containers.image.repository in ("registry.k8s.io/kube-scheduler", "registry.k8s.io/kube-controller-manager"))
     - rule: Pod Created in Kube Namespace
       override:
         condition: append
-      condition: and not user_known_descheduler_pods and not user_known_kube_system_controller_pods
+      condition: and not user_known_descheduler_pods and not user_known_kube_system_controller_pods and not user_known_kubelet_control_plane_pods
     # The Cilium DaemonSet and its operator create hostNetwork pods and mount host paths on every rollout.
     - macro: user_known_cilium_pods
       condition: >
@@ -195,10 +207,15 @@ customRules:
         condition: append
       condition: and not user_known_rook_ceph_jobs and not user_known_rook_ceph_hostnetwork and not (ka.user.name = "system:serviceaccount:kube-system:daemon-set-controller" and ka.target.namespace = "rook-ceph")
     # The node-exporter DaemonSet runs in the host PID namespace by design (reviewed 2026-10-25).
+    # Rook-Ceph's CSI node DaemonSet uses hostPID for node-level volume operations. Match only its images,
+    # namespace and DaemonSet controller (reviewed 2026-12-12).
+    - macro: user_known_rook_ceph_csi_hostpid
+      condition: (ka.user.name = "system:serviceaccount:kube-system:daemon-set-controller" and ka.target.namespace = "rook-ceph" and
+        ka.req.pod.containers.image.repository in ("quay.io/cephcsi/cephcsi", "registry.k8s.io/sig-storage/csi-node-driver-registrar"))
     - rule: Create HostPid Pod
       override:
         condition: append
-      condition: and not user_known_host_mount_daemons
+      condition: and not user_known_host_mount_daemons and not user_known_rook_ceph_csi_hostpid
     # The OpenEBS local-PV provisioner starts privileged linux-utils helper pods for volume operations.
     - macro: user_known_openebs_privileged_helpers
       condition: (ka.user.name = "system:serviceaccount:openebs-system:openebs-localpv-provisioner" and ka.req.pod.containers.image.repository in ("quay.io/openebs/linux-utils"))
