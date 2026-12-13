@@ -12,7 +12,7 @@ opentelemetry-operator:
       istio.io/dataplane-mode: none
     collectorImage:
       repository: ghcr.io/darkflame72/otel-collector
-      tag: "0.167.0-r1@sha256:399d2c97e24b2dee56110810c1f2e0fbaf9be582348b66fbe6232d462f7875ad"
+      tag: "0.167.0-r1@sha256:5b00849a53ae14d502fed2dac27e0f4b6fc67a01e9e23b6d4718304e8cdd227a"
     resources:
       requests:
         cpu: 10m
@@ -60,7 +60,7 @@ prometheus-node-exporter:
 defaultCRConfig:
   image:
     repository: ghcr.io/darkflame72/otel-collector
-    tag: "0.167.0-r1@sha256:399d2c97e24b2dee56110810c1f2e0fbaf9be582348b66fbe6232d462f7875ad"
+    tag: "0.167.0-r1@sha256:5b00849a53ae14d502fed2dac27e0f4b6fc67a01e9e23b6d4718304e8cdd227a"
   config:
     exporters:
       otlp_http/mimir:
