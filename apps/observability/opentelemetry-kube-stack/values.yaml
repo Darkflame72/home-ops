@@ -429,7 +429,6 @@ collectors:
     # existing Deployment can become a StatefulSet and get its queue volume.
     annotations:
       argocd.argoproj.io/sync-options: Force=true,Replace=true
-      argocd.argoproj.io/compare-options: ServerSideDiff=false
     volumeMounts:
       - name: otel-storage
         mountPath: /var/lib/otelcol
@@ -574,7 +573,6 @@ collectors:
     replicas: 2
     annotations:
       argocd.argoproj.io/sync-options: Force=true,Replace=true
-      argocd.argoproj.io/compare-options: ServerSideDiff=false
     volumeMounts:
       - name: otel-storage
         mountPath: /var/lib/otelcol
