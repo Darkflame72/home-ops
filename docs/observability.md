@@ -64,11 +64,23 @@ flowchart LR
 | Cluster       | StatefulSet, 1 replica      | Cluster-wide metrics and events, NAS scraping, CNPG PostgreSQL      |
 | Daemon        | DaemonSet, every node       | Node and pod metrics, container logs, audit logs, OTLP intake       |
 | Control-plane | DaemonSet, control nodes    | etcd metrics from loopback (host network)                           |
-| Ingress       | Deployment, 2 replicas      | OTLP/HTTP from outside the cluster, behind a bearer token           |
-| Gateway       | Deployment, 1 replica       | Tail sampling of traces, the only path to storage and Phoenix       |
+| Ingress       | StatefulSet, 2 replicas     | OTLP/HTTP from outside the cluster, behind a bearer token           |
+| Gateway       | StatefulSet, 1 replica      | Tail sampling of traces, the only path to storage and Phoenix       |
 
 Only the gateway holds the storage endpoints and the Phoenix admin token. Every other collector exports
 to `opentelemetry-kube-stack-gateway-collector` on port 4317.
+
+The custom Collector image is pinned at `0.167.0`. Renovate updates its components and image pins
+together; the build workflow publishes the image after merge. The `filter` processor handles audit
+and AI-span rules.
+
+Exporters use file-backed queues with retries and batching. The cluster, gateway and ingress store
+queues on Ceph PVCs. The daemon and control-plane collectors use `emptyDir`, so their queues and audit
+log checkpoints survive container restarts but not pod replacement. Watch
+`otelcol_exporter_queue_size` and `otelcol_exporter_queue_capacity` during backend outages. Mimir
+promotes `k8s.volume.name` so volume metrics remain distinct.
+
+Collectors run non-root with read-only root filesystems and store queue data on mounted volumes.
 
 ## PostgreSQL (CNPG)
 
@@ -108,7 +120,8 @@ Nothing here is per cluster. Three pieces make every CNPG cluster monitored auto
 - **Collector self-telemetry** is scraped from port 8888 on every collector. The `OtelExporterSendFailing`
   and `OtelReceiverRefusing` alerts fire when a collector drops data. They do not cover samples that
   Mimir rejects with a partial success (out-of-order or duplicate timestamps). Those show up in Mimir's
-  `cortex_discarded_samples_total`.
+  `cortex_discarded_samples_total`. Queue pressure is visible in `otelcol_exporter_queue_size` and
+  `otelcol_exporter_queue_capacity`.
 - **Observability targets** are watched by `ObservabilityTargetDown`, which fires when a Mimir, Loki,
   Tempo, or Kiali scrape target stays down for 5 minutes.
 - **Watchdog** is an always-firing heartbeat. An external monitor should alert when it stops arriving.

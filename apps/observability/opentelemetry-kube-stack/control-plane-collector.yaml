@@ -17,10 +17,13 @@ metadata:
   namespace: observability
 spec:
   mode: daemonset
+  image: ghcr.io/darkflame72/otel-collector:0.167.0
   hostNetwork: true
   nodeSelector:
     node-role.kubernetes.io/control-plane: ""
   env:
+    - name: GOMEMLIMIT
+      value: 205MiB
     - name: NODE_NAME
       valueFrom:
         fieldRef:
@@ -31,6 +34,8 @@ spec:
     runAsNonRoot: true
     runAsUser: 65534
     runAsGroup: 65534
+    fsGroup: 65534
+    fsGroupChangePolicy: OnRootMismatch
     seccompProfile:
       type: RuntimeDefault
   securityContext:
@@ -42,10 +47,15 @@ spec:
     - name: audit-log
       hostPath:
         path: /var/log/audit/kube
+    - name: otel-storage
+      emptyDir:
+        sizeLimit: 1Gi
   volumeMounts:
     - name: audit-log
       mountPath: /var/log/audit/kube
       readOnly: true
+    - name: otel-storage
+      mountPath: /var/lib/otelcol
   podAnnotations:
     # Self-telemetry on :8888, picked up by the daemon's annotation scrape.
     prometheus.io/scrape: "true"
@@ -75,6 +85,7 @@ spec:
           - /var/log/audit/kube/kube-apiserver.log
         # Only new lines after a fresh start, matching the Fluent Bit shipper.
         start_at: end
+        storage: file_storage
         # Each line is one JSON audit event. Parsed fields become attributes, so they can be
         # filtered and queried in Loki; the raw JSON stays in the log body.
         operators:
@@ -86,7 +97,6 @@ spec:
         check_interval: 1s
         limit_percentage: 75
         spike_limit_percentage: 15
-      batch: {}
       # Same noise cuts as the Fluent Bit shipper: lease and event churn, health probes, and
       # Kyverno's own API traffic (trusted, and about half the volume). Secret and RBAC events
       # are kept.
@@ -108,16 +118,31 @@ spec:
         endpoint: opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local:4317
         tls:
           insecure: true
+        sending_queue:
+          storage: file_storage
+          queue_size: 5000
+          block_on_overflow: true
+          batch:
+            enabled: true
+            sizer: items
+            min_size: 1000
+            flush_timeout: 1s
+        retry_on_failure:
+          max_elapsed_time: 0s
     extensions:
       health_check: {}
+      file_storage:
+        directory: /var/lib/otelcol/storage
+        create_directory: true
+        max_size: 268435456
     service:
-      extensions: [health_check]
+      extensions: [health_check, file_storage]
       pipelines:
         metrics:
           receivers: [prometheus]
-          processors: [memory_limiter, batch]
+          processors: [memory_limiter]
           exporters: [otlp/gateway]
         logs/audit:
           receivers: [filelog/audit]
-          processors: [memory_limiter, filter/audit, resource/audit, batch]
+          processors: [memory_limiter, filter/audit, resource/audit]
           exporters: [otlp/gateway]

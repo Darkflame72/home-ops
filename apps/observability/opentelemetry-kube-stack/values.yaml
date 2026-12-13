@@ -11,7 +11,8 @@ opentelemetry-operator:
     podLabels:
       istio.io/dataplane-mode: none
     collectorImage:
-      repository: otel/opentelemetry-collector-contrib
+      repository: ghcr.io/darkflame72/otel-collector
+      tag: "0.167.0"
     resources:
       requests:
         cpu: 10m
@@ -57,20 +58,40 @@ prometheus-node-exporter:
       memory: 192Mi
 
 defaultCRConfig:
+  image:
+    repository: ghcr.io/darkflame72/otel-collector
+    tag: "0.167.0"
   config:
     exporters:
       otlp_http/mimir:
         endpoint: http://mimir-gateway.observability.svc.cluster.local/otlp
         tls:
           insecure: true
+        sending_queue: &persistent_queue
+          storage: file_storage
+          queue_size: 5000
+          block_on_overflow: true
+          batch:
+            enabled: true
+            sizer: items
+            min_size: 1000
+            flush_timeout: 1s
+        retry_on_failure:
+          max_elapsed_time: 0s
       otlp_http/loki:
         endpoint: http://loki-gateway.observability.svc.cluster.local/otlp
         tls:
           insecure: true
+        sending_queue: *persistent_queue
+        retry_on_failure:
+          max_elapsed_time: 0s
       otlp/tempo:
         endpoint: tempo.observability.svc.cluster.local:4317
         tls:
           insecure: true
+        sending_queue: *persistent_queue
+        retry_on_failure:
+          max_elapsed_time: 0s
       # Every collector sends its signals here. The gateway is the only
       # component that talks to storage: tail_sampling sees whole traces
       # before anything reaches Tempo.
@@ -78,6 +99,24 @@ defaultCRConfig:
         endpoint: opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local:4317
         tls:
           insecure: true
+        sending_queue:
+          storage: file_storage
+          queue_size: 5000
+          block_on_overflow: true
+          batch:
+            enabled: true
+            sizer: items
+            min_size: 1000
+            flush_timeout: 1s
+        retry_on_failure:
+          max_elapsed_time: 0s
+    processors:
+      batch: null
+    extensions:
+      file_storage:
+        directory: /var/lib/otelcol/storage
+        create_directory: true
+        max_size: 268435456
 
 # Single daemonset collector handles all signals.
 # clusterMetrics and kubernetesEvents use the leader election extension to run only on one node.
@@ -86,6 +125,18 @@ collectors:
     enabled: true
     mode: statefulset
     replicas: 1
+    volumeMounts:
+      - name: otel-storage
+        mountPath: /var/lib/otelcol
+    volumeClaimTemplates:
+      - metadata:
+          name: otel-storage
+        spec:
+          accessModes: [ReadWriteOnce]
+          storageClassName: ceph-block
+          resources:
+            requests:
+              storage: 2Gi
     presets:
       clusterMetrics:
         enabled: true
@@ -93,6 +144,8 @@ collectors:
         enabled: true
     podSecurityContext:
       runAsNonRoot: true
+      fsGroup: 10001
+      fsGroupChangePolicy: OnRootMismatch
       seccompProfile:
         type: RuntimeDefault
     securityContext:
@@ -107,6 +160,8 @@ collectors:
     # Password for the otel_monitor role (pg-monitor-secret, see apps/database/cloudnative-pg).
     # Optional, so a missing secret leaves the postgres receivers failing, not the collector down.
     env:
+      - name: GOMEMLIMIT
+        value: 1228MiB
       - name: PG_MONITOR_PASSWORD
         valueFrom:
           secretKeyRef:
@@ -228,9 +283,6 @@ collectors:
             - context: datapoint
               statements:
                 - set(attributes["cluster"], "home")
-        batch:
-          send_batch_size: 1000
-          timeout: 1s
         # Copies the CNPG cluster name out of the -rw host (server.address) onto each datapoint or log,
         # since resource attributes are not promoted to labels in Mimir. Only the postgres pipelines use these.
         transform/pg_cluster:
@@ -246,26 +298,28 @@ collectors:
       service:
         # Both leader-election extensions: the events receiver fails to start
         # unless its own extension is listed here.
-        extensions: [k8s_leader_elector/k8s_cluster, k8s_leader_elector/k8s_objects, k8s_observer]
+        extensions: [k8s_leader_elector/k8s_cluster, k8s_leader_elector/k8s_objects, k8s_observer, file_storage]
         pipelines:
           metrics:
-            processors: [memory_limiter, transform/cluster_label, batch]
+            processors: [memory_limiter, transform/cluster_label]
             exporters: [otlp/gateway]
           # kubernetesEvents preset receiver. Without this pipeline the events
           # are read and then dropped. Its leader-election extension must be
           # listed too, or the collector fails to start.
           logs:
-            processors: [memory_limiter, batch]
+            processors: [memory_limiter]
             exporters: [otlp/gateway]
           # CNPG PostgreSQL metrics, all clusters. Same cluster-level label as the rest.
           metrics/postgres:
             receivers: [receiver_creator/cnpg]
-            processors: [memory_limiter, transform/pg_cluster, transform/cluster_label, batch]
+            processors: [memory_limiter, transform/pg_cluster, transform/cluster_label]
             exporters: [otlp/gateway]
   daemon:
     # Same pod security as the gateway and control-plane collectors, which already run non-root.
     podSecurityContext:
       runAsNonRoot: true
+      fsGroup: 10001
+      fsGroupChangePolicy: OnRootMismatch
       seccompProfile:
         type: RuntimeDefault
     securityContext:
@@ -273,6 +327,16 @@ collectors:
       readOnlyRootFilesystem: true
       capabilities:
         drop: ["ALL"]
+    volumes:
+      - name: otel-storage
+        emptyDir:
+          sizeLimit: 2Gi
+    volumeMounts:
+      - name: otel-storage
+        mountPath: /var/lib/otelcol
+    env:
+      - name: GOMEMLIMIT
+        value: 256MiB
     # Presets replace the chart's default daemon_scrape_configs.yaml (they are
     # mutually exclusive with it). They cover the same three jobs: node-exporter,
     # cAdvisor on the kubelet, and annotation-based pod scraping.
@@ -298,20 +362,14 @@ collectors:
                   min_time: 10s
                   permit_without_stream: true
       processors:
+        # Batching is configured on exporter queues.
+        batch: null
         # Every other pipeline in this file has one; the daemon metrics pipeline
         # was the only one without it, and it runs under a 320Mi limit.
         memory_limiter:
           check_interval: 1s
           limit_percentage: 75
           spike_limit_percentage: 15
-        # Kubelet volume metrics collapse into one series per pod, because the
-        # volume name never reaches Mimir as a label. Mimir rejects the
-        # conflicting samples, and the value it keeps is arbitrary. Drop them.
-        filter/volume_inodes:
-          error_mode: ignore
-          metrics:
-            metric:
-              - 'name == "k8s.volume.inodes" or name == "k8s.volume.inodes.free" or name == "k8s.volume.inodes.used" or name == "k8s.volume.available" or name == "k8s.volume.capacity"'
         # Same label as the cluster collector, so daemon series join with the
         # cluster-scoped rules (e.g. CephNodeDiskspaceWarning on(cluster, instance)).
         transform/cluster_label:
@@ -320,18 +378,17 @@ collectors:
               statements:
                 - set(attributes["cluster"], "home")
       service:
+        extensions: [file_storage]
         pipelines:
           traces:
             # Sampling happens tail-side in the gateway, not here.
-            processors: [memory_limiter, batch]
+            processors: [memory_limiter, k8s_attributes]
             exporters: [otlp/gateway]
           metrics:
-            # Presets' processors listed explicitly so the volume filter runs
-            # first; keep this list in sync with the enabled presets.
-            processors: [memory_limiter, filter/volume_inodes, transform/cluster_label, k8s_attributes, resource_detection/env, resource/hostname, batch]
+            processors: [memory_limiter, transform/cluster_label, k8s_attributes, resource_detection/env, resource/hostname]
             exporters: [otlp/gateway]
           logs:
-            processors: [memory_limiter, batch]
+            processors: [memory_limiter, k8s_attributes]
             exporters: [otlp/gateway]
     presets:
       # host_metrics (system_*) and kubelet_stats (k8s_*) duplicate node-exporter
@@ -366,8 +423,23 @@ collectors:
   gateway:
     enabled: true
     suffix: gateway
+    mode: statefulset
     replicas: 1
+    volumeMounts:
+      - name: otel-storage
+        mountPath: /var/lib/otelcol
+    volumeClaimTemplates:
+      - metadata:
+          name: otel-storage
+        spec:
+          accessModes: [ReadWriteOnce]
+          storageClassName: ceph-block
+          resources:
+            requests:
+              storage: 4Gi
     podSecurityContext:
+      fsGroup: 10001
+      fsGroupChangePolicy: OnRootMismatch
       runAsNonRoot: true
       seccompProfile:
         type: RuntimeDefault
@@ -382,6 +454,8 @@ collectors:
     # Now the single path to storage for every signal from every collector, so it
     # is sized for the combined load. Re-check against its self-telemetry after rollout.
     env:
+      - name: GOMEMLIMIT
+        value: 2048MiB
       - name: PHOENIX_ADMIN_SECRET
         valueFrom:
           secretKeyRef:
@@ -441,9 +515,6 @@ collectors:
               type: probabilistic
               probabilistic:
                 sampling_percentage: 10
-        batch:
-          send_batch_size: 1000
-          timeout: 1s
       exporters:
         # Phoenix is only reachable from the gateway, which is the only collector
         # that mounts PHOENIX_ADMIN_SECRET. AI/LLM traces only, fanned out in traces/phoenix.
@@ -453,24 +524,36 @@ collectors:
             authorization: Bearer ${env:PHOENIX_ADMIN_SECRET}
           tls:
             insecure: true
+          sending_queue:
+            storage: file_storage
+            queue_size: 5000
+            block_on_overflow: true
+            batch:
+              enabled: true
+              sizer: items
+              min_size: 1000
+              flush_timeout: 1s
+          retry_on_failure:
+            max_elapsed_time: 0s
       service:
+        extensions: [file_storage]
         pipelines:
           traces:
             receivers: [otlp]
-            processors: [memory_limiter, tail_sampling, batch]
+            processors: [memory_limiter, tail_sampling]
             exporters: [otlp/tempo]
           # Fan-out from the same OTLP receiver: Phoenix sees every AI span before sampling.
           traces/phoenix:
             receivers: [otlp]
-            processors: [filter/ai, batch]
+            processors: [memory_limiter, filter/ai]
             exporters: [otlp_http/phoenix]
           metrics:
             receivers: [otlp]
-            processors: [memory_limiter, batch]
+            processors: [memory_limiter]
             exporters: [otlp_http/mimir]
           logs:
             receivers: [otlp]
-            processors: [memory_limiter, batch]
+            processors: [memory_limiter]
             exporters: [otlp_http/loki]
 
   # Only collector reachable from outside the cluster: terminates OTLP/HTTP
@@ -482,9 +565,24 @@ collectors:
   ingress:
     enabled: true
     suffix: ingress
+    mode: statefulset
     replicas: 2
+    volumeMounts:
+      - name: otel-storage
+        mountPath: /var/lib/otelcol
+    volumeClaimTemplates:
+      - metadata:
+          name: otel-storage
+        spec:
+          accessModes: [ReadWriteOnce]
+          storageClassName: ceph-block
+          resources:
+            requests:
+              storage: 2Gi
     podSecurityContext:
       runAsNonRoot: true
+      fsGroup: 10001
+      fsGroupChangePolicy: OnRootMismatch
       seccompProfile:
         type: RuntimeDefault
     securityContext:
@@ -499,6 +597,8 @@ collectors:
       limits:
         memory: 512Mi
     env:
+      - name: GOMEMLIMIT
+        value: 409MiB
       - name: OTLP_INGEST_TOKEN
         valueFrom:
           secretKeyRef:
@@ -531,21 +631,18 @@ collectors:
             - action: insert
               key: k8s.cluster.name
               value: remote-unknown
-        batch:
-          send_batch_size: 1000
-          timeout: 1s
       service:
-        extensions: [bearertokenauth]
+        extensions: [bearertokenauth, file_storage]
         pipelines:
           traces:
             receivers: [otlp]
-            processors: [memory_limiter, resource/remote, batch]
+            processors: [memory_limiter, resource/remote]
             exporters: [otlp/gateway]
           metrics:
             receivers: [otlp]
-            processors: [memory_limiter, resource/remote, batch]
+            processors: [memory_limiter, resource/remote]
             exporters: [otlp/gateway]
           logs:
             receivers: [otlp]
-            processors: [memory_limiter, resource/remote, batch]
+            processors: [memory_limiter, resource/remote]
             exporters: [otlp/gateway]

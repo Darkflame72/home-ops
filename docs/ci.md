@@ -11,6 +11,7 @@ live in `.github/workflows/`. Read a failing check before merging.
 | **Validate Schemas** | PRs and pushes to `main` | Kubernetes manifests under `apps/`, and Helm values against their schemas |
 | **Dead Values** | PRs and pushes to `main` | Helm values that the chart does not read, and breaking changes to them |
 | **drydock** | PRs only | Posts a diff of rendered manifests to the PR, so a reviewer sees the effect of the change |
+| **Build OpenTelemetry Collector** | OTel image changes and manual dispatch | Builds the custom image on PRs; publishes it to GHCR after merge |
 | **Docs** | PRs and pushes that touch docs | Strict Zensical build; pushes to `main` also deploy the site |
 
 ```mermaid
