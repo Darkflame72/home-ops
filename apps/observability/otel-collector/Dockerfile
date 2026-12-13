@@ -2,9 +2,11 @@
 FROM golang:1.26-bookworm AS builder
 WORKDIR /src
 COPY builder-config.yaml .
-RUN go run go.opentelemetry.io/collector/cmd/builder@v0.167.0 --config=builder-config.yaml
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build go install go.opentelemetry.io/collector/cmd/builder@v0.167.0
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build builder --config=builder-config.yaml
 
-FROM gcr.io/distroless/base-debian12:nonroot
-COPY --from=builder /src/_build/otelcol-contrib /otelcol-contrib
-USER 10001:10001
+FROM gcr.io/distroless/base:latest
+USER 10001
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --chmod=755 --from=builder /src/_build/otelcol-contrib /otelcol-contrib
 ENTRYPOINT ["/otelcol-contrib"]

@@ -240,7 +240,7 @@
         "gomod:\\s+[^\\s]+\\s+v(?<currentValue>0\\.\\d+\\.\\d+)",
         "builder@v(?<currentValue>0\\.\\d+\\.\\d+)",
         "version:\\s+(?<currentValue>0\\.\\d+\\.\\d+)",
-        "tag:\\s+\\\"(?<currentValue>0\\.\\d+\\.\\d+)\\\"",
+        "tag:\\s+\\\"(?<currentValue>0\\.\\d+\\.\\d+)(?:-[^\\\"]+)?\\\"",
         "otel-collector:(?<currentValue>0\\.\\d+\\.\\d+)"
       ],
       "depNameTemplate": "open-telemetry/opentelemetry-collector-releases",

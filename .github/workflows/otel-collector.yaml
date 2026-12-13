@@ -34,4 +34,6 @@ jobs:
         with:
           context: apps/observability/otel-collector
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ghcr.io/darkflame72/otel-collector:0.167.0
+          tags: ghcr.io/darkflame72/otel-collector:0.167.0-r1
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
