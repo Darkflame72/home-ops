@@ -9,9 +9,6 @@ metadata:
     - resources-finalizer.argocd.argoproj.io
   annotations:
     argocd.argoproj.io/sync-wave: "1"
-    # Temporarily use client-side diff while gateway/ingress are recreated to
-    # transition their immutable Operator mode from Deployment to StatefulSet.
-    argocd.argoproj.io/compare-options: ServerSideDiff=false
 spec:
   project: home-ops
   sources:

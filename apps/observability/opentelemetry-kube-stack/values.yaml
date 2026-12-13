@@ -425,10 +425,7 @@ collectors:
     suffix: gateway
     mode: statefulset
     replicas: 1
-    # The Operator makes collector mode immutable. Replace this CR so the
-    # existing Deployment can become a StatefulSet and get its queue volume.
-    annotations:
-      argocd.argoproj.io/sync-options: Force=true,Replace=true
+    # A StatefulSet keeps its file-backed exporter queue on this OpenEBS claim.
     volumeMounts:
       - name: otel-storage
         mountPath: /var/lib/otelcol
@@ -571,8 +568,6 @@ collectors:
     suffix: ingress
     mode: statefulset
     replicas: 2
-    annotations:
-      argocd.argoproj.io/sync-options: Force=true,Replace=true
     volumeMounts:
       - name: otel-storage
         mountPath: /var/lib/otelcol
