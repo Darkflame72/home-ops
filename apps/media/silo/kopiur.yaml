@@ -7,6 +7,15 @@ metadata:
 spec:
   compression:
     compressor: zstd-fastest
+  files:
+    # These are stale/runtime data directories on the config PVC. PostgreSQL,
+    # Redis and Meilisearch are managed as separate services; the Silo mover
+    # runs as uid 1000 and cannot read these leftover directories.
+    ignoreRules:
+      - "/.postgres.lock"
+      - "/meilisearch"
+      - "/postgres"
+      - "/redis"
   copyMethod: Snapshot
   defaultDeletionPolicy: Delete
   groupBy: VolumeGroupSnapshot

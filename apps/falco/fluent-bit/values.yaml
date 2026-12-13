@@ -142,7 +142,10 @@ resources:
     cpu: 20m
     memory: 64Mi
   limits:
-    memory: 128Mi
+    # Leave headroom above the 64MB input buffer for queued HTTP chunks and
+    # runtime overhead during a slow or unavailable k8saudit listener. The
+    # previous 128Mi limit OOMKilled a shipper during a 60s listener timeout.
+    memory: 256Mi
 
 # The chart's helm-test pod uses busybox:latest. It is not deployed, so disable it.
 testFramework:
