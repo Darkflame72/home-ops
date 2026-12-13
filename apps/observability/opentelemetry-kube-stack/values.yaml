@@ -133,7 +133,7 @@ collectors:
           name: otel-storage
         spec:
           accessModes: [ReadWriteOnce]
-          storageClassName: ceph-block
+          storageClassName: openebs-hostpath
           resources:
             requests:
               storage: 2Gi
@@ -425,6 +425,11 @@ collectors:
     suffix: gateway
     mode: statefulset
     replicas: 1
+    # The Operator makes collector mode immutable. Replace this CR so the
+    # existing Deployment can become a StatefulSet and get its queue volume.
+    annotations:
+      argocd.argoproj.io/sync-options: Force=true,Replace=true
+      argocd.argoproj.io/compare-options: ServerSideDiff=false
     volumeMounts:
       - name: otel-storage
         mountPath: /var/lib/otelcol
@@ -433,7 +438,7 @@ collectors:
           name: otel-storage
         spec:
           accessModes: [ReadWriteOnce]
-          storageClassName: ceph-block
+          storageClassName: openebs-hostpath
           resources:
             requests:
               storage: 4Gi
@@ -567,6 +572,9 @@ collectors:
     suffix: ingress
     mode: statefulset
     replicas: 2
+    annotations:
+      argocd.argoproj.io/sync-options: Force=true,Replace=true
+      argocd.argoproj.io/compare-options: ServerSideDiff=false
     volumeMounts:
       - name: otel-storage
         mountPath: /var/lib/otelcol
@@ -575,7 +583,7 @@ collectors:
           name: otel-storage
         spec:
           accessModes: [ReadWriteOnce]
-          storageClassName: ceph-block
+          storageClassName: openebs-hostpath
           resources:
             requests:
               storage: 2Gi

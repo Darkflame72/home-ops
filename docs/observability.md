@@ -74,9 +74,9 @@ The custom Collector image is pinned at `0.167.0`. Renovate updates its componen
 together; the build workflow publishes the image after merge. The `filter` processor handles audit
 and AI-span rules.
 
-Exporters use file-backed queues with retries and batching. The cluster, gateway and ingress store
-queues on Ceph PVCs. The daemon and control-plane collectors use `emptyDir`, so their queues and audit
-log checkpoints survive container restarts but not pod replacement. Watch
+Exporters use file-backed queues with retries and batching. The cluster, gateway and ingress collectors
+store queues on OpenEBS LocalPV PVCs. The daemon and control-plane collectors use `emptyDir`, so their
+queues and audit log checkpoints survive container restarts but not pod replacement. Watch
 `otelcol_exporter_queue_size` and `otelcol_exporter_queue_capacity` during backend outages. Mimir
 promotes `k8s.volume.name` so volume metrics remain distinct.
 

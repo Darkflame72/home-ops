@@ -107,6 +107,19 @@ spec:
             - 'IsMatch(attributes["requestURI"], "^/(livez|readyz|healthz)")'
             - 'attributes["objectRef"]["resource"] == "leases" or attributes["objectRef"]["resource"] == "events" or attributes["objectRef"]["resource"] == "selfsubjectaccessreviews" or attributes["objectRef"]["resource"] == "subjectaccessreviews"'
             - 'IsMatch(attributes["user"]["username"], "^system:serviceaccount:policy:kyverno-")'
+      # Audit events can include multi-megabyte request and response objects.
+      # Loki rejects entries over 256 KiB and structured metadata over 64 KiB;
+      # keep the parsed event context while dropping those payloads and capping
+      # the raw JSON body before it reaches the shared gateway.
+      transform/audit_size:
+        error_mode: ignore
+        log_statements:
+          - context: log
+            statements:
+              - delete_key(attributes, "requestObject")
+              - delete_key(attributes, "responseObject")
+              - truncate_all(attributes, 4096)
+              - set(body, Substring(body, 0, 60000)) where IsString(body) and Len(body) > 60000
       resource/audit:
         attributes:
           - action: insert
@@ -144,5 +157,5 @@ spec:
           exporters: [otlp/gateway]
         logs/audit:
           receivers: [filelog/audit]
-          processors: [memory_limiter, filter/audit, resource/audit]
+          processors: [memory_limiter, filter/audit, transform/audit_size, resource/audit]
           exporters: [otlp/gateway]
