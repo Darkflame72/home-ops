@@ -123,10 +123,10 @@ Nothing here is per cluster. Three pieces make every CNPG cluster monitored auto
 - **Dashboard folders** are nested under `Platform`: Kubernetes, Networking, Storage (including TrueNAS),
   Databases, Security, Apps, and Observability. Loki, Mimir, and Tempo sit under Observability. Folder UIDs
   remain stable so existing dashboards keep their destinations as the hierarchy changes.
-- **Self-hosted Apps APM** (`Platform / Apps`) summarizes span-derived request rate, errors, and latency by
-  service and links the workflow to Tempo trace search. The gateway tail-samples traces, retaining errors,
-  slow requests, and a 10% baseline; these span metrics are useful for triage but are not full traffic or
-  unbiased SLO measurements.
+- **Self-hosted Apps APM** (`Observability`) summarizes span-derived request rate, errors, and latency by
+  service, with ranked error and slow-operation tables and a workflow to Tempo trace search. The gateway
+  tail-samples traces, retaining errors, slow requests, and a 10% baseline; these span metrics are useful
+  for triage but are not full traffic or unbiased SLO measurements.
 - **OpenTelemetry Collector Health** shows collector scrape status, exporter queue utilization, failed
   exports, refused data, memory use, and traces held for tail sampling. It is provisioned alongside the
   Kubernetes dashboards in `apps/observability/opentelemetry-kube-stack/grafanadashboard.yaml`.
