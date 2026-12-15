@@ -54,7 +54,7 @@ pocket-id-instance:
         host: smtp-relay.default.svc.cluster.local
         port: 25
         from: noreply@darkflame.dev
-        tls: off
+        tls: "off"
       metrics:
         enabled: true
       resources:
@@ -64,11 +64,11 @@ pocket-id-instance:
         limits:
           memory: 1Gi
 
-# Keep identity objects empty during bootstrap. Add groups/users and OIDC clients
-# only after membership, account matching, callback URLs and permissions are reviewed.
-users: []
-userGroups: []
-oidcClients: []
-apis: []
-customScopes: []
-claimMappingPolicies: []
+  # Keep identity objects empty during bootstrap. Add groups/users and OIDC clients
+  # only after membership, account matching, callback URLs and permissions are reviewed.
+  users: []
+  userGroups: []
+  oidcClients: []
+  apis: []
+  customScopes: []
+  claimMappingPolicies: []
