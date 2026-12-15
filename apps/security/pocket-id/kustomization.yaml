@@ -41,6 +41,9 @@ resources:
   - ./opencloud-client.yaml
   - ./bar-assistant-client-secret.yaml
   - ./bar-assistant-client.yaml
+  - ./mailcow-group.yaml
+  - ./mailcow-client-secret.yaml
+  - ./mailcow-client.yaml
   - ./immich-family-group.yaml
   - ./immich-friends-group.yaml
   - ./immich-client-secret.yaml
