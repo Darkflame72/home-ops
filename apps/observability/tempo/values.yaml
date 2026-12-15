@@ -36,8 +36,8 @@ tempo:
             # Preserve the trace-to-workload relationship so the APM dashboard
             # can scope Kubernetes resource metrics to the selected service.
             dimensions:
-              - name: k8s.namespace.name
-              - name: k8s.pod.name
+              - k8s.namespace.name
+              - k8s.pod.name
 
   storage:
     trace:

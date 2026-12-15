@@ -17,6 +17,17 @@ controllers:
           # renovate: datasource=github-releases depName=immich-app/immich
           tag: v3.4.2
         env:
+          IMMICH_CONFIG_OAUTH_ENABLED: "true"
+          IMMICH_CONFIG_OAUTH_ISSUER_URL: "https://id.darkflame.dev"
+          IMMICH_CONFIG_OAUTH_CLIENT_ID: "immich-pocket-id"
+          IMMICH_CONFIG_OAUTH_CLIENT_SECRET:
+            valueFrom:
+              secretKeyRef:
+                name: immich-pocket-id-client
+                key: client-secret
+          IMMICH_CONFIG_OAUTH_SCOPE: "openid email profile"
+          IMMICH_CONFIG_OAUTH_AUTO_REGISTER: "false"
+          IMMICH_CONFIG_OAUTH_BUTTON_TEXT: "Sign in with Pocket ID"
           REDIS_HOSTNAME: immich-redis.media.svc.cluster.local
           REDIS_PORT: "6379"
           TZ: "Pacific/Auckland"
