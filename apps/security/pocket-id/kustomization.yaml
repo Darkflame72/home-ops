@@ -15,6 +15,9 @@ resources:
   - ./forgejo-claims.yaml
   - ./forgejo-client-secret.yaml
   - ./forgejo-client.yaml
+  - ./silo-group.yaml
+  - ./silo-client-secret.yaml
+  - ./silo-client.yaml
   - ./cluster.yaml
   - ./objectstore.yaml
   - ./scheduled-backup.yaml

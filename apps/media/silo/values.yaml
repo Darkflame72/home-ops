@@ -43,7 +43,7 @@ controllers:
                 name: silo-secret
                 key: REDIS_PASSWORD
           REDIS_URL: redis://:$(REDIS_PASSWORD)@silo-redis.media.svc.cluster.local:6379
-          # Sign-in with authentik, provisioned by the official OIDC plugin
+          # Sign-in with Pocket ID, provisioned by the official OIDC plugin
           # (silo.auth.oidc). Secrets are fromEnv references, never inline. The
           # stable callback keeps the redirect URI fixed (see blueprints/silo.yaml).
           SILO_OIDC_CLIENT_SECRET:
@@ -59,20 +59,20 @@ controllers:
                   "catalog": "silo",
                   "version": "0.1.2",
                   "config": {
-                    "display_name": {"value": "authentik"},
+                    "display_name": {"value": "Pocket ID"},
                     "connection": {
-                      "issuer_url": "https://auth.darkflame.dev/application/o/silo/",
-                      "client_id": "tuyuiu7CC9ZwhYziyObKtfVNdVks6OO0D8VSc77x",
+                      "issuer_url": "https://id.darkflame.dev",
+                      "client_id": "silo-pocket-id",
                       "client_secret": {"fromEnv": "SILO_OIDC_CLIENT_SECRET"},
                       "token_endpoint_auth_method": "client_secret_basic",
-                      "scopes": "openid profile email"
+                      "scopes": "openid profile email offline_access"
                     }
                   },
                   "auth_binding": {
                     "capability_id": "oidc",
                     "enabled": true,
                     "display_order": 0,
-                    "auto_provision": true,
+                    "auto_provision": false,
                     "default_login": true,
                     "callback": "stable"
                   }

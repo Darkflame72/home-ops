@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: silo
+  namespace: security
+spec:
+  name: Silo
+  clientID: silo-pocket-id
+  callbackUrls:
+    - https://silo.darkflame.dev/api/v2/auth/oauth/callback
+  launchUrl: https://silo.darkflame.dev
+  isPublic: false
+  pkceEnabled: true
+  accessTokenDurationMinutes: 5
+  refreshTokenDurationMinutes: 43200
+  allowedUserGroups:
+    - name: silo-user
+  clientSecretRef:
+    name: silo-pocket-id-client
+    key: client-secret
+  secret:
+    enabled: false

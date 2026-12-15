@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidusergroup_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: silo-user
+  namespace: security
+spec:
+  name: silo-user
+  friendlyName: Silo Users
+  notes: Access group for Silo, migrated from Authentik silo-user.

@@ -114,7 +114,13 @@ client remains restricted to the `Miniflux Admins` group, whose membership is ma
 Forgejo is being added as a second login source while Authentik remains available. Its Pocket ID
 `forgejo` claim maps Pocket ID groups `user`, `admin` and `restricted` to Forgejo's existing role
 claim. Users should link Pocket ID from an existing Forgejo session; automatic account creation stays
-disabled until all existing Forgejo users have linked. Authentik remains enabled for those users.
+disabled until all existing Forgejo users have linked. Forgejo and Nextcloud have other users, so keep
+their Authentik configuration available until each person's account is linked.
+
+Silo is configured to use Pocket ID with account creation disabled during the link. To preserve the
+existing Silo account, an admin must connect the Pocket ID identity from Admin > Users > the account's
+Sign-in tab > Connect identity, using that user's `sub` from Pocket ID's client data preview. The
+existing Authentik client and secret remain available for rollback.
 
 Do not remove Authentik's Argo CD application, database, backups, blueprints or secrets until the
 inventory has no unresolved consumers. Pocket ID's database backup is not an Authentik export; user
