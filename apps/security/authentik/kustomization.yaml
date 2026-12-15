@@ -16,22 +16,9 @@ configMapGenerator:
     files:
       - blueprints/00-groups.yaml
       - blueprints/01-access-control.yaml
-      - blueprints/bar-assistant.yaml
       - blueprints/recovery.yaml
-      - blueprints/silo.yaml
       - blueprints/forgejo.yaml
-      - blueprints/gotosocial.yaml
-      - blueprints/grafana.yaml
-      - blueprints/miniflux.yaml
-      - blueprints/renovate.yaml
       - blueprints/nextcloud.yaml
-      - blueprints/jellyfin.yaml
       - blueprints/immich.yaml
-      - blueprints/mailcow.yaml
-      - blueprints/opencloud.yaml
-      - blueprints/kiali.yaml
-      - blueprints/argocd.yaml
-      - blueprints/skills.yaml
-      - blueprints/retire-unmanaged-apps.yaml
 generatorOptions:
   disableNameSuffixHash: true

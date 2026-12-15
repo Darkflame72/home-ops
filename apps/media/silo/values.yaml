@@ -45,7 +45,8 @@ controllers:
           REDIS_URL: redis://:$(REDIS_PASSWORD)@silo-redis.media.svc.cluster.local:6379
           # Sign-in with Pocket ID, provisioned by the official OIDC plugin
           # (silo.auth.oidc). Secrets are fromEnv references, never inline. The
-          # stable callback keeps the redirect URI fixed (see blueprints/silo.yaml).
+          # stable callback keeps the redirect URI fixed (see
+          # apps/security/pocket-id/silo-client.yaml).
           SILO_OIDC_CLIENT_SECRET:
             valueFrom:
               secretKeyRef:

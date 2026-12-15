@@ -63,7 +63,7 @@ controllers:
           # below rides on the standard "profile" scope, not a dedicated
           # "opencloud" one - the desktop/mobile clients hardcode their scope
           # list and won't request a custom scope (see
-          # apps/security/authentik/blueprints/opencloud.yaml).
+          # apps/security/pocket-id/opencloud-claims.yaml).
           WEB_OIDC_SCOPE: "openid profile email"
           PROXY_OIDC_CLIENT_ID: web
           # Match Pocket ID email to the existing OpenCloud mail attribute.
