@@ -31,7 +31,9 @@ controllers:
           # Temporary account migration: match the existing GoToSocial user by email,
           # then disable this after the first successful Pocket ID login.
           GTS_OIDC_LINK_EXISTING: "true"
-          GTS_TRUSTED_PROXIES: "10.42.0.0/16"
+          # Trust the cluster ingress and the Cloudflare tunnel proxy. Envoy
+          # supplies the original client address in X-Forwarded-For.
+          GTS_TRUSTED_PROXIES: "10.42.0.0/16,10.0.70.2/32"
           GTS_DB_TYPE: postgres
           GTS_DB_POSTGRES_CONNECTION_STRING:
             valueFrom:
