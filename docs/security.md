@@ -113,8 +113,8 @@ Miniflux is now configured with Pocket ID and the existing user linked successfu
 client remains restricted to the `Miniflux Admins` group, whose membership is managed in Pocket ID.
 Forgejo is being added as a second login source while Authentik remains available. Its Pocket ID
 `forgejo` claim maps Pocket ID groups `user`, `admin` and `restricted` to Forgejo's existing role
-claim; matching account email or username is required for Forgejo's existing auto-link behavior.
-Automatic account creation is temporarily disabled until the existing Forgejo account is verified.
+claim. Users should link Pocket ID from an existing Forgejo session; automatic account creation stays
+disabled until all existing Forgejo users have linked. Authentik remains enabled for those users.
 
 Do not remove Authentik's Argo CD application, database, backups, blueprints or secrets until the
 inventory has no unresolved consumers. Pocket ID's database backup is not an Authentik export; user

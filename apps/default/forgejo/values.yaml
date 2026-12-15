@@ -44,7 +44,7 @@ gitea:
     oauth2:
       ACCOUNT_LINKING: auto
       # Keep unmatched Pocket ID identities from creating duplicate Forgejo
-      # accounts during the account-linking window. Restore after validation.
+      # accounts until every existing user has linked. Authentik stays enabled.
       ENABLE_AUTO_REGISTRATION: false
       OPENID_CONNECT_SCOPES: 'openid email'
       UPDATE_AVATAR: true
