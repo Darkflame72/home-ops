@@ -9,8 +9,9 @@ metadata:
   name: observability-egress-default-deny
   namespace: observability
 spec:
-  # Grafana, Grafana Operator, Gatus, and Blackbox Exporter have workload-scoped
-  # egress policies with observed dependencies; this covers the remaining pods.
+  # Grafana, Grafana MCP, Grafana Operator, Gatus, and Blackbox Exporter have
+  # workload-scoped egress policies with observed dependencies; this covers the
+  # remaining pods.
   endpointSelector:
     matchExpressions:
       - key: k8s:app
@@ -21,6 +22,7 @@ spec:
         operator: NotIn
         values:
           - grafana-operator
+          - grafana-mcp
       - key: k8s:app.kubernetes.io/instance
         operator: NotIn
         values:
