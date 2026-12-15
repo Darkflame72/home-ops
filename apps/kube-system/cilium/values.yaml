@@ -41,6 +41,10 @@ gatewayAPI:
   # Keep Cilium's Gateway API controller disabled; Cilium still provides
   # LB-IPAM and L2 announcements for LoadBalancer Services.
   enabled: false
+# The chart omits enable-gateway-api when disabled. Set false explicitly so
+# an older true value cannot remain in the existing cilium-config ConfigMap.
+extraConfig:
+  enable-gateway-api: "false"
 hubble:
   enabled: true
   relay:
