@@ -19,8 +19,10 @@ controllers:
             value: 10.42.0.0/16
           - name: METRICS_COLLECTOR
             value: "1"
+          # Temporarily expose Authentication settings so the existing user can
+          # unlink Authentik before being linked to Pocket ID.
           - name: DISABLE_LOCAL_AUTH
-            value: "1"
+            value: "0"
           - name: OAUTH2_USER_CREATION
             value: "1"
           - name: OAUTH2_OIDC_DISCOVERY_ENDPOINT
