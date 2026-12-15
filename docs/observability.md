@@ -31,7 +31,7 @@ flowchart LR
     IC["Ingress collector<br/>2 replicas"]
     GC["Gateway collector<br/>tail sampling, 1 replica"]
 
-    MIMIR[(Mimir<br/>metrics)]
+    MIMIR[(Mimir<br/>metrics, 2 ingesters, RF=2)]
     LOKI[(Loki<br/>logs and events)]
     TEMPO[(Tempo<br/>traces)]
     GRAF["Grafana"]

@@ -1,5 +1,5 @@
 # No yaml-language-server schema available: grafana/mimir-distributed
-# Running in minimal single-replica mode.
+# Running with two ingesters and replication factor 2 for write-path resilience.
 # OBC secret "mimir-bucket" and configmap "mimir-bucket" are injected via global.extraEnvFrom.
 # config.expand-env is set automatically by the chart — no need to set it in extraArgs.
 
@@ -19,7 +19,7 @@ mimir:
     ingester:
       push_grpc_method_enabled: true
       ring:
-        replication_factor: 1
+        replication_factor: 2
     common:
       storage:
         backend: s3
@@ -144,7 +144,7 @@ distributor:
     prometheus.io/port: "8080"
 
 ingester:
-  replicas: 1
+  replicas: 2
   zoneAwareReplication:
     enabled: false
   persistentVolume:
@@ -169,6 +169,11 @@ ingester:
   affinity:
     podAntiAffinity:
       requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/component: ingester
+              app.kubernetes.io/instance: mimir
+          topologyKey: kubernetes.io/hostname
         - labelSelector:
             matchLabels:
               app: rook-ceph-osd
