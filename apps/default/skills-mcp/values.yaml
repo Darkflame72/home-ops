@@ -26,16 +26,15 @@ bootstrapKey:
 allowedHosts:
   - skills.darkflame.dev
 
-# Sign-in through Authentik (blueprints/skills.yaml). The provider is a public
-# client with PKCE, so only the encryption key is secret; it comes from the
-# skills-mcp-secret ExternalSecret.
+# Sign-in through Pocket ID. The client is public with PKCE, so only the
+# encryption key is secret; it comes from the skills-mcp-secret ExternalSecret.
 auth:
   publicUrl: https://skills.darkflame.dev
   sessionTtlSeconds: 43200
   existingSecret: skills-mcp-secret
   encryptionKeyKey: AUTH_ENCRYPTION_KEY
   oidc:
-    issuer: https://auth.darkflame.dev/application/o/skills/
+    issuer: https://id.darkflame.dev
     audience: https://skills.darkflame.dev/mcp
     clientId: skills
     scopeClaim: scope

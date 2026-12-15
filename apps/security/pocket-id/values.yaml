@@ -30,6 +30,13 @@ pocket-id-instance:
       appUrl: https://id.darkflame.dev
       analyticsDisabled: true
       image: ghcr.io/pocket-id/pocket-id:v3.1.0
+      # CIMD is limited to Codex's issuer-bound, stable client metadata document.
+      enabledFeatures:
+        - apiKeys
+        - apis
+        - cimd
+      cimdUrlAllowlist:
+        - https://chatgpt.com/oauth/codex/client.json
       databaseUrl:
         valueFrom:
           secretKeyRef:
@@ -64,8 +71,8 @@ pocket-id-instance:
         limits:
           memory: 1Gi
 
-  # Keep identity objects empty during bootstrap. Add groups/users and OIDC clients
-  # only after membership, account matching, callback URLs and permissions are reviewed.
+  # Keep identity objects empty during bootstrap. Workload clients and APIs are managed
+  # as Kustomize resources; add groups/users after membership and account identity are reviewed.
   users: []
   userGroups: []
   oidcClients: []

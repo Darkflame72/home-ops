@@ -92,14 +92,21 @@ decision.
 
 | Wave | Consumers | Checks before cutover |
 |---|---|---|
+| First cutover (configured; validation pending) | skills-mcp | Codex CIMD sign-in, user account, read/write scopes, and rejection of admin scope |
 | Pilot | Miniflux, Grafana, Kiali, Phoenix | Login, account linking, group/role behavior, logout and token renewal |
 | Standard OIDC | GoToSocial, Immich, Mailcow, Nextcloud, Renovate, Silo, Argo CD | App-specific callback, user linking, access and admin role behavior |
-| Manual compatibility review | Forgejo, Harbor, OpenCloud, skills-mcp, Bar Assistant, Jellyfin | Forgejo/Harbor group roles; OpenCloud custom claims and client flows; skills-mcp custom scopes and token permissions; Bar Assistant's Authentik-specific configuration; Jellyfin access behavior |
+| Manual compatibility review | Forgejo, Harbor, OpenCloud, Bar Assistant, Jellyfin | Forgejo/Harbor group roles; OpenCloud custom claims and client flows; Bar Assistant's Authentik-specific configuration; Jellyfin access behavior |
 
-For each client, create a distinct Pocket ID client and secret, update the app's issuer, discovery URL,
-callback, scopes and role/group mapping, and place the new secret in Infisical/External Secrets. Do not
-reuse Authentik client secrets. Test a rollback to the Authentik client before marking the app verified.
-Services that cannot move are decided individually and may remain on Authentik.
+For each app, create a distinct Pocket ID client or configure its supported CIMD flow, update the
+issuer, discovery URL, callback, scopes and role/group mapping, and place any confidential client
+secret in Infisical/External Secrets. Do not reuse Authentik client secrets. Test a rollback to the
+Authentik configuration before marking the app verified. Services that cannot move are decided
+individually and may remain on Authentik.
+
+The skills-mcp cutover uses a public PKCE client, a resource-specific API audience at
+`https://skills.darkflame.dev/mcp`, and read/write permissions. Codex CIMD is enabled for its stable
+metadata document only; CIMD clients are not granted `skills:admin`. Keep the Authentik issuer and
+client configured until the Codex sign-in and scope checks pass.
 
 Do not remove Authentik's Argo CD application, database, backups, blueprints or secrets until the
 inventory has no unresolved consumers. Pocket ID's database backup is not an Authentik export; user

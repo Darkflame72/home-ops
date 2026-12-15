@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidapi_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDAPI
+metadata:
+  name: skills-mcp
+  namespace: security
+spec:
+  name: skills-mcp
+  resource: https://skills.darkflame.dev/mcp
+  # The instance allowlist limits CIMD to Codex. These permissions do not include admin access.
+  cimdAccess: true
+  permissions:
+    - key: skills:read
+      name: Read skills
+      description: List and fetch skills from skills-mcp.
+      cimdAccess: true
+    - key: skills:write
+      name: Write skills
+      description: Create and edit skills in skills-mcp.
+      cimdAccess: true
+    - key: skills:admin
+      name: Manage skills-mcp API keys
+      description: Manage API keys for skills-mcp.
