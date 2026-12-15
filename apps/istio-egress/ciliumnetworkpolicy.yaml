@@ -25,7 +25,20 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchPattern: "**.svc.cluster.local"
+              # Cilium DNS rules use one-label '*' patterns. Include the
+              # search-list-expanded forms used with Kubernetes ndots:5.
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
               - matchName: "discord.com"
               - matchName: "discord.com.istio-egress.svc.cluster.local"
     - toEndpoints:

@@ -13,9 +13,10 @@
 # all, not just an app-level rejection), and both real MCP tool paths
 # (grafana, argocd) still work end-to-end.
 #
-# External DNS queries are restricted to cluster service names and the exact
-# provider hosts configured below. Keep bare and namespace-search-suffixed
-# provider names in both DNS and toFQDNs rules: the resolver uses ndots:5.
+# External DNS queries are restricted to cluster-local names and the exact
+# provider hosts configured below. The explicit cluster.local patterns cover
+# Kubernetes search-list expansion at ndots:5 without allowing arbitrary
+# external DNS names.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -37,7 +38,20 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchPattern: "**.svc.cluster.local"
+              # Cilium DNS rules use one-label '*' patterns. Include the
+              # search-list-expanded forms used with Kubernetes ndots:5.
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
               - matchName: "api.openai.com"
               - matchName: "api.openai.com.agents.svc.cluster.local"
               - matchName: "api.anthropic.com"
