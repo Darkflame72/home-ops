@@ -6,7 +6,7 @@ metadata:
   name: cert-manager
   namespace: cert-manager
 spec:
-  folderUID: platform
+  folderUID: kubernetes
   allowCrossNamespaceImport: true
   instanceSelector:
     matchLabels:

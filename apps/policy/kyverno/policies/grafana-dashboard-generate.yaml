@@ -39,7 +39,8 @@ spec:
     - name: folderUID
       expression: >-
         has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['agents', 'crosscut-dev'] ? 'apps'
-          : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['argocd', 'cert-manager', 'external-secrets', 'renovate'] ? 'platform'
+          : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['argocd', 'cert-manager', 'external-secrets'] ? 'kubernetes'
+          : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') == 'renovate' ? 'apps'
           : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') == 'database' ? 'databases'
           : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['falco', 'kyverno', 'Security', 'Policy Reporter'] ? 'security'
           : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['kube-system', 'network'] ? 'networking'
@@ -49,7 +50,8 @@ spec:
           : variables.cmName.contains('tempo') ? 'tempo'
           : variables.cmName.contains('cilium') || variables.cmNamespace == 'kube-system' || variables.cmNamespace == 'network' ? 'networking'
           : variables.cmName.contains('policy') || variables.cmNamespace in ['falco', 'kyverno', 'security'] ? 'security'
-          : variables.cmNamespace in ['argocd', 'argo-rollouts', 'cert-manager', 'external-secrets', 'renovate'] ? 'platform'
+          : variables.cmNamespace in ['argocd', 'argo-rollouts', 'cert-manager', 'external-secrets'] ? 'kubernetes'
+          : variables.cmNamespace == 'renovate' ? 'apps'
           : variables.cmNamespace in ['agents', 'comms', 'default', 'games', 'media', 'opencloud'] ? 'apps'
           : variables.cmNamespace == 'database' ? 'databases'
           : variables.cmNamespace == 'rook-ceph' ? 'storage'
