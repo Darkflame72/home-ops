@@ -13,11 +13,9 @@
 # all, not just an app-level rejection), and both real MCP tool paths
 # (grafana, argocd) still work end-to-end.
 #
-# 2026-08-09: added a toFQDNs entry for api.openai.com -- agentgateway now
-# also fronts an LLM backend (llm.yaml) for kagent's sre-agent, which is
-# real external egress. The DNS toEndpoints rule in the base policy needs the
-# rules.dns block for toFQDNs to work at all (see
-# observability/ciliumnetworkpolicy.yaml for why).
+# External DNS queries are restricted to cluster service names and the exact
+# provider hosts configured below. Keep bare and namespace-search-suffixed
+# provider names in both DNS and toFQDNs rules: the resolver uses ndots:5.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -39,7 +37,15 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchPattern: "*"
+              - matchPattern: "**.svc.cluster.local"
+              - matchName: "api.openai.com"
+              - matchName: "api.openai.com.agents.svc.cluster.local"
+              - matchName: "api.anthropic.com"
+              - matchName: "api.anthropic.com.agents.svc.cluster.local"
+              - matchName: "chatgpt.com"
+              - matchName: "chatgpt.com.agents.svc.cluster.local"
+              - matchName: "api.mistral.ai"
+              - matchName: "api.mistral.ai.agents.svc.cluster.local"
     - toEntities:
         - cluster
         - kube-apiserver
