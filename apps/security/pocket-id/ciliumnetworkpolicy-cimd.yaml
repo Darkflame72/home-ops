@@ -14,6 +14,9 @@ spec:
   egress:
     - toFQDNs:
         - matchName: chatgpt.com
+        # Pocket ID's resolver tries the security namespace search suffix first;
+        # Cilium matches the queried FQDN exactly.
+        - matchName: chatgpt.com.security.svc.cluster.local
       toPorts:
         - ports:
             - port: "443"
