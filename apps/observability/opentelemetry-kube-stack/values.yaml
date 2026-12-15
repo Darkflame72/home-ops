@@ -192,11 +192,6 @@ collectors:
     targetAllocator:
       enabled: true
       allocationStrategy: consistent-hashing
-      observability:
-        metrics:
-          # The Target Allocator API listens on 8080, not metrics on 8888.
-          # Do not advertise a scrape target that has no listener.
-          disablePrometheusAnnotations: true
       # The target allocator only reads ScrapeConfigs and Services through the API, and writes nothing to disk.
       securityContext:
         runAsNonRoot: true
@@ -415,6 +410,57 @@ collectors:
                 enforcement_policy:
                   min_time: 10s
                   permit_without_stream: true
+        # Keep the standard annotation-based pod scrape, excluding the
+        # Target Allocator whose advertised :8888 port has no listener.
+        prometheus/pod_annotations:
+          config:
+            scrape_configs:
+              - job_name: kubernetes-pods
+                scrape_interval: 30s
+                scrape_timeout: 10s
+                kubernetes_sd_configs:
+                  - role: pod
+                    selectors:
+                      - role: pod
+                        field: spec.nodeName=${env:OTEL_K8S_NODE_NAME}
+                        label: app.kubernetes.io/component!=opentelemetry-collector
+                relabel_configs:
+                  - action: keep
+                    regex: true
+                    source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+                  - action: drop
+                    regex: opentelemetry-kube-stack-collector-targetallocator-.*
+                    source_labels: [__meta_kubernetes_pod_name]
+                  - action: replace
+                    regex: (https?)
+                    source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scheme]
+                    target_label: __scheme__
+                  - action: replace
+                    regex: (.+)
+                    source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+                    target_label: __metrics_path__
+                  - action: replace
+                    regex: '([^:]+)(?::\d+)?;(\d+)'
+                    replacement: $$1:$$2
+                    source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+                    target_label: __address__
+                  - action: labelmap
+                    regex: __meta_kubernetes_pod_label_(.+)
+                  - action: replace
+                    source_labels: [__meta_kubernetes_namespace]
+                    target_label: namespace
+                  - action: replace
+                    source_labels: [__meta_kubernetes_pod_name]
+                    target_label: pod
+                  - action: replace
+                    source_labels: [__meta_kubernetes_pod_node_name]
+                    target_label: node
+                  - action: drop
+                    regex: Pending|Succeeded|Failed|Completed
+                    source_labels: [__meta_kubernetes_pod_phase]
+                  - action: replace
+                    source_labels: [__meta_kubernetes_pod_label_app_kubernetes_io_name]
+                    target_label: job
       processors:
         # Batching is configured on exporter queues.
         batch: null
@@ -447,6 +493,7 @@ collectors:
             processors: [memory_limiter, k8s_attributes]
             exporters: [otlp/gateway]
           metrics:
+            receivers: [prometheus/pod_annotations]
             processors: [memory_limiter, transform/cluster_label, k8s_attributes, resource_detection/env, resource/hostname]
             exporters: [otlp/gateway]
           logs:
@@ -465,7 +512,7 @@ collectors:
         cadvisor:
           enabled: true
         podAnnotations:
-          enabled: true
+          enabled: false
       # kubernetesEvents and clusterMetrics must run on a single replica, so
       # they live on the cluster collector. On every daemon pod they duplicated
       # events and cluster-level series.
