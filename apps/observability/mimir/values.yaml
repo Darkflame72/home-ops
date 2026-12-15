@@ -135,10 +135,15 @@ compactor:
     prometheus.io/port: "8080"
 
 distributor:
+  replicas: 2
   resources:
+    requests:
+      cpu: 100m
+      memory: 1Gi
     limits:
-      # Steady peaks are ~1 GiB. Backlog bursts after an outage pushed it over 1344Mi and it was OOMKilled.
-      memory: 2048Mi
+      # Backlog replay exceeded 2Gi and repeatedly OOMKilled the sole
+      # distributor. Two replicas share ingestion bursts with recovery headroom.
+      memory: 4Gi
   podAnnotations:
     prometheus.io/scrape: "true"
     prometheus.io/port: "8080"
