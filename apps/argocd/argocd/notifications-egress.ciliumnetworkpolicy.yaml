@@ -1,0 +1,60 @@
+---
+# Hubble observed the notifications controller using the Argo API, the
+# configured OTLP webhook, and GitHub's REST API. Restrict it to those paths.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-notifications-egress
+  namespace: argocd
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: argocd
+      k8s:app.kubernetes.io/name: argocd-notifications-controller
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: api.github.com.argocd.svc.cluster.local
+              - matchName: api.github.com.svc.cluster.local
+              - matchName: api.github.com.cluster.local
+              - matchName: api.github.com
+              - matchName: opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.argocd.svc.cluster.local
+              - matchName: opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.svc.cluster.local
+              - matchName: opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.cluster.local
+              - matchName: opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: api.github.com
+        - matchName: api.github.com.argocd.svc.cluster.local
+        - matchName: api.github.com.svc.cluster.local
+        - matchName: api.github.com.cluster.local
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-gateway-collector
+      toPorts:
+        - ports:
+            - port: "4318"
+              protocol: TCP
