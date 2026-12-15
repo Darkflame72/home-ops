@@ -215,7 +215,78 @@ notifications:
       appID: $github-appId
       installationID: $github-installationId
       privateKey: $github-privateKey
+    service.webhook.grafana-deployment: |
+      url: http://opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local:4318
+      headers:
+        - name: Content-Type
+          value: application/json
   templates:
+    template.grafana-deployment-start-event: |
+      webhook:
+        grafana-deployment:
+          method: POST
+          path: /v1/logs
+          body: |
+            {
+              "resourceLogs": [{
+                "resource": {"attributes": [
+                  {"key": "service.name", "value": {"stringValue": "argocd"}}
+                ]},
+                "scopeLogs": [{
+                  "scope": {"name": "argocd-notifications"},
+                  "logRecords": [{
+                    "timeUnixNano": "{{ (call .time.Parse .app.status.operationState.startedAt).UnixNano }}",
+                    "severityNumber": 9,
+                    "severityText": "INFO",
+                    "body": {"stringValue": "event=started app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.operation.sync.revision}}{{.app.status.operationState.operation.sync.revision}}{{else}}{{range $i, $revision := .app.status.operationState.operation.sync.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}}"}
+                  }]
+                }]
+              }]
+            }
+    template.grafana-deployment-event: |
+      webhook:
+        grafana-deployment:
+          method: POST
+          path: /v1/logs
+          body: |
+            {
+              "resourceLogs": [{
+                "resource": {"attributes": [
+                  {"key": "service.name", "value": {"stringValue": "argocd"}}
+                ]},
+                "scopeLogs": [{
+                  "scope": {"name": "argocd-notifications"},
+                  "logRecords": [{
+                    "timeUnixNano": "{{ (call .time.Parse .app.status.operationState.finishedAt).UnixNano }}",
+                    "severityNumber": 9,
+                    "severityText": "INFO",
+                    "body": {"stringValue": "event=succeeded app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.syncResult.revision}}{{.app.status.operationState.syncResult.revision}}{{else}}{{range $i, $revision := .app.status.operationState.syncResult.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}}"}
+                  }]
+                }]
+              }]
+            }
+    template.grafana-deployment-failed-event: |
+      webhook:
+        grafana-deployment:
+          method: POST
+          path: /v1/logs
+          body: |
+            {
+              "resourceLogs": [{
+                "resource": {"attributes": [
+                  {"key": "service.name", "value": {"stringValue": "argocd"}}
+                ]},
+                "scopeLogs": [{
+                  "scope": {"name": "argocd-notifications"},
+                  "logRecords": [{
+                    "timeUnixNano": "{{ (call .time.Parse .app.status.operationState.finishedAt).UnixNano }}",
+                    "severityNumber": 17,
+                    "severityText": "ERROR",
+                    "body": {"stringValue": "event=failed app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.syncResult.revision}}{{.app.status.operationState.syncResult.revision}}{{else}}{{range $i, $revision := .app.status.operationState.syncResult.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}}"}
+                  }]
+                }]
+              }]
+            }
     template.github-commit-status: |
       github:
         repoURLPath: '{{if .app.spec.source}}{{.app.spec.source.repoURL}}{{else}}{{(index .app.spec.sources 0).repoURL}}{{end}}'
@@ -235,16 +306,25 @@ notifications:
   triggers:
     trigger.on-sync-running: |
       - when: app.status.operationState.phase in ['Running']
-        send: [github-commit-status]
+        oncePer: app.status.operationState.startedAt
+        send: [github-commit-status, grafana-deployment-start-event]
     trigger.on-sync-succeeded: |
       - when: app.status.operationState.phase in ['Succeeded']
-        send: [github-commit-status]
+        oncePer: app.status.operationState.finishedAt
+        send: [github-commit-status, grafana-deployment-event]
     trigger.on-sync-failed: |
       - when: app.status.operationState.phase in ['Error', 'Failed']
-        send: [github-commit-status]
+        oncePer: app.status.operationState.finishedAt
+        send: [github-commit-status, grafana-deployment-failed-event]
   subscriptions:
     - recipients:
         - github
+      triggers:
+        - on-sync-running
+        - on-sync-succeeded
+        - on-sync-failed
+    - recipients:
+        - grafana-deployment
       triggers:
         - on-sync-running
         - on-sync-succeeded
