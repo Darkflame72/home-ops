@@ -18,6 +18,9 @@ resources:
   - ./silo-group.yaml
   - ./silo-client-secret.yaml
   - ./silo-client.yaml
+  - ./grafana-group.yaml
+  - ./grafana-client-secret.yaml
+  - ./grafana-client.yaml
   - ./cluster.yaml
   - ./objectstore.yaml
   - ./scheduled-backup.yaml

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidusergroup_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: grafana-admins
+  namespace: security
+spec:
+  name: grafana-admins
+  friendlyName: Grafana Admins
+  notes: Access group for Grafana, migrated from Authentik Admins.
+  # Keep membership unmanaged here so the existing Pocket ID admin can be added in the UI.
