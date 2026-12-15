@@ -172,6 +172,34 @@ spec:
               protocol: TCP
 
 ---
+# The Target Allocator advertises its /metrics endpoint on 8888. Its
+# operator-generated NetworkPolicy allows only 8080, so the daemon collector's
+# annotated Prometheus scrape was repeatedly denied. Permit only that collector.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: observability-targetallocator-metrics-ingress
+  namespace: observability
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: observability.opentelemetry-kube-stack-collector
+      k8s:app.kubernetes.io/name: opentelemetry-kube-stack-collector-targetallocator
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/instance: observability.opentelemetry-kube-stack-daemon
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+      toPorts:
+        - ports:
+            - port: "8888"
+              protocol: TCP
+
+---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
