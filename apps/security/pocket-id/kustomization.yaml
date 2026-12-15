@@ -7,6 +7,9 @@ resources:
   - ./ciliumnetworkpolicy-cimd.yaml
   - ./skills-mcp-api.yaml
   - ./skills-mcp-client.yaml
+  - ./miniflux-group.yaml
+  - ./miniflux-client-secret.yaml
+  - ./miniflux-client.yaml
   - ./cluster.yaml
   - ./objectstore.yaml
   - ./scheduled-backup.yaml

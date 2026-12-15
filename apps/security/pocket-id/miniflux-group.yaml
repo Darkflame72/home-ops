@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidusergroup_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: miniflux-admins
+  namespace: security
+spec:
+  name: miniflux-admins
+  friendlyName: Miniflux Admins
+  notes: Access group for the Miniflux OIDC client, migrated from Authentik Admins.
+  # Keep membership unmanaged here so the existing Pocket ID admin can be added in the UI.

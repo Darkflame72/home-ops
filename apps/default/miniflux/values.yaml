@@ -26,7 +26,9 @@ controllers:
           - name: OAUTH2_USER_CREATION
             value: "1"
           - name: OAUTH2_OIDC_DISCOVERY_ENDPOINT
-            value: https://auth.darkflame.dev/application/o/miniflux/
+            value: https://id.darkflame.dev
+          - name: OAUTH2_OIDC_PROVIDER_NAME
+            value: Pocket ID
           - name: OAUTH2_PROVIDER
             value: oidc
           - name: OAUTH2_REDIRECT_URL

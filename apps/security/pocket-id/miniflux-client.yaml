@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: miniflux
+  namespace: security
+spec:
+  name: Miniflux
+  clientID: miniflux-pocket-id
+  callbackUrls:
+    - https://miniflux.darkflame.dev/oauth2/oidc/callback
+  launchUrl: https://miniflux.darkflame.dev
+  isPublic: false
+  pkceEnabled: true
+  accessTokenDurationMinutes: 5
+  refreshTokenDurationMinutes: 43200
+  allowedUserGroups:
+    - name: miniflux-admins
+  clientSecretRef:
+    name: miniflux-pocket-id-client
+    key: client-secret
+  secret:
+    enabled: false
