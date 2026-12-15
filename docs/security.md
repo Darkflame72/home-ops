@@ -178,12 +178,13 @@ and only the `envoy-external` and `envoy-internal` service accounts from `networ
 The OpenTelemetry daemon and gateway collectors use ambient for outbound traffic, but bypass inbound
 capture so their direct OTLP receivers continue to accept meshed and unmeshed senders. Dedicated
 Cilium policies restrict those bypassed receiver ports to cluster traffic; self-telemetry scraping is
-limited to the observability namespace. Cilium also allows HBONE on port 15008 from the expected
-ambient senders. Host-networked control-plane collectors reach the gateway on OTLP/gRPC port 4317
-through the observed `kube-apiserver` entity. This preserves Istio workload identity for collector
-scrapes to Mimir while Cilium guards the plaintext receiver paths. Hubble is enabled to support the
-remaining policy review; check ztunnel rejections and Hubble flows before tightening the remaining
-namespace rules or enabling strict mTLS.
+limited to the observability namespace. Istio also has a workload-scoped rule for meshed telemetry
+senders from the ambient application namespaces, limited to OTLP ports 4317 and 4318. Cilium allows
+HBONE on port 15008 from the expected ambient senders. Host-networked control-plane collectors reach
+the gateway on OTLP/gRPC port 4317 through the observed `kube-apiserver` entity. This preserves Istio
+workload identity for collector scrapes to Mimir while Cilium guards the plaintext receiver paths.
+Hubble is enabled to support the remaining policy review; check ztunnel rejections and Hubble flows
+before tightening the remaining namespace rules or enabling strict mTLS.
 
 ## Runtime Detection: Falco
 

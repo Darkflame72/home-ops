@@ -56,12 +56,3 @@ spec:
         - ports:
             - port: "4317"
               protocol: TCP
-    # Argo CD server is ambient and exports directly to this collector.
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: argocd
-            k8s:app.kubernetes.io/name: argocd-server
-      toPorts:
-        - ports:
-            - port: "15008"
-              protocol: TCP

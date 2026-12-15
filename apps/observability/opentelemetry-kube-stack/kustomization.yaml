@@ -10,3 +10,4 @@ resources:
   - ./control-plane-collector.yaml
   - ./gateway-collector-ingress.ciliumnetworkpolicy.yaml
   - ./daemon-collector-ingress.ciliumnetworkpolicy.yaml
+  - ./daemon-collector-authorizationpolicy.yaml
