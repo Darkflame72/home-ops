@@ -131,15 +131,14 @@ Nothing here is per cluster. Three pieces make every CNPG cluster monitored auto
   Loki deployment annotations with the application and revision. The gateway tail-samples traces,
   retaining errors, slow requests, and a 10% baseline; these span metrics are useful for triage but are
   not full traffic or unbiased SLO measurements.
-- **OpenTelemetry Collector Health** shows collector scrape status, exporter queue utilization, failed
-  exports, refused data, memory use, and traces held for tail sampling. It is provisioned alongside the
-  Kubernetes dashboards in `apps/observability/opentelemetry-kube-stack/grafanadashboard.yaml`.
+- **OpenTelemetry Collector** is the [Grafana.com collector dashboard](https://grafana.com/grafana/dashboards/15983-opentelemetry-collector/), provisioned from revision 31 in `apps/observability/opentelemetry-kube-stack/grafanadashboard.yaml`. It covers receiver, processor and exporter signal counts, runtime and RPC metrics, signal-flow views, and component-specific panels. Its variables account for OTel metric suffix and label variations; panels for components or signals not enabled in a particular collector will have no series.
 - Each app that exposes metrics ships a `PodMonitor`, `ServiceMonitor` or dashboard next to its values.
 - **Collector self-telemetry** is scraped from port 8888 on every collector. The internal endpoint must bind
   to `0.0.0.0` so the daemon's pod-annotation scraper can reach the chart-managed collectors. The
-  host-networked control-plane collector keeps its endpoint on loopback and scrapes it locally. Live Mimir
-  currently has no active `otelcol_*` series, so the metrics will appear after Argo CD applies the collector
-  change. The `OtelExporterSendFailing`
+  host-networked control-plane collector keeps its endpoint on loopback and scrapes it locally. The
+  collectors emit detailed internal metrics so the full dashboard's component and RPC panels have their
+  source series. Live Mimir has active `otelcol_*` series; uptime, accepted and refused spans, exporter
+  queues, process memory, and RPC histogram queries all return data. The `OtelExporterSendFailing`
   and `OtelReceiverRefusing` alerts use the Collector's default counter names (without `_total`) and fire when
   a collector drops data. `MimirDiscardingSamples` covers samples that Mimir rejects with a partial success
   (often out-of-order or duplicate timestamps), using `cortex_discarded_samples_total`. Queue pressure is

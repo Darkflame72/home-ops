@@ -356,6 +356,7 @@ collectors:
       service:
         telemetry:
           metrics:
+            level: detailed
             readers:
               - pull:
                   exporter:
@@ -502,6 +503,7 @@ collectors:
       service:
         telemetry:
           metrics:
+            level: detailed
             readers:
               - pull:
                   exporter:
@@ -648,6 +650,7 @@ collectors:
       service:
         telemetry:
           metrics:
+            level: detailed
             readers:
               - pull:
                   exporter:
@@ -747,6 +750,7 @@ collectors:
       service:
         telemetry:
           metrics:
+            level: detailed
             readers:
               - pull:
                   exporter:

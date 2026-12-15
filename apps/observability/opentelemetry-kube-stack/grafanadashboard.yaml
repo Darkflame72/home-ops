@@ -143,105 +143,17 @@ spec:
     - inputName: "DS_PROMETHEUS"
       datasourceName: "Mimir"
 ---
-# Collector self-telemetry is scraped from the collector pods by the daemon's
-# annotation scrape. These panels show scrape availability, queue pressure,
-# delivery failures, receiver backpressure, memory, and tail-sampling state.
+# Comprehensive OpenTelemetry Collector dashboard from Grafana.com.
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
 metadata:
-  name: opentelemetry-collector-health
+  name: opentelemetry-collector
   namespace: observability
 spec:
   folderUID: dfqudt3k188w0c
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
-  datasources:
-    - inputName: DS_PROMETHEUS
-      datasourceName: Mimir
-  json: |
-    {
-      "annotations": {"list": []},
-      "editable": true,
-      "graphTooltip": 1,
-      "panels": [
-        {
-          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
-          "fieldConfig": {"defaults": {"min": 0, "max": 1, "mappings": [{"options": {"0": {"color": "red", "text": "Down"}, "1": {"color": "green", "text": "Up"}}, "type": "value"}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": 0}, {"color": "green", "value": 1}]}}, "overrides": []},
-          "gridPos": {"h": 5, "w": 8, "x": 0, "y": 0},
-          "id": 1,
-          "options": {"colorMode": "background", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode": "value_and_name"},
-          "targets": [{"editorMode": "code", "expr": "up{job=~\".*opentelemetry.*|otelcol-control-plane\",job!=\"observability/opentelemetry-kube-stack-collector-targetallocator\"}", "legendFormat": "{{job}} / {{pod}}", "range": true, "refId": "A"}],
-          "title": "Collector Scrape Targets",
-          "type": "stat"
-        },
-        {
-          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
-          "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}, {"color": "yellow", "value": 70}, {"color": "red", "value": 90}]}}, "overrides": []},
-          "gridPos": {"h": 8, "w": 16, "x": 8, "y": 0},
-          "id": 2,
-          "options": {"legend": {"displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
-          "targets": [{"editorMode": "code", "expr": "100 * max by (job, pod, exporter) (otelcol_exporter_queue_size{job=~\".*opentelemetry.*|otelcol-control-plane\",job!=\"observability/opentelemetry-kube-stack-collector-targetallocator\"} / clamp_min(otelcol_exporter_queue_capacity{job=~\".*opentelemetry.*|otelcol-control-plane\",job!=\"observability/opentelemetry-kube-stack-collector-targetallocator\"}, 1))", "legendFormat": "{{job}} / {{pod}} / {{exporter}}", "range": true, "refId": "A"}],
-          "title": "Exporter Queue Utilization",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
-          "fieldConfig": {"defaults": {"unit": "ops", "min": 0}, "overrides": []},
-          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
-          "id": 3,
-          "options": {"legend": {"displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
-          "targets": [{"editorMode": "code", "expr": "sum by (job, pod, exporter) (rate(otelcol_exporter_send_failed_spans{job=~\".*opentelemetry.*|otelcol-control-plane\",job!=\"observability/opentelemetry-kube-stack-collector-targetallocator\"}[5m]) + rate(otelcol_exporter_send_failed_metric_points{job=~\".*opentelemetry.*|otelcol-control-plane\",job!=\"observability/opentelemetry-kube-stack-collector-targetallocator\"}[5m]) + rate(otelcol_exporter_send_failed_log_records{job=~\".*opentelemetry.*|otelcol-control-plane\",job!=\"observability/opentelemetry-kube-stack-collector-targetallocator\"}[5m]))", "legendFormat": "{{job}} / {{pod}} / {{exporter}}", "range": true, "refId": "A"}],
-          "title": "Failed Export Rate",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
-          "fieldConfig": {"defaults": {"unit": "ops", "min": 0}, "overrides": []},
-          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
-          "id": 4,
-          "options": {"legend": {"displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
-          "targets": [{"editorMode": "code", "expr": "sum by (job, pod, receiver) (rate(otelcol_receiver_refused_spans{job=~\".*opentelemetry.*|otelcol-control-plane\",job!=\"observability/opentelemetry-kube-stack-collector-targetallocator\"}[5m]) + rate(otelcol_receiver_refused_metric_points{job=~\".*opentelemetry.*|otelcol-control-plane\",job!=\"observability/opentelemetry-kube-stack-collector-targetallocator\"}[5m]) + rate(otelcol_receiver_refused_log_records{job=~\".*opentelemetry.*|otelcol-control-plane\",job!=\"observability/opentelemetry-kube-stack-collector-targetallocator\"}[5m]))", "legendFormat": "{{job}} / {{pod}} / {{receiver}}", "range": true, "refId": "A"}],
-          "title": "Receiver Refusal Rate",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
-          "fieldConfig": {"defaults": {"unit": "bytes", "min": 0}, "overrides": []},
-          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
-          "id": 5,
-          "options": {"legend": {"displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
-          "targets": [{"editorMode": "code", "expr": "otelcol_process_memory_rss{job=~\".*opentelemetry.*|otelcol-control-plane\",job!=\"observability/opentelemetry-kube-stack-collector-targetallocator\"}", "legendFormat": "{{job}} / {{pod}}", "range": true, "refId": "A"}],
-          "title": "Collector RSS",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
-          "fieldConfig": {"defaults": {"unit": "short", "min": 0}, "overrides": []},
-          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
-          "id": 6,
-          "options": {"legend": {"displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
-          "targets": [{"editorMode": "code", "expr": "otelcol_processor_tail_sampling_sampling_traces_on_memory{job=~\".*opentelemetry.*|otelcol-control-plane\",job!=\"observability/opentelemetry-kube-stack-collector-targetallocator\"}", "legendFormat": "{{job}} / {{pod}}", "range": true, "refId": "A"}],
-          "title": "Traces Held for Tail Sampling",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
-          "description": "Samples Mimir rejected after ingestion, including out-of-order and duplicate timestamps.",
-          "fieldConfig": {"defaults": {"unit": "ops", "min": 0}, "overrides": []},
-          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 24},
-          "id": 7,
-          "options": {"legend": {"displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
-          "targets": [{"editorMode": "code", "expr": "sum by (reason) (rate(cortex_discarded_samples_total[5m]))", "legendFormat": "{{reason}}", "range": true, "refId": "A"}],
-          "title": "Mimir Discarded Sample Rate",
-          "type": "timeseries"
-        }
-      ],
-      "refresh": "30s",
-      "schemaVersion": 39,
-      "tags": ["opentelemetry", "collectors", "observability"],
-      "time": {"from": "now-6h", "to": "now"},
-      "title": "OpenTelemetry Collector Health",
-      "uid": "opentelemetry-collector-health",
-      "version": 1
-    }
+  grafanaCom:
+    id: 15983
+    revision: 31
