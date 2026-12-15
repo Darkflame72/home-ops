@@ -117,9 +117,8 @@ Grafana is verified with Pocket ID; the existing account was linked by email on 
 remains disabled and access is restricted to the dedicated Grafana admins group. Email lookup is now
 disabled, and the Authentik Grafana provider, application and policy binding are removed. Authentik
 remains active for Forgejo and Nextcloud.
-Kiali is configured to use Pocket ID with access restricted to the `Kiali Admins` group. The existing
-Authentik provider remains configured for rollback until login and access are verified. Add the current
-Kiali administrator to the Pocket ID group before testing; Kiali uses the same Pocket ID username for
+Kiali is verified with Pocket ID and access restricted to the `Kiali Admins` group. Its Authentik
+provider, application and access binding have been removed. Kiali uses the Pocket ID username for
 display and does not maintain a separate application account.
 Forgejo is being added as a second login source while Authentik remains available. Its Pocket ID
 `forgejo` claim maps Pocket ID groups `user`, `admin` and `restricted` to Forgejo's existing role
