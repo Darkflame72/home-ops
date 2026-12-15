@@ -8,6 +8,7 @@ resources:
   - ./redis-haproxy-ingress.ciliumnetworkpolicy.yaml
   - ./repo-server-egress.ciliumnetworkpolicy.yaml
   - ./repo-server-ingress.ciliumnetworkpolicy.yaml
+  - ./server-ingress.ciliumnetworkpolicy.yaml
   - ./argocd-notifications-secret.yaml
   - ./argocd-webhook-secret.yaml
   - ./argocd-oidc-secret.yaml
