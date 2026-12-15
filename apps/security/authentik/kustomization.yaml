@@ -22,7 +22,6 @@ configMapGenerator:
       - blueprints/forgejo.yaml
       - blueprints/gotosocial.yaml
       - blueprints/grafana.yaml
-      - blueprints/harbor.yaml
       - blueprints/miniflux.yaml
       - blueprints/renovate.yaml
       - blueprints/nextcloud.yaml
