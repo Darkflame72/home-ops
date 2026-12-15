@@ -15,9 +15,9 @@ spec:
   accessTokenDurationMinutes: 5
   refreshTokenDurationMinutes: 43200
   allowedUserGroups:
-    - name: user
-    - name: admin
-    - name: restricted
+    - name: forgejo-user
+    - name: forgejo-admin
+    - name: forgejo-restricted
   claimMappingPolicyRef:
     name: forgejo-claims
   clientSecretRef:
