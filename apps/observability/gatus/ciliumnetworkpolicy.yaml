@@ -16,6 +16,10 @@ spec:
         operator: NotIn
         values:
           - grafana
+      - key: k8s:app.kubernetes.io/name
+        operator: NotIn
+        values:
+          - grafana-operator
   enableDefaultDeny:
     egress: true
     ingress: false
