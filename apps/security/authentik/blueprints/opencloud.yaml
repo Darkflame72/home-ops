@@ -5,12 +5,18 @@ entries:
   - model: authentik_policies.policybinding
     state: absent
     identifiers:
-      pk: 525e55ba-8a6f-4cde-aca2-b1304dd6a38c
+      target: !Find [authentik_core.application, [slug, opencloud]]
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, "authentik Admins"]]
 
   - model: authentik_policies.policybinding
     state: absent
     identifiers:
-      pk: e5ad167b-d01f-4f66-8c5d-3201682e9e64
+      target: !Find [authentik_core.application, [slug, opencloud]]
+      order: 1
+    attrs:
+      group: !Find [authentik_core.group, [name, family]]
 
   - model: authentik_core.application
     state: absent

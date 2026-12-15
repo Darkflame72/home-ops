@@ -5,7 +5,10 @@ entries:
   - model: authentik_policies.policybinding
     state: absent
     identifiers:
-      pk: 396e6d2a-e2df-40d6-b516-a830b6941a8e
+      target: !Find [authentik_core.application, [slug, silo]]
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, silo-user]]
 
   - model: authentik_core.application
     state: absent

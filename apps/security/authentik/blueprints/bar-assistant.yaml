@@ -5,7 +5,10 @@ entries:
   - model: authentik_policies.policybinding
     state: absent
     identifiers:
-      pk: dab2497a-3633-4a2e-bf0a-df05f265977a
+      target: !Find [authentik_core.application, [slug, bar-assistant]]
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, friends]]
 
   - model: authentik_core.application
     state: absent

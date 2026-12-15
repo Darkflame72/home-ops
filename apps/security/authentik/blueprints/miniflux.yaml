@@ -5,7 +5,10 @@ entries:
   - model: authentik_policies.policybinding
     state: absent
     identifiers:
-      pk: 4ca03467-53d4-469f-94be-08e5811d3062
+      target: !Find [authentik_core.application, [slug, miniflux]]
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, "authentik Admins"]]
 
   - model: authentik_core.application
     state: absent

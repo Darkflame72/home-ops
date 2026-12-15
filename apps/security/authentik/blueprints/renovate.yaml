@@ -5,7 +5,10 @@ entries:
   - model: authentik_policies.policybinding
     state: absent
     identifiers:
-      pk: ae6fd648-9059-4997-97e6-e7ae7f3863cf
+      target: !Find [authentik_core.application, [slug, renovate]]
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, "authentik Admins"]]
 
   - model: authentik_core.application
     state: absent
