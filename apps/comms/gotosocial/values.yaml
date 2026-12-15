@@ -25,9 +25,12 @@ controllers:
           OTEL_TRACES_EXPORTER: "otlp"
           OTEL_EXPORTER_OTLP_ENDPOINT: "http://opentelemetry-kube-stack-daemon-collector.observability.svc.cluster.local:4318"
           GTS_OIDC_ENABLED: "true"
-          GTS_OIDC_IDP_NAME: "Authentik"
+          GTS_OIDC_IDP_NAME: "Pocket ID"
           GTS_OIDC_SKIP_VERIFICATION: "false"
-          GTS_OIDC_ISSUER: https://auth.darkflame.dev/application/o/gotosocial/
+          GTS_OIDC_ISSUER: https://id.darkflame.dev
+          # Temporary account migration: match the existing GoToSocial user by email,
+          # then disable this after the first successful Pocket ID login.
+          GTS_OIDC_LINK_EXISTING: "true"
           GTS_TRUSTED_PROXIES: "10.42.0.0/16"
           GTS_DB_TYPE: postgres
           GTS_DB_POSTGRES_CONNECTION_STRING:

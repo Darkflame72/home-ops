@@ -24,6 +24,9 @@ resources:
   - ./kiali-group.yaml
   - ./kiali-client-secret.yaml
   - ./kiali-client.yaml
+  - ./gotosocial-group.yaml
+  - ./gotosocial-client-secret.yaml
+  - ./gotosocial-client.yaml
   - ./cluster.yaml
   - ./objectstore.yaml
   - ./scheduled-backup.yaml
