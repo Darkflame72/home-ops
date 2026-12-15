@@ -9,8 +9,8 @@ metadata:
   name: observability-egress-default-deny
   namespace: observability
 spec:
-  # Grafana, Grafana Operator, and Gatus have workload-scoped egress policies
-  # with their observed dependencies; this baseline covers the remaining pods.
+  # Grafana, Grafana Operator, Gatus, and Blackbox Exporter have workload-scoped
+  # egress policies with observed dependencies; this covers the remaining pods.
   endpointSelector:
     matchExpressions:
       - key: k8s:app
@@ -25,6 +25,10 @@ spec:
         operator: NotIn
         values:
           - gatus
+      - key: k8s:app.kubernetes.io/instance
+        operator: NotIn
+        values:
+          - blackbox-exporter
   enableDefaultDeny:
     egress: true
     ingress: false
@@ -267,7 +271,7 @@ spec:
 
 ---
 # The daemon collector scrapes TrueNAS exporters; the blackbox exporter
-# itself probes the NFS port. Select the exact live collector/exporter labels.
+# itself probes only the NFS port. Select the exact live collector/exporter labels.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -279,7 +283,7 @@ spec:
       k8s:app.kubernetes.io/instance: observability.opentelemetry-kube-stack-daemon
       k8s:app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
   enableDefaultDeny:
-    egress: false
+    egress: true
     ingress: false
   egress:
     - toCIDR:
@@ -330,7 +334,7 @@ spec:
       k8s:app.kubernetes.io/instance: blackbox-exporter
       k8s:app.kubernetes.io/name: prometheus-blackbox-exporter
   enableDefaultDeny:
-    egress: false
+    egress: true
     ingress: false
   egress:
     - toCIDR:
