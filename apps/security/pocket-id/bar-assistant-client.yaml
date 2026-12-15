@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: bar-assistant
+  namespace: security
+spec:
+  name: Bar Assistant
+  clientID: bar-assistant-pocket-id
+  callbackUrls:
+    - https://bar.darkflame.dev/oauth/callback
+  launchUrl: https://bar.darkflame.dev
+  isPublic: false
+  accessTokenDurationMinutes: 5
+  refreshTokenDurationMinutes: 43200
+  allowedUserGroups:
+    - name: friends
+  clientSecretRef:
+    name: bar-assistant-pocket-id-client
+    key: client-secret
+  secret:
+    enabled: false

@@ -10,18 +10,14 @@ controllers:
         env:
           APP_URL: &api-url "https://bar.darkflame.dev/bar"
           MEILISEARCH_HOST: http://localhost:7700
-          AUTHENTIK_BASE_URL: "https://auth.darkflame.dev/"
-          AUTHENTIK_CLIENT_ID:
+          POCKETID_BASE_URL: "https://id.darkflame.dev"
+          POCKETID_CLIENT_ID: "bar-assistant-pocket-id"
+          POCKETID_CLIENT_SECRET:
             valueFrom:
               secretKeyRef:
                 name: "bar-assistant-secret"
-                key: AUTHENTIK_CLIENT_ID
-          AUTHENTIK_CLIENT_SECRET:
-            valueFrom:
-              secretKeyRef:
-                name: "bar-assistant-secret"
-                key: AUTHENTIK_CLIENT_SECRET
-          AUTHENTIK_REDIRECT_URI: "https://bar.darkflame.dev/oauth/callback"
+                key: POCKETID_CLIENT_SECRET
+          POCKETID_REDIRECT_URI: "https://bar.darkflame.dev/oauth/callback"
           MEILISEARCH_KEY:
             valueFrom:
               secretKeyRef:

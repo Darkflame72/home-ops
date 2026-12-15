@@ -39,6 +39,8 @@ resources:
   - ./opencloud-group.yaml
   - ./opencloud-claims.yaml
   - ./opencloud-client.yaml
+  - ./bar-assistant-client-secret.yaml
+  - ./bar-assistant-client.yaml
   - ./immich-family-group.yaml
   - ./immich-friends-group.yaml
   - ./immich-client-secret.yaml
