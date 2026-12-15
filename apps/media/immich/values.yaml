@@ -30,6 +30,9 @@ controllers:
           IMMICH_CONFIG_OAUTH_BUTTON_TEXT: "Sign in with Pocket ID"
           REDIS_HOSTNAME: immich-redis.media.svc.cluster.local
           REDIS_PORT: "6379"
+          # Immich v3.4.2's metrics exporter builds an invalid URL when this
+          # defaults to ::, returning HTTP 400 for both Prometheus endpoints.
+          IMMICH_HOST: 0.0.0.0
           TZ: "Pacific/Auckland"
           DB_URL:
             valueFrom:
