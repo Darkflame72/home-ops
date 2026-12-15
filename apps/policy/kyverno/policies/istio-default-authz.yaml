@@ -450,7 +450,7 @@ spec:
     generateExisting:
       enabled: true
     synchronize:
-      enabled: true
+      enabled: false
   variables:
     - name: downstream
       expression: >-
@@ -608,7 +608,7 @@ spec:
     generateExisting:
       enabled: true
     synchronize:
-      enabled: true
+      enabled: false
   variables:
     - name: downstream
       expression: >-
