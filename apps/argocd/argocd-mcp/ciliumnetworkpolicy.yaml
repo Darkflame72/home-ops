@@ -40,9 +40,6 @@ spec:
       toPorts:
         - ports:
             # Argo CD MCP and argocd-server are both ambient. Cilium sees the
-            # HBONE transport at the destination pod; 80 covers direct traffic
-            # during rollback or mesh opt-out.
+            # HBONE transport at the destination pod.
             - port: "15008"
-              protocol: TCP
-            - port: "80"
               protocol: TCP
