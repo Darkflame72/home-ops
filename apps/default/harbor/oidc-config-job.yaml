@@ -32,11 +32,11 @@ spec:
                 -d "{
                   \"auth_mode\": \"oidc_auth\",
                   \"primary_auth_mode\": true,
-                  \"oidc_name\": \"authentik\",
-                  \"oidc_endpoint\": \"https://auth.darkflame.dev/application/o/harbor/\",
-                  \"oidc_client_id\": \"${OIDC_CLIENT_ID}\",
-                  \"oidc_client_secret\": \"${OIDC_CLIENT_SECRET}\",
-                  \"oidc_scope\": \"openid,profile,email,offline_access\",
+                  \"oidc_name\": \"Pocket ID\",
+                  \"oidc_endpoint\": \"https://id.darkflame.dev\",
+                  \"oidc_client_id\": \"${POCKET_ID_OIDC_CLIENT_ID}\",
+                  \"oidc_client_secret\": \"${POCKET_ID_OIDC_CLIENT_SECRET}\",
+                  \"oidc_scope\": \"openid,profile,email,groups,offline_access\",
                   \"oidc_verify_cert\": true,
                   \"oidc_auto_onboard\": true,
                   \"oidc_user_claim\": \"preferred_username\",
@@ -49,16 +49,16 @@ spec:
                 secretKeyRef:
                   name: harbor-admin-secret
                   key: HARBOR_ADMIN_PASSWORD
-            - name: OIDC_CLIENT_ID
+            - name: POCKET_ID_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
                   name: harbor-admin-secret
-                  key: OIDC_CLIENT_ID
-            - name: OIDC_CLIENT_SECRET
+                  key: POCKET_ID_OIDC_CLIENT_ID
+            - name: POCKET_ID_OIDC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: harbor-admin-secret
-                  key: OIDC_CLIENT_SECRET
+                  key: POCKET_ID_OIDC_CLIENT_SECRET
           resources:
             requests:
               cpu: 10m
