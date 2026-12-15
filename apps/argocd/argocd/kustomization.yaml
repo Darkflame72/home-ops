@@ -4,6 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./application-controller-egress.ciliumnetworkpolicy.yaml
+  - ./repo-server-ingress.ciliumnetworkpolicy.yaml
   - ./argocd-notifications-secret.yaml
   - ./argocd-webhook-secret.yaml
   - ./argocd-oidc-secret.yaml
