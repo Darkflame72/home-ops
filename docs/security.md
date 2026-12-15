@@ -172,11 +172,18 @@ Alertmanager workload identities.
 
 The observability namespace retains an `allow-unmeshed-network-ingress` exception for ports 8080,
 9090 and 3100. Hubble identifies the host-probe source as `169.254.7.127`; the policy now permits
-those ports only from that address. The OpenTelemetry collector's workload-to-workload scrapes use
-the observability mesh identity. The namespace `default-allow` policy permits same-namespace callers
-and only the `envoy-external` and `envoy-internal` service accounts from `network`. Hubble is enabled
-to support the remaining policy review; check ztunnel `none allowed` rejections and Hubble flows
-before tightening the remaining namespace rules or enabling strict mTLS.
+those ports only from that address. The namespace `default-allow` policy permits same-namespace callers
+and only the `envoy-external` and `envoy-internal` service accounts from `network`.
+
+The OpenTelemetry daemon and gateway collectors use ambient for outbound traffic, but bypass inbound
+capture so their direct OTLP receivers continue to accept meshed and unmeshed senders. Dedicated
+Cilium policies restrict those bypassed receiver ports to cluster traffic; self-telemetry scraping is
+limited to the observability namespace. Cilium also allows HBONE on port 15008 from the expected
+ambient senders. Host-networked control-plane collectors reach the gateway on OTLP/gRPC port 4317
+through the observed `kube-apiserver` entity. This preserves Istio workload identity for collector
+scrapes to Mimir while Cilium guards the plaintext receiver paths. Hubble is enabled to support the
+remaining policy review; check ztunnel rejections and Hubble flows before tightening the remaining
+namespace rules or enabling strict mTLS.
 
 ## Runtime Detection: Falco
 

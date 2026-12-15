@@ -424,6 +424,9 @@ collectors:
       reloader.stakater.com/auto: "true"
       prometheus.io/scrape: "true"
       prometheus.io/port: "8888"
+      # Keep direct OTLP ingest available to mesh and non-mesh workloads,
+      # while capturing this collector's outbound scrapes through ambient.
+      ambient.istio.io/bypass-inbound-capture: "true"
     config:
       receivers:
         otlp:
