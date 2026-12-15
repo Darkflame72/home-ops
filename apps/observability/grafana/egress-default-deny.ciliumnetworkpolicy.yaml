@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: grafana-egress-default-deny
+  namespace: observability
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app: grafana
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    # Grafana uses service DNS for its internal data sources and collector.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+    # Ambient application connections reach these workloads over HBONE.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: loki
+            k8s:app.kubernetes.io/component: gateway
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: mimir
+            k8s:app.kubernetes.io/component: gateway
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: tempo
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP

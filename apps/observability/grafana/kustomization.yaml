@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./external-secret.yaml
   - ./ciliumnetworkpolicy.yaml
+  - ./egress-default-deny.ciliumnetworkpolicy.yaml
   - ./folders.yaml
   - ./apm-dashboard.yaml
   - ./tempo-dashboards.yaml
