@@ -222,8 +222,12 @@ store_gateway:
   zoneAwareReplication:
     enabled: false
   resources:
+    requests:
+      memory: 1Gi
     limits:
-      memory: 1088Mi
+      # The 1088Mi limit OOMKilled the gateway while syncing historical S3 blocks,
+      # making month-range queries fail even though recent ingester data was available.
+      memory: 3Gi
   podAnnotations:
     prometheus.io/scrape: "true"
     prometheus.io/port: "8080"
