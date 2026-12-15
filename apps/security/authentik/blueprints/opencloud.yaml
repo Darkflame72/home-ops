@@ -1,111 +1,31 @@
 version: 1
 metadata:
-  name: opencloud
+  name: retire-opencloud
 entries:
-  - model: authentik_providers_oauth2.scopemapping
-    id: opencloud-scope-mapping
+  - model: authentik_policies.policybinding
+    state: absent
     identifiers:
-      pk: 38496fe2-fae4-4e1e-93e0-ac2b01557297
-      name: "authentik OpenCloud OAuth Mapping: OpenID 'opencloud'"
-    attrs:
-      # Piggybacks on the "profile" scope (rather than a dedicated
-      # "opencloud" scope) because the desktop/mobile clients hardcode their
-      # scope list (openid offline_access email profile - no way to add a
-      # custom scope) and won't request one we invent. A custom scope was
-      # silently dropped, leaving opencloudRoles absent from client-issued
-      # tokens, which left the account role-less (GRAPH_ASSIGN_DEFAULT_USER_ROLE
-      # is false) and broke the post-login user-info fetch. Multiple scope
-      # mappings can share a scope_name - authentik merges the claims from
-      # all of them whenever that scope is granted.
-      scope_name: profile
-      expression: |
-        # OpenCloud's PROXY_ROLE_ASSIGNMENT_DRIVER=oidc reads role names from
-        # the opencloudRoles claim (mapped to role_mapping.claim_value in
-        # /etc/opencloud/opencloud.yaml - see apps/opencloud/opencloud/values.yaml).
-        groups = [group.name for group in user.ak_groups.all()]
-        role = "admin" if (user.is_superuser or "authentik Admins" in groups) else "user"
-        return {
-            "opencloudRoles": [role],
-        }
+      pk: 525e55ba-8a6f-4cde-aca2-b1304dd6a38c
 
-  - model: authentik_providers_oauth2.oauth2provider
-    id: opencloud-provider
+  - model: authentik_policies.policybinding
+    state: absent
     identifiers:
-      pk: 88
-      name: "Provider for OpenCloud"
-    attrs:
-      client_type: public
-      client_id: web
-      grant_types:
-        - authorization_code
-        - refresh_token
-      redirect_uris:
-        - matching_mode: strict
-          redirect_uri_type: authorization
-          url: "https://opencloud.darkflame.dev/oidc-callback.html"
-        - matching_mode: strict
-          redirect_uri_type: authorization
-          # Web client's silent token renewal (oidc-client-ts hidden iframe,
-          # prompt=none) redirects here instead of oidc-callback.html. Without
-          # this registered, Authentik rejects the silent-renew request as an
-          # invalid redirect_uri, the access token is never refreshed, and
-          # every API call fails with "token is expired" ~access_token_validity
-          # after login until the page is reloaded (confirmed in proxy logs -
-          # matches web CSP frame-src fix in apps/opencloud/opencloud/values.yaml).
-          url: "https://opencloud.darkflame.dev/oidc-silent-redirect.html"
-        - matching_mode: regex
-          redirect_uri_type: authorization
-          # Desktop client (RFC 8252 loopback): binds an ephemeral port each
-          # run, so an exact/strict match is impossible.
-          url: "^http://(127\\.0\\.0\\.1|localhost)(:\\d+)?/?$"
-        - matching_mode: strict
-          redirect_uri_type: authorization
-          url: "oc://android.opencloud.eu"
-        - matching_mode: strict
-          redirect_uri_type: authorization
-          url: "oc://ios.opencloud.eu"
-      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-explicit-consent]]
-      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
-      signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
-      access_token_validity: minutes=5
-      refresh_token_validity: days=30
-      include_claims_in_id_token: true
-      sub_mode: user_uuid
-      property_mappings:
-        - !KeyOf opencloud-scope-mapping
-        - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'openid'"]]
-        - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'email'"]]
-        - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'profile'"]]
-        - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'offline_access'"]]
+      pk: e5ad167b-d01f-4f66-8c5d-3201682e9e64
 
   - model: authentik_core.application
-    id: opencloud-application
+    state: absent
     identifiers:
       pk: 4ddafb80-c485-4ec7-bd8a-b331b01cf8a7
       slug: opencloud
-    attrs:
-      name: OpenCloud
-      provider: !KeyOf opencloud-provider
-      policy_engine_mode: any
 
-  - model: authentik_policies.policybinding
+  - model: authentik_providers_oauth2.oauth2provider
+    state: absent
     identifiers:
-      pk: 525e55ba-8a6f-4cde-aca2-b1304dd6a38c
-    attrs:
-      target: !KeyOf opencloud-application
-      group: !Find [authentik_core.group, [name, "authentik Admins"]]
-      order: 0
-      enabled: true
-      negate: false
-      timeout: 30
+      pk: 88
+      name: "Provider for OpenCloud"
 
-  - model: authentik_policies.policybinding
+  - model: authentik_providers_oauth2.scopemapping
+    state: absent
     identifiers:
-      pk: e5ad167b-d01f-4f66-8c5d-3201682e9e64
-    attrs:
-      target: !KeyOf opencloud-application
-      group: !Find [authentik_core.group, [name, family]]
-      order: 1
-      enabled: true
-      negate: false
-      timeout: 30
+      pk: 38496fe2-fae4-4e1e-93e0-ac2b01557297
+      name: "authentik OpenCloud OAuth Mapping: OpenID 'opencloud'"

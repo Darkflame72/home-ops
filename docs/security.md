@@ -108,11 +108,12 @@ individually and may remain on Authentik.
 The skills-mcp cutover uses a public PKCE client, a resource-specific API audience at
 `https://skills.darkflame.dev/mcp`, and read/write permissions. Codex CIMD is enabled for its stable
 metadata document only; CIMD clients are not granted `skills:admin`. Codex sign-in and skill reads
-are verified; write behavior and the former Authentik Admins-only restriction still need checking.
-Keep the Authentik issuer and client configured until those checks pass.
+are verified; verify write behavior and the former Authentik Admins-only restriction against Pocket
+ID's group policy. The Authentik application, provider and custom scope mappings are retired.
 
-Miniflux is now configured with Pocket ID and the existing user linked successfully. Its Pocket ID
-client remains restricted to the `Miniflux Admins` group, whose membership is managed in Pocket ID.
+Miniflux is verified with Pocket ID and the existing user linked successfully. Its Pocket ID client
+remains restricted to the `Miniflux Admins` group, whose membership is managed in Pocket ID. Its
+Authentik application and provider are retired.
 Grafana is verified with Pocket ID; the existing account was linked by email on first login. Signup
 remains disabled and access is restricted to the dedicated Grafana admins group. Email lookup is now
 disabled, and the Authentik Grafana provider, application and policy binding are removed. Authentik
@@ -133,14 +134,10 @@ claim. Users should link Pocket ID from an existing Forgejo session; automatic a
 disabled until all existing Forgejo users have linked. Forgejo and Nextcloud have other users, so keep
 their Authentik configuration available until each person's account is linked.
 
-Silo has been moved to Pocket ID with account creation disabled during the link. To preserve the
-existing Silo account, an admin must connect the Pocket ID identity from Admin > Users > the account's
-Sign-in tab > Connect identity, using that user's `sub` from Pocket ID's client data preview. The
-existing Authentik client and secret remain available for rollback.
+Silo is moved to Pocket ID. Its Authentik application, provider and app-specific group are retired.
 
-Renovate now uses Pocket ID with the existing administrator in `renovate-admins`. Verify login and
-RenovateJob administration before removing its Authentik provider; keep the Authentik client secret
-available for rollback until then.
+Renovate uses Pocket ID with the existing administrator in `renovate-admins`; login is verified. Its
+Authentik application and provider are retired.
 
 Mailcow is verified with Pocket ID Generic-OIDC and access is restricted to `mailcow-admins`. The
 existing mailbox uses Generic-OIDC, and automatic mailbox creation remains disabled. The Mailcow
@@ -148,13 +145,17 @@ Authentik application and provider are retired; the Authentik service stays enab
 Nextcloud. Mailcow retains the SQL password when the authentication source changes, so it remains
 available for rollback.
 
-Argo CD now uses Pocket ID. The `argocd-admins` group maps to `role:admin`, and PKCE is enabled. Verify
-login and admin access before removing the Authentik provider; keep its client secret available for
-rollback until then.
+Argo CD uses Pocket ID. The `argocd-admins` group maps to `role:admin`, and PKCE is enabled. Its
+Authentik application, provider and custom group scope mapping are retired.
 
-Do not remove Authentik's Argo CD application, database, backups, blueprints or secrets until the
-inventory has no unresolved consumers. Pocket ID's database backup is not an Authentik export; user
-accounts and app clients are provisioned separately.
+Bar Assistant and OpenCloud use Pocket ID; their Authentik applications and providers are retired.
+Old client values remain in Infisical for rollback, but are no longer synced into workloads.
+
+Keep the Authentik service, database, backups and shared recovery flows until the remaining consumers
+are migrated. Forgejo and Nextcloud have other users and keep both providers until every person links
+their Pocket ID identity. Immich remains on Authentik until the planned v4 OIDC upgrade. Harbor remains
+on Authentik pending its compatibility review. Infisical still retains old client secrets for rollback;
+the unused secrets are no longer synchronized into the Authentik or app workloads.
 
 ## Service Mesh: Istio Ambient
 
