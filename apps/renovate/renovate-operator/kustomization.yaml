@@ -6,3 +6,4 @@ resources:
   - ./external-secret.yaml
   - ./pocket-id-client-secret.yaml
   - ./renovate-job.yaml
+  - ./peer-authentication.yaml

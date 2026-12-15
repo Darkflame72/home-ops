@@ -1,0 +1,15 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: renovate-operator-strict-mtls
+  namespace: renovate
+spec:
+  selector:
+    matchLabels:
+      app: renovate-operator-renovate-operator
+  mtls:
+    mode: STRICT
+  portLevelMtls:
+    # Kubelet health probes arrive from the node as plaintext.
+    8083:
+      mode: PERMISSIVE
