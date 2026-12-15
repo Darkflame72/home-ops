@@ -587,22 +587,11 @@ metadata:
     policies.kyverno.io/title: Istio Ambient AuthorizationPolicy — observability ingress exception
     policies.kyverno.io/category: Istio
     policies.kyverno.io/description: >-
-      Namespace-wide exception for envoy-external/envoy-internal (both
-      unmeshed, network namespace — see istio-authz-media-allow-ingress for
-      why this is needed). envoy-external: gatus 80, grafana 3000, kromgo
-      8080. envoy-internal: policy-reporter-ui 8080, kiali 20001. Metrics scraping
-      (gatus-postgres's exporter, kromgo's own metrics, mimir/loki
-      memberlist gossip between their own pods) is NOT included here: the
-      scraper (observability's own OTel collector) and every target here
-      are all in observability itself, so once this namespace is meshed
-      that traffic is covered by default-allow's self-referential
-      source.namespaces=["observability", ...] via normal mesh-identity
-      matching — no unmeshed-caller gap, unlike every other namespace in
-      this rollout where the scraper lived elsewhere and wasn't meshed yet.
-      In practice the daemon OTel collector's scrapes reach ztunnel without a
-      source identity, so they match this exception instead: 3100 (loki),
-      9090 (kiali metrics), 8888 (collector self-metrics) are allowed for that
-      reason (reviewed 2026-10-24).
+      Allows the SNATed ambient kubelet health-probe source on the selected
+      observability health and metrics ports. Hubble identifies the source as
+      169.254.7.127; constrain this exception to that address instead of any
+      unmeshed caller. Workload-to-workload metrics scraping is handled by the
+      observability namespace identity allow policy.
 spec:
   matchConstraints:
     resourceRules:
@@ -629,6 +618,9 @@ spec:
             }),
             "spec": dyn({
               "rules": dyn([dyn({
+                "from": [
+                  {"source": {"ipBlocks": ["169.254.7.127/32"]}}
+                ],
                 "to": [
                   {"operation": {"ports": ["8080", "9090", "3100"]}}
                 ]
