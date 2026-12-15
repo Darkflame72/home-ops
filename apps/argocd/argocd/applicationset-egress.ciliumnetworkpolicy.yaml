@@ -1,0 +1,26 @@
+---
+# Hubble observed the ApplicationSet controllers egressing only to the
+# Kubernetes API. Collector connections in the flow data are scrape responses
+# on ephemeral return ports, so they do not need an egress grant.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-applicationset-egress
+  namespace: argocd
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: argocd
+      k8s:app.kubernetes.io/name: argocd-applicationset-controller
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP

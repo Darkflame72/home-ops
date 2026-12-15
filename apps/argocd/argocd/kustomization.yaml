@@ -9,4 +9,5 @@ resources:
   - ./argocd-webhook-httproute.yaml
   - ./backendtrafficpolicy.yaml
   - ./grafanadashboard.yaml
+  - ./applicationset-egress.ciliumnetworkpolicy.yaml
   - ./notifications-egress.ciliumnetworkpolicy.yaml
