@@ -32,7 +32,11 @@ controllers:
           GTS_OIDC_LINK_EXISTING: "false"
           # Trust the cluster ingress and the Cloudflare tunnel proxy. Envoy
           # supplies the original client address in X-Forwarded-For.
-          GTS_TRUSTED_PROXIES: "10.42.0.0/16,10.0.70.2/32"
+          GTS_TRUSTED_PROXIES: "10.42.0.0/16"
+          # LAN requests arrive with the router/NAT address and no forwarded
+          # client IP, so exempt that address from rate limiting instead of
+          # treating it as a trusted header-providing proxy.
+          GTS_ADVANCED_RATE_LIMIT_EXCEPTIONS: "10.0.70.2/32"
           GTS_DB_TYPE: postgres
           GTS_DB_POSTGRES_CONNECTION_STRING:
             valueFrom:
