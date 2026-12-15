@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: immich
+  namespace: security
+spec:
+  name: Immich
+  clientID: immich-pocket-id
+  callbackUrls:
+    - https://photos.darkflame.dev/auth/login
+    - https://photos.darkflame.dev/user-settings
+    - app.immich:///oauth-callback
+  launchUrl: https://photos.darkflame.dev
+  isPublic: false
+  pkceEnabled: true
+  accessTokenDurationMinutes: 5
+  refreshTokenDurationMinutes: 43200
+  allowedUserGroups:
+    - name: family
+    - name: friends
+  clientSecretRef:
+    name: immich-pocket-id-client
+    key: client-secret
+  secret:
+    enabled: false

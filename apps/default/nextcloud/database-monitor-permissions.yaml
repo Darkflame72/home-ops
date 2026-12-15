@@ -1,0 +1,16 @@
+---
+# Permit the read-only OTel monitor role to connect to Nextcloud's app database.
+# CNPG revokes CONNECT from PUBLIC on newly bootstrapped databases.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: nextcloud-postgres-app
+spec:
+  name: app
+  owner: app
+  cluster:
+    name: nextcloud-postgres
+  permissions:
+    connect:
+      - name: otel_monitor
+        type: grant

@@ -1,0 +1,16 @@
+---
+# Permit OTel to inspect Pocket ID's database while preserving CNPG's
+# default-deny CONNECT policy for other roles.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: pocket-id-postgres-pocket-id
+spec:
+  name: pocket_id
+  owner: pocket_id
+  cluster:
+    name: pocket-id-postgres
+  permissions:
+    connect:
+      - name: otel_monitor
+        type: grant

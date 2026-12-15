@@ -173,22 +173,22 @@ collectors:
     # Optional, so a missing secret leaves the postgres receivers failing, not the collector down.
     env:
       - name: GOMEMLIMIT
-        value: 1228MiB
+        value: 2048MiB
       - name: PG_MONITOR_PASSWORD
         valueFrom:
           secretKeyRef:
             name: pg-monitor-secret
             key: password
             optional: true
-    # Was 1Gi: the memory limiter (75% of the limit) started refusing scrape
-    # data at ~715Mi of steady use, so raise the ceiling above that.
+    # The collector was refusing scrape batches at the memory limiter's 75%
+    # threshold. Give the target allocator's scrape fan-in more headroom.
     resources:
       limits:
-        cpu: 1000m
-        memory: 1536Mi
+        cpu: 2000m
+        memory: 3Gi
       requests:
-        cpu: 150m
-        memory: 768Mi
+        cpu: 500m
+        memory: 1Gi
     targetAllocator:
       enabled: true
       allocationStrategy: consistent-hashing
@@ -250,7 +250,7 @@ collectors:
           watch_observers: [k8s_observer]
           receivers:
             postgresql:
-              rule: type == "pod" && labels["cnpg.io/podRole"] == "instance" && labels["cnpg.io/instanceRole"] == "primary"
+              rule: type == "pod" && labels["cnpg.io/podRole"] == "instance" && labels["cnpg.io/instanceRole"] == "primary" && labels["cnpg.io/cluster"] != "pocket-id-postgres"
               config:
                 endpoint: '`labels["cnpg.io/cluster"]`-rw.`namespace`.svc.cluster.local:5432'
                 username: otel_monitor
@@ -258,10 +258,28 @@ collectors:
                 collection_interval: 30s
                 tls:
                   insecure_skip_verify: true
+        # Pocket ID's CNPG cluster revokes CONNECT on the postgres database.
+        # Connect directly to its application database instead.
+        receiver_creator/pocket_id_postgres:
+          watch_observers: [k8s_observer]
+          receivers:
+            postgresql:
+              rule: type == "pod" && labels["cnpg.io/podRole"] == "instance" && labels["cnpg.io/instanceRole"] == "primary" && labels["cnpg.io/cluster"] == "pocket-id-postgres"
+              config:
+                endpoint: '`labels["cnpg.io/cluster"]`-rw.`namespace`.svc.cluster.local:5432'
+                username: otel_monitor
+                password: ${env:PG_MONITOR_PASSWORD}
+                collection_interval: 30s
+                connect_database: pocket_id
+                databases: [pocket_id]
+                tls:
+                  insecure_skip_verify: true
         prometheus:
           config:
             scrape_configs:
               - job_name: truenas-node
+                scrape_interval: 60s
+                scrape_timeout: 30s
                 static_configs:
                   - targets:
                     - 10.0.60.15:9100
@@ -360,7 +378,7 @@ collectors:
             exporters: [otlp/gateway]
           # CNPG PostgreSQL metrics, all clusters. Same cluster-level label as the rest.
           metrics/postgres:
-            receivers: [receiver_creator/cnpg]
+            receivers: [receiver_creator/cnpg, receiver_creator/pocket_id_postgres]
             processors: [memory_limiter, transform/pg_cluster, transform/cluster_label]
             exporters: [otlp/gateway]
   daemon:

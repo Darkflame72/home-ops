@@ -123,6 +123,9 @@ display and does not maintain a separate application account.
 GoToSocial is verified with Pocket ID and login restricted to the `GoToSocial Admins` group. The
 existing account linked successfully, email-based linking is disabled, and its Authentik provider,
 application and access binding have been removed. Registration remains closed.
+Immich is configured with a Pocket ID client restricted to its `family` and `friends` access groups.
+Auto-registration remains disabled. Link Pocket ID to the existing Immich account from its current
+authenticated session before signing out; keep the Authentik provider until this is verified.
 Forgejo is being added as a second login source while Authentik remains available. Its Pocket ID
 `forgejo` claim maps Pocket ID groups `user`, `admin` and `restricted` to Forgejo's existing role
 claim. Users should link Pocket ID from an existing Forgejo session; automatic account creation stays

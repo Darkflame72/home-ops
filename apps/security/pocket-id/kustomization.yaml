@@ -27,7 +27,12 @@ resources:
   - ./gotosocial-group.yaml
   - ./gotosocial-client-secret.yaml
   - ./gotosocial-client.yaml
+  - ./immich-family-group.yaml
+  - ./immich-friends-group.yaml
+  - ./immich-client-secret.yaml
+  - ./immich-client.yaml
   - ./cluster.yaml
+  - ./database-monitor-permissions.yaml
   - ./objectstore.yaml
   - ./scheduled-backup.yaml
   - ./podmonitor.yaml

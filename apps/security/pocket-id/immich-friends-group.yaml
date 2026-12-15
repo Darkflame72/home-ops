@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidusergroup_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: friends
+  namespace: security
+spec:
+  name: friends
+  friendlyName: Friends
+  notes: Immich access group, migrated from Authentik friends.
+  # Leave membership unmanaged so it can be reviewed and assigned in Pocket ID.
