@@ -28,9 +28,8 @@ controllers:
           GTS_OIDC_IDP_NAME: "Pocket ID"
           GTS_OIDC_SKIP_VERIFICATION: "false"
           GTS_OIDC_ISSUER: https://id.darkflame.dev
-          # Temporary account migration: match the existing GoToSocial user by email,
-          # then disable this after the first successful Pocket ID login.
-          GTS_OIDC_LINK_EXISTING: "true"
+          # The existing account is linked to Pocket ID; email fallback is no longer needed.
+          GTS_OIDC_LINK_EXISTING: "false"
           # Trust the cluster ingress and the Cloudflare tunnel proxy. Envoy
           # supplies the original client address in X-Forwarded-For.
           GTS_TRUSTED_PROXIES: "10.42.0.0/16,10.0.70.2/32"

@@ -120,10 +120,9 @@ remains active for Forgejo and Nextcloud.
 Kiali is verified with Pocket ID and access restricted to the `Kiali Admins` group. Its Authentik
 provider, application and access binding have been removed. Kiali uses the Pocket ID username for
 display and does not maintain a separate application account.
-GoToSocial is configured to use Pocket ID with login restricted to the `GoToSocial Admins` group.
-Existing-account linking by email is temporarily enabled; registration remains closed. Keep its
-Authentik provider until the existing account has been verified with Pocket ID, then turn off email
-linking and retire the Authentik provider.
+GoToSocial is verified with Pocket ID and login restricted to the `GoToSocial Admins` group. The
+existing account linked successfully, email-based linking is disabled, and its Authentik provider,
+application and access binding have been removed. Registration remains closed.
 Forgejo is being added as a second login source while Authentik remains available. Its Pocket ID
 `forgejo` claim maps Pocket ID groups `user`, `admin` and `restricted` to Forgejo's existing role
 claim. Users should link Pocket ID from an existing Forgejo session; automatic account creation stays
