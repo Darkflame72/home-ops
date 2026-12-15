@@ -466,7 +466,7 @@ spec:
               "rules": [
                 {
                   "from": [
-                    {"source": {"namespaces": ["observability", "network", "agents"]}}
+                    {"source": {"namespaces": ["observability", "network"]}}
                   ]
                 }
               ]

@@ -2,12 +2,11 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
 #
 # Pilot for default-deny egress, originally with no external dependencies at
-# all (agentgateway-proxy routed purely to in-cluster MCP backends,
-# grafana-mcp.observability / argocd-mcp.argocd, reached over the mesh --
-# ztunnel HBONE, a pod-to-pod flow). Istio's AuthorizationPolicy layer
-# already governs which specific in-cluster identities can reach which
-# service — the base policy keeps cluster-internal egress available while a
-# separate endpoint-selected policy grants external access only to the proxy.
+# all (agentgateway-proxy routed to in-cluster MCP backends). The base policy
+# keeps cluster-internal egress available while a separate endpoint-selected
+# policy grants external access only to the proxy. Istio authorization is
+# being narrowed service by service; Grafana MCP is the first observed caller
+# path with a workload-specific principal rule.
 # Verified live 2026-07-20: in-cluster targets and DNS still work, a raw
 # external destination (example.com) is fully blocked (no TLS handshake at
 # all, not just an app-level rejection), and both real MCP tool paths
