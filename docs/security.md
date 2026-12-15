@@ -92,8 +92,8 @@ decision.
 
 | Wave | Consumers | Checks before cutover |
 |---|---|---|
-| First cutover (configured; validation pending) | skills-mcp | Codex CIMD sign-in, user account, read/write scopes, and rejection of admin scope |
-| Pilot | Miniflux, Grafana, Kiali, Phoenix | Login, account linking, group/role behavior, logout and token renewal |
+| First cutover (login and read verified) | skills-mcp | Write scope, account linking, rejection of admin scope, and Admins-only access policy |
+| Pilot | Miniflux, Grafana, Kiali | Login, account linking, group/role behavior, logout and token renewal |
 | Standard OIDC | GoToSocial, Immich, Mailcow, Nextcloud, Renovate, Silo, Argo CD | App-specific callback, user linking, access and admin role behavior |
 | Manual compatibility review | Forgejo, Harbor, OpenCloud, Bar Assistant, Jellyfin | Forgejo/Harbor group roles; OpenCloud custom claims and client flows; Bar Assistant's Authentik-specific configuration; Jellyfin access behavior |
 
@@ -105,8 +105,9 @@ individually and may remain on Authentik.
 
 The skills-mcp cutover uses a public PKCE client, a resource-specific API audience at
 `https://skills.darkflame.dev/mcp`, and read/write permissions. Codex CIMD is enabled for its stable
-metadata document only; CIMD clients are not granted `skills:admin`. Keep the Authentik issuer and
-client configured until the Codex sign-in and scope checks pass.
+metadata document only; CIMD clients are not granted `skills:admin`. Codex sign-in and skill reads
+are verified; write behavior and the former Authentik Admins-only restriction still need checking.
+Keep the Authentik issuer and client configured until those checks pass.
 
 Do not remove Authentik's Argo CD application, database, backups, blueprints or secrets until the
 inventory has no unresolved consumers. Pocket ID's database backup is not an Authentik export; user
