@@ -21,7 +21,23 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchPattern: "*"
+              # Keep Kubernetes service discovery and ndots:5 search
+              # expansion available, but limit external lookups to Pocket
+              # ID's configured CIMD document host.
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchName: "chatgpt.com"
+              - matchName: "chatgpt.com.security.svc.cluster.local"
     - toEntities:
         - cluster
         - kube-apiserver
