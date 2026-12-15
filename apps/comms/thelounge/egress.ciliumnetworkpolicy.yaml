@@ -9,9 +9,7 @@ spec:
       k8s:app.kubernetes.io/instance: thelounge
       k8s:app.kubernetes.io/name: thelounge
   enableDefaultDeny:
-    # Stage the DNS/FQDN allowlist first; enable enforcement once Cilium has
-    # observed the configured IRC hostname for this endpoint.
-    egress: false
+    egress: true
     ingress: false
   egress:
     - toEndpoints:
