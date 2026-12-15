@@ -1,0 +1,48 @@
+---
+# This MCP has one runtime dependency: the Argo CD API service. Keep its
+# egress separate from the broader argocd namespace until wider namespace
+# traffic has been inventoried.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-mcp-egress
+  namespace: argocd
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: argocd-mcp
+      k8s:app.kubernetes.io/name: argocd-mcp
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              # The configured FQDN is below Kubernetes' ndots:5 threshold,
+              # so the resolver first tries these search-list-expanded names.
+              - matchName: "argocd-server.argocd.svc.cluster.local.argocd.svc.cluster.local"
+              - matchName: "argocd-server.argocd.svc.cluster.local.svc.cluster.local"
+              - matchName: "argocd-server.argocd.svc.cluster.local.cluster.local"
+              - matchName: "argocd-server.argocd.svc.cluster.local"
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            k8s:app.kubernetes.io/name: argocd-server
+      toPorts:
+        - ports:
+            # Argo CD MCP and argocd-server are both ambient. Cilium sees the
+            # HBONE transport at the destination pod; 80 covers direct traffic
+            # during rollback or mesh opt-out.
+            - port: "15008"
+              protocol: TCP
+            - port: "80"
+              protocol: TCP
