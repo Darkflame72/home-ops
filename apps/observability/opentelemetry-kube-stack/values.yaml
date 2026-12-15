@@ -166,7 +166,7 @@ collectors:
       capabilities:
         drop: ["ALL"]
     podAnnotations:
-      # Self-telemetry on :8888, picked up by the daemon's annotation scrape.
+      # Self-telemetry on :8888, scraped by the cluster collector below.
       prometheus.io/scrape: "true"
       prometheus.io/port: "8888"
     # Password for the otel_monitor role (pg-monitor-secret, see apps/database/cloudnative-pg).
@@ -219,6 +219,30 @@ collectors:
         podMonitorSelector: {}
     config:
       receivers:
+        # Scrape each collector's own :8888 endpoint centrally. The chart's
+        # daemon pod-annotation preset excludes collector pods to avoid a
+        # recursive scrape, which also left the daemon, gateway and ingress
+        # collector health metrics invisible.
+        prometheus/otel_collectors:
+          config:
+            scrape_configs:
+              - job_name: otel-collector-self
+                scrape_interval: 30s
+                kubernetes_sd_configs:
+                  - role: pod
+                    namespaces:
+                      names: [observability]
+                relabel_configs:
+                  - action: keep
+                    source_labels: [__meta_kubernetes_pod_name]
+                    regex: opentelemetry-kube-stack-(daemon-collector|collector-collector|gateway-collector|ingress-collector)-.*
+                  - source_labels: [__meta_kubernetes_pod_ip]
+                    target_label: __address__
+                    replacement: $$1:8888
+                  - source_labels: [__meta_kubernetes_pod_name]
+                    target_label: pod
+                  - source_labels: [__meta_kubernetes_namespace]
+                    target_label: namespace
         # Every CNPG cluster, found by label. The rule matches only the primary pod of each cluster, and the
         # receiver reads through the -rw service, so the host name still carries the cluster name for
         # the cnpg_cluster label. New clusters are picked up with no edit here.
@@ -320,6 +344,11 @@ collectors:
         # unless its own extension is listed here.
         extensions: [k8s_leader_elector/k8s_cluster, k8s_leader_elector/k8s_objects, k8s_observer, file_storage]
         pipelines:
+          # Separate pipeline keeps the central scrape from scraping itself.
+          metrics/otel_collectors:
+            receivers: [prometheus/otel_collectors]
+            processors: [memory_limiter, transform/cluster_label]
+            exporters: [otlp/gateway]
           metrics:
             processors: [memory_limiter, transform/cluster_label]
             exporters: [otlp/gateway]

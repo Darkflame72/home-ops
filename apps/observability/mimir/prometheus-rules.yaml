@@ -168,21 +168,42 @@ spec:
             summary: "OTel receiver {{ $labels.receiver }} is refusing data"
             description: "Receiver {{ $labels.receiver }} on cluster {{ $labels.cluster }} has refused data for 10 minutes, usually memory_limiter back-pressure. Check collector resources."
         - alert: OtelSelfTelemetryMissing
-          expr: absent(up{job=~".*opentelemetry.*|otelcol-control-plane", job!="observability/opentelemetry-kube-stack-collector-targetallocator"})
+          # Compare successful self-scrapes to ready collector replicas. The
+          # control-plane job is `otelcol-contrib`; the remaining collectors
+          # use `otel-collector-self`. Target allocator has no :8888 endpoint.
+          expr: >-
+            (
+              sum(up{job=~"otel-collector-self|otelcol-contrib"} == 1)
+              <
+              sum(kube_daemonset_status_desired_number_scheduled{namespace="observability", daemonset=~"opentelemetry-kube-stack-daemon-collector|control-plane-collector"})
+              + sum(kube_statefulset_status_replicas{namespace="observability", statefulset=~"opentelemetry-kube-stack-(collector|gateway|ingress)-collector"})
+            )
+            or absent(up{job=~"otel-collector-self|otelcol-contrib"})
           for: 10m
           labels:
             severity: warning
           annotations:
             summary: "OpenTelemetry collector self-telemetry is missing"
-            description: "No collector self-telemetry scrape targets are present. Collector queue health and drop alerts are blind."
+            description: "Only {{ $value }} successful collector self-scrapes are present, below the ready collector replica count. Collector queue health and drop alerts are blind for missing replicas."
         - alert: MimirDiscardingSamples
-          expr: sum(rate(cortex_discarded_samples_total[5m])) > 0
+          # Duplicate timestamps are de-duplicated inside a write request and
+          # do not by themselves prove unique data was lost. Alert separately
+          # on sustained non-duplicate rejections.
+          expr: sum(rate(cortex_discarded_samples_total{reason!="sample_duplicate_timestamp"}[5m])) > 1
           for: 5m
           labels:
             severity: warning
           annotations:
-            summary: "Mimir is discarding metric samples"
-            description: "Mimir has discarded samples in the last 5 minutes, commonly due to out-of-order or duplicate timestamps. Check Cortex/Mimir ingestion logs and collector timestamps."
+            summary: "Mimir is rejecting metric samples"
+            description: "Mimir has rejected more than 1 sample per second for 5 minutes. Check the reason label and ingestion logs for rate limits, stale timestamps, or other rejections."
+        - alert: MimirDuplicateTimestampRateHigh
+          expr: sum(rate(cortex_discarded_samples_total{reason="sample_duplicate_timestamp"}[5m])) / clamp_min(sum(rate(cortex_distributor_received_samples_total[5m])), 1) > 0.01
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Mimir is de-duplicating more than 1% of incoming samples"
+            description: "Mimir reports repeated timestamps within write requests at {{ $value | humanizePercentage }} of the received sample rate. This does not alone prove unique samples were lost; inspect scrape overlap and OTLP batch composition."
         - alert: ObservabilityTargetDown
           # The target allocator is excluded. Its pod inherits the collector's
           # prometheus.io/port=8888 annotation, but it serves no metrics there, so the

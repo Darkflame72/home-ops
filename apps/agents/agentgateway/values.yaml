@@ -25,3 +25,8 @@ controller:
 
 monitoring:
   enabled: true
+
+# The controller ServiceMonitor already scrapes this endpoint. Avoid a second
+# daemon-collector scrape through the pod annotation.
+podAnnotations:
+  prometheus.io/scrape: "false"

@@ -9,3 +9,9 @@ config:
       kubernetes:
         deploy:
           type: GatewayNamespace
+
+# The envoy-gateway ServiceMonitor owns controller metrics scraping.
+deployment:
+  pod:
+    annotations:
+      prometheus.io/scrape: "false"
