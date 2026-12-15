@@ -189,14 +189,14 @@ collectors:
       requests:
         cpu: 150m
         memory: 768Mi
+    observability:
+      metrics:
+        # The Target Allocator serves its API on 8080, not metrics on 8888.
+        # Do not advertise a scrape target that has no listener.
+        disablePrometheusAnnotations: true
     targetAllocator:
       enabled: true
       allocationStrategy: consistent-hashing
-      observability:
-        metrics:
-          # The Target Allocator serves its API on 8080, not metrics on 8888.
-          # Do not advertise a scrape target that has no listener.
-          disablePrometheusAnnotations: true
       # The target allocator only reads ScrapeConfigs and Services through the API, and writes nothing to disk.
       securityContext:
         runAsNonRoot: true
