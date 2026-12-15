@@ -594,6 +594,12 @@ collectors:
         cpu: 1000m
         memory: 2560Mi
     config:
+      extensions:
+        file_storage:
+          # max_size applies to each bbolt queue database. The gateway has a
+          # 4Gi claim and three persistent backend queues (Mimir, Loki, Tempo);
+          # 1Gi per database leaves capacity for all three plus filesystem headroom.
+          max_size: 1073741824
       receivers:
         otlp:
           protocols:
