@@ -59,6 +59,10 @@ controllers:
               timeoutSeconds: 1
               failureThreshold: 3
 defaultPodOptions:
+  # MCP is called by the agentgateway proxy over the mesh; service-level
+  # authorization restricts its inbound identity to that caller.
+  labels:
+    istio.io/dataplane-mode: ambient
   # Talks to ArgoCD over HTTP with its own token, never to the Kubernetes API.
   securityContext:
     runAsNonRoot: true

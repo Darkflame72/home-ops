@@ -163,8 +163,8 @@ synchronized into the Authentik or app workloads.
 Istio runs in ambient mode, with the control plane in `istio-system` (istiod, ztunnel and istio-cni).
 Meshed namespaces are `media`, `security`, `comms`, `default`, `agents`, `observability`, `renovate`
 and `istio-egress`. Their labels come from the Kyverno `istio-ambient-namespace-labels` allow-list.
-`network` is not labeled. The Envoy gateway pods are enrolled per pod, and
-`argocd-server` is enrolled per pod too. Namespaces with a namespace-wide waypoint add L7 policy on
+`network` is not labeled. The Envoy gateway pods are enrolled per pod, as are
+`argocd-server` and the Argo CD MCP service. Namespaces with a namespace-wide waypoint add L7 policy on
 top of mTLS. Mesh-wide telemetry is set in istiod. Ambient mTLS remains permissive by default; no
 mesh-wide strict-mTLS policy is applied because known unmeshed callers and protocol exceptions still need
 flow review. The Discord egress ServiceEntry has waypoint authorization limited to the Gatus and Mimir

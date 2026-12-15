@@ -1,0 +1,24 @@
+---
+# Hubble flow review (2026-12-15) shows agentgateway-proxy as the only
+# workload initiating requests to Argo CD MCP. Bind access to its ambient
+# service identity and the MCP listener port.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/security.istio.io/authorizationpolicy_v1.json
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-agentgateway-argocd-mcp
+  namespace: argocd
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argocd-mcp
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/agents/sa/agentgateway-proxy
+      to:
+        - operation:
+            ports:
+              - "3001"
