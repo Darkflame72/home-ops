@@ -31,6 +31,7 @@ spec:
                 -H "Content-Type: application/json" \
                 -d "{
                   \"auth_mode\": \"oidc_auth\",
+                  \"primary_auth_mode\": true,
                   \"oidc_name\": \"authentik\",
                   \"oidc_endpoint\": \"https://auth.darkflame.dev/application/o/harbor/\",
                   \"oidc_client_id\": \"${OIDC_CLIENT_ID}\",
