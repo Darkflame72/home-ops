@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./grafana-service-account.yaml
   - ./authorizationpolicy.yaml
+  - ./peer-authentication.yaml
