@@ -33,5 +33,6 @@ configMapGenerator:
       - blueprints/kiali.yaml
       - blueprints/argocd.yaml
       - blueprints/skills.yaml
+      - blueprints/retire-unmanaged-apps.yaml
 generatorOptions:
   disableNameSuffixHash: true
