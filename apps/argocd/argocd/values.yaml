@@ -251,7 +251,7 @@ notifications:
                           "severityNumber": 9,
                           "severityText": "INFO",
                           "body": {
-                            "stringValue": "event=started app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.operation.sync.revision}}{{.app.status.operationState.operation.sync.revision}}{{else}}{{range $i, $revision := .app.status.operationState.operation.sync.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
+                            "stringValue": "event=started deployment_type={{if .app.status.operationState.operation.initiatedBy.automated}}automated{{else}}manual{{end}} app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.operation.sync.revision}}{{.app.status.operationState.operation.sync.revision}}{{else}}{{range $i, $revision := .app.status.operationState.operation.sync.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
                           }
                         },
                         {
@@ -259,7 +259,7 @@ notifications:
                           "severityNumber": 9,
                           "severityText": "INFO",
                           "body": {
-                            "stringValue": "event=succeeded app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.syncResult.revision}}{{.app.status.operationState.syncResult.revision}}{{else}}{{range $i, $revision := .app.status.operationState.syncResult.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
+                            "stringValue": "event=succeeded deployment_type={{if .app.status.operationState.operation.initiatedBy.automated}}automated{{else}}manual{{end}} app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.syncResult.revision}}{{.app.status.operationState.syncResult.revision}}{{else}}{{range $i, $revision := .app.status.operationState.syncResult.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
                           }
                         }
                       ]
@@ -298,7 +298,7 @@ notifications:
                           "severityNumber": 9,
                           "severityText": "INFO",
                           "body": {
-                            "stringValue": "event=started app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.operation.sync.revision}}{{.app.status.operationState.operation.sync.revision}}{{else}}{{range $i, $revision := .app.status.operationState.operation.sync.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
+                            "stringValue": "event=started deployment_type={{if .app.status.operationState.operation.initiatedBy.automated}}automated{{else}}manual{{end}} app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.operation.sync.revision}}{{.app.status.operationState.operation.sync.revision}}{{else}}{{range $i, $revision := .app.status.operationState.operation.sync.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
                           }
                         },
                         {
@@ -306,7 +306,7 @@ notifications:
                           "severityNumber": 17,
                           "severityText": "ERROR",
                           "body": {
-                            "stringValue": "event=failed app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.syncResult.revision}}{{.app.status.operationState.syncResult.revision}}{{else}}{{range $i, $revision := .app.status.operationState.syncResult.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
+                            "stringValue": "event=failed deployment_type={{if .app.status.operationState.operation.initiatedBy.automated}}automated{{else}}manual{{end}} app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.syncResult.revision}}{{.app.status.operationState.syncResult.revision}}{{else}}{{range $i, $revision := .app.status.operationState.syncResult.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
                           }
                         }
                       ]
