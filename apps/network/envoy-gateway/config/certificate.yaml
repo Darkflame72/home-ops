@@ -11,3 +11,7 @@ spec:
     kind: ClusterIssuer
   commonName: "darkflame.dev"
   dnsNames: ["darkflame.dev", "*.darkflame.dev"]
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always

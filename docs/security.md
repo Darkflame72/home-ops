@@ -176,6 +176,8 @@ remaining namespace rules or enabling strict mTLS.
 Talos has no kernel headers, so no kernel module can be built.
 
 - Kubernetes audit events are collected separately (`falco-k8saudit`) and go through Fluent Bit.
+- The webhook uses a namespace-local ECDSA P-384 CA and server certificate. Fluent Bit verifies the
+  server with the CA certificate; cert-manager rotates both private keys on renewal.
 - Alerts are forwarded through Falcosidekick.
 - Known-noisy behavior from CI runners and CNPG backups is silenced in the rules. Each silence should be
   narrow.

@@ -70,7 +70,9 @@ only for fixed records such as the tunnel CNAME.
 - cert-manager issues certificates with Let's Encrypt, through the `letsencrypt-production`
   `ClusterIssuer`.
 - A wildcard certificate covers `darkflame.dev` and `*.darkflame.dev`. It is stored in the
-  `darkflame-dev-production-tls` secret and used by the gateways.
+  `darkflame-dev-production-tls` secret and used by the gateways. Its private key is ECDSA P-384 and
+  is rotated on renewal.
+- The shared Envoy `ClientTrafficPolicy` requires TLS 1.2 or newer for both gateways.
 
 ## Cluster DNS
 

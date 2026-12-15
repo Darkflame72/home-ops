@@ -22,7 +22,8 @@ spec:
   renewBefore: 2160h  # 90d
   privateKey:
     algorithm: ECDSA
-    size: 256
+    size: 384
+    rotationPolicy: Always
   issuerRef:
     name: falco-k8saudit-selfsigned
     kind: Issuer
@@ -54,7 +55,8 @@ spec:
     - falco-k8saudit-webhook.falco.svc.cluster.local
   privateKey:
     algorithm: ECDSA
-    size: 256
+    size: 384
+    rotationPolicy: Always
   additionalOutputFormats:
     - type: CombinedPEM
   issuerRef:
