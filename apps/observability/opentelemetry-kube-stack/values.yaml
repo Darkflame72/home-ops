@@ -564,7 +564,7 @@ collectors:
           storageClassName: openebs-hostpath
           resources:
             requests:
-              storage: 4Gi
+              storage: 8Gi
     podSecurityContext:
       fsGroup: 10001
       fsGroupChangePolicy: OnRootMismatch
@@ -583,23 +583,25 @@ collectors:
     # is sized for the combined load. Re-check against its self-telemetry after rollout.
     env:
       - name: GOMEMLIMIT
-        value: 2048MiB
-    # The gateway now receives every signal and peaks above 1.2 GiB. At the old 1536Mi limit it was
-    # OOMKilled, and the memory limiter drops data at 75% of the limit. Size it for the observed peak.
+        value: 3072MiB
+    # The gateway queue reached its 1Gi per-database cap while Mimir was unavailable,
+    # and the 2.5Gi memory limit started refusing collector batches. Keep more room
+    # for backlog replay while the queues drain.
     resources:
       requests:
         cpu: 100m
         memory: 1Gi
       limits:
-        cpu: 1000m
-        memory: 2560Mi
+        cpu: 2000m
+        memory: 4Gi
     config:
       extensions:
         file_storage:
-          # max_size applies to each bbolt queue database. The gateway has a
-          # 4Gi claim and three persistent backend queues (Mimir, Loki, Tempo);
-          # 1Gi per database leaves capacity for all three plus filesystem headroom.
-          max_size: 1073741824
+          # max_size applies to each bbolt queue database. The gateway has an
+          # 8Gi claim and three persistent backend queues (Mimir, Loki, Tempo);
+          # The gateway PVC is 8Gi; 2Gi per backend queue leaves room for all
+          # three databases and filesystem headroom during prolonged outages.
+          max_size: 2147483648
       receivers:
         otlp:
           protocols:
