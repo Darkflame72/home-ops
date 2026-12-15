@@ -142,12 +142,11 @@ Renovate now uses Pocket ID with the existing administrator in `renovate-admins`
 RenovateJob administration before removing its Authentik provider; keep the Authentik client secret
 available for rollback until then.
 
-Mailcow's Generic-OIDC client is configured in Pocket ID and restricted to `mailcow-admins`. Complete
-the Mailcow-side setup in `System > Configuration > Access > Identity Provider` with the Pocket ID
-authorization, token and user-info endpoints. Keep automatic mailbox creation disabled. Switch the
-existing mailbox's authentication source to Generic-OIDC, then verify login and the stable `sub` link
-before removing the Authentik provider. Mailcow retains the SQL password when the authentication source
-changes, so it remains available for rollback.
+Mailcow is verified with Pocket ID Generic-OIDC and access is restricted to `mailcow-admins`. The
+existing mailbox uses Generic-OIDC, and automatic mailbox creation remains disabled. The Mailcow
+Authentik application and provider are retired; the Authentik service stays enabled for Forgejo and
+Nextcloud. Mailcow retains the SQL password when the authentication source changes, so it remains
+available for rollback.
 
 Argo CD now uses Pocket ID. The `argocd-admins` group maps to `role:admin`, and PKCE is enabled. Verify
 login and admin access before removing the Authentik provider; keep its client secret available for
