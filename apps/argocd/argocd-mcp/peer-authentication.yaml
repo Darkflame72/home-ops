@@ -1,0 +1,14 @@
+---
+# Argo CD MCP is ambient and only the agentgateway workload identity is
+# authorized. Require mTLS at the workload as a second enforcement layer.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: argocd-mcp-strict-mtls
+  namespace: argocd
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argocd-mcp
+  mtls:
+    mode: STRICT
