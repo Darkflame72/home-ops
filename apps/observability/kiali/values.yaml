@@ -3,13 +3,14 @@
 auth:
   strategy: openid
   openid:
-    issuer_uri: "https://auth.darkflame.dev/application/o/kiali/"
-    client_id: 5VQJNXnfnTEnY0kfqtnvdIl2iwkNzZFht16JDdkW
+    issuer_uri: "https://id.darkflame.dev"
+    client_id: kiali-pocket-id
     disable_rbac: true
     scopes:
       - openid
       - profile
       - email
+    username_claim: preferred_username
 
 
 login_token:

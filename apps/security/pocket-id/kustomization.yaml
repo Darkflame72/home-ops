@@ -21,6 +21,9 @@ resources:
   - ./grafana-group.yaml
   - ./grafana-client-secret.yaml
   - ./grafana-client.yaml
+  - ./kiali-group.yaml
+  - ./kiali-client-secret.yaml
+  - ./kiali-client.yaml
   - ./cluster.yaml
   - ./objectstore.yaml
   - ./scheduled-backup.yaml
