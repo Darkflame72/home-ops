@@ -44,10 +44,10 @@ spec:
         resources: ["namespaces"]
   matchConditions:
     - name: namespace-in-allowlist
-      expression: "object.metadata.name in [\"media\", \"security\", \"comms\", \"default\", \"agents\", \"observability\", \"renovate\"]"
+      expression: "object.metadata.name in [\"media\", \"security\", \"comms\", \"default\", \"agents\", \"observability\", \"renovate\", \"istio-egress\"]"
   evaluation:
     mutateExisting:
-      enabled: true
+      enabled: false
   mutations:
     - patchType: ApplyConfiguration
       applyConfiguration:

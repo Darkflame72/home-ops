@@ -6,7 +6,8 @@
 # grafana-mcp.observability / argocd-mcp.argocd, reached over the mesh --
 # ztunnel HBONE, a pod-to-pod flow). Istio's AuthorizationPolicy layer
 # already governs which specific in-cluster identities can reach which
-# service — this policy's job is coarser: cluster-internal vs external.
+# service — the base policy keeps cluster-internal egress available while a
+# separate endpoint-selected policy grants external access only to the proxy.
 # Verified live 2026-07-20: in-cluster targets and DNS still work, a raw
 # external destination (example.com) is fully blocked (no TLS handshake at
 # all, not just an app-level rejection), and both real MCP tool paths
@@ -14,7 +15,7 @@
 #
 # 2026-08-09: added a toFQDNs entry for api.openai.com -- agentgateway now
 # also fronts an LLM backend (llm.yaml) for kagent's sre-agent, which is
-# real external egress. The DNS toEndpoints rule below needs the
+# real external egress. The DNS toEndpoints rule in the base policy needs the
 # rules.dns block for toFQDNs to work at all (see
 # observability/ciliumnetworkpolicy.yaml for why).
 apiVersion: cilium.io/v2
@@ -42,6 +43,26 @@ spec:
     - toEntities:
         - cluster
         - kube-apiserver
+
+---
+# External provider access belongs only to the generated agentgateway proxy.
+# The base policy above keeps default-deny egress on every endpoint in this
+# namespace; this selector prevents the waypoint and future workloads from
+# inheriting the LLM providers' external access.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-proxy-external-egress
+  namespace: agents
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: agentgateway-proxy
+      k8s:app.kubernetes.io/name: agentgateway-proxy
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
     - toFQDNs:
         - matchName: "api.openai.com"
         # agentgateway-proxy's resolver tries the namespace search suffix

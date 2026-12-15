@@ -35,9 +35,27 @@ envoy:
     limits:
       memory: 320Mi
 gatewayAPI:
-  enabled: true
-hubble:
+  # Envoy Gateway and Istio own the GatewayClasses used by this cluster.
+  # Keep Cilium's Gateway API controller disabled; Cilium still provides
+  # LB-IPAM and L2 announcements for LoadBalancer Services.
   enabled: false
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+    prometheus:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+  metrics:
+    enabled:
+      - dns
+      - drop
+      - tcp
+      - flow
+      - icmp
+    serviceMonitor:
+      enabled: true
 ipam:
   mode: kubernetes
 ipv4NativeRoutingCIDR: "10.42.0.0/16"

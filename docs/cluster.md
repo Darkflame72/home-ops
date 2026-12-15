@@ -67,7 +67,7 @@ These run in `kube-system` and support everything else:
 
 | Add-on              | Purpose                                                      |
 |---------------------|--------------------------------------------------------------|
-| Cilium              | CNI, kube-proxy replacement, L2 announcements, Gateway API   |
+| Cilium              | CNI, kube-proxy replacement, L2 announcements, Hubble       |
 | CoreDNS             | Cluster DNS                                                  |
 | Spegel              | Peer-to-peer container image mirror between nodes            |
 | metrics-server      | Resource metrics for `kubectl top` and autoscaling           |

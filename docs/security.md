@@ -22,7 +22,9 @@ flowchart TB
 
 ## Network Isolation
 
-- Cilium network policies restrict traffic between namespaces and applications.
+- Cilium provides the L3/L4 enforcement boundary, including for unmeshed workloads. Egress default-deny
+  is active in selected namespaces and application policies; most namespaces do not yet have a general
+  default-deny policy, and existing rules still permit broad cluster-internal traffic.
 - Public traffic only enters through the Cloudflare Tunnel to `envoy-external`. The router exposes no
   inbound ports.
 - See [Networking](networking.md) for the full path.
@@ -111,13 +113,16 @@ Keep the Authentik issuer and client configured until those checks pass.
 
 Miniflux is now configured with Pocket ID and the existing user linked successfully. Its Pocket ID
 client remains restricted to the `Miniflux Admins` group, whose membership is managed in Pocket ID.
+Grafana is configured for Pocket ID with registration disabled and access restricted to the dedicated
+Grafana admins group. The existing Grafana user must sign in with the same `preferred_username` to preserve
+the existing account; Authentik's Grafana client and secret remain available for rollback.
 Forgejo is being added as a second login source while Authentik remains available. Its Pocket ID
 `forgejo` claim maps Pocket ID groups `user`, `admin` and `restricted` to Forgejo's existing role
 claim. Users should link Pocket ID from an existing Forgejo session; automatic account creation stays
 disabled until all existing Forgejo users have linked. Forgejo and Nextcloud have other users, so keep
 their Authentik configuration available until each person's account is linked.
 
-Silo is configured to use Pocket ID with account creation disabled during the link. To preserve the
+Silo has been moved to Pocket ID with account creation disabled during the link. To preserve the
 existing Silo account, an admin must connect the Pocket ID identity from Admin > Users > the account's
 Sign-in tab > Connect identity, using that user's `sub` from Pocket ID's client data preview. The
 existing Authentik client and secret remain available for rollback.
@@ -129,17 +134,22 @@ accounts and app clients are provisioned separately.
 ## Service Mesh: Istio Ambient
 
 Istio runs in ambient mode, with the control plane in `istio-system` (istiod, ztunnel and istio-cni).
-Meshed namespaces are `media`, `security`, `comms`, `default`, `agents`, `observability` and
-`renovate`. Their labels come from the Kyverno `istio-ambient-namespace-labels` allow-list. `network`
-is not labeled. The Envoy gateway pods are enrolled per pod, and
+Meshed namespaces are `media`, `security`, `comms`, `default`, `agents`, `observability`, `renovate`
+and `istio-egress`. Their labels come from the Kyverno `istio-ambient-namespace-labels` allow-list.
+`network` is not labeled. The Envoy gateway pods are enrolled per pod, and
 `argocd-server` is enrolled per pod too. Namespaces with a namespace-wide waypoint add L7 policy on
-top of mTLS. Mesh-wide telemetry is set in istiod.
+top of mTLS. Mesh-wide telemetry is set in istiod. Ambient mTLS remains permissive by default; no
+mesh-wide strict-mTLS policy is applied because known unmeshed callers and protocol exceptions still need
+flow review. The Discord egress ServiceEntry has waypoint authorization limited to the Gatus and Mimir
+Alertmanager workload identities.
 
 Unmeshed workloads that still reach meshed pods include the observability OpenTelemetry collectors,
 which scrape metrics ports. Only `observability` still has an `allow-unmeshed-network-ingress`
-AuthorizationPolicy. It admits ports 8080, 9090 and 3100 from any source, for the collector. Envoy's traffic to application ports is covered
-by each namespace's `default-allow`, because Envoy has a mesh identity. The collector's scrape paths are
-the only unmeshed callers. Check the ztunnel `none allowed` rejections before removing the last exceptions.
+AuthorizationPolicy. It admits ports 8080, 9090 and 3100 from any source, for the collector. Envoy's
+traffic to application ports is covered by each namespace's `default-allow`, because Envoy has a mesh
+identity. The collector's scrape paths are among the known unmeshed callers. Hubble is enabled to support
+the next policy review; check ztunnel `none allowed` rejections and Hubble flows before tightening the
+remaining namespace rules or enabling strict mTLS.
 
 ## Runtime Detection: Falco
 

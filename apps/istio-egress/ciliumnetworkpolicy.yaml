@@ -1,0 +1,52 @@
+---
+# Keep the egress waypoint's own network access narrow. App workloads reach
+# it over HBONE inside the cluster; only the waypoint may reach Discord.
+# The waypoint's live labels follow Istio's Gateway API workload convention.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: istio-egress-waypoint-egress
+  namespace: istio-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:gateway.networking.k8s.io/gateway-name: waypoint
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-system
+            k8s:app: istiod
+      toPorts:
+        - ports:
+            - port: "15012"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/instance: observability.opentelemetry-kube-stack-daemon
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+      toPorts:
+        - ports:
+            - port: "4317"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: "discord.com"
+        - matchName: "discord.com.istio-egress.svc.cluster.local"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

@@ -17,8 +17,9 @@ flowchart LR
 
 - Cilium is the CNI, using native routing with the pod CIDR `10.42.0.0/16`.
 - It replaces kube-proxy, so Service routing is handled by eBPF.
-- The Gateway API controller is enabled in Cilium, and Cilium also handles L2 announcements.
-- Hubble is installed but disabled.
+- Cilium handles L2 announcements and load-balancer IP allocation. Its Gateway API controller is
+  disabled; Envoy Gateway and Istio own the GatewayClasses used by this cluster.
+- Hubble and Relay expose cluster-wide flow visibility. Hubble metrics are scraped by Prometheus.
 
 ## Gateway API: Envoy Gateway
 
@@ -77,10 +78,18 @@ CoreDNS serves in-cluster names. Its upstream forwarders are configured in `apps
 
 ## Network Policy
 
-Cilium network policies are used only for some workloads. Where they exist, they sit next to the workload's
-values, and the cluster also has one cluster-wide policy for ambient host probes. Most namespaces have no
-default-deny policy, so east-west traffic is open except where Istio ambient authorization applies. A gap in
-these policies caused a past outage, so check the backup and application traffic path after any network change.
+Cilium enforces selected workload egress policies in `agents`, `observability` and `security`, plus
+several application-specific policies. Those policies currently allow cluster-internal traffic broadly;
+external destinations are narrowed to workload selectors. Ingress is still selective rather than
+default-deny cluster-wide. The cluster-wide ambient host-probe policy preserves kubelet probes when
+default-deny policies apply. A policy gap previously blocked backup traffic, so check backup and
+application paths after every network-policy change.
+
+Istio ambient supplies workload identity and HBONE mTLS for enrolled workloads. Waypoints enforce L7
+authorization where configured. A dedicated egress waypoint handles Discord traffic from Gatus and
+Mimir Alertmanager; Cilium allows the external connection from that waypoint and blocks those workloads'
+direct Discord egress. Other external paths remain controlled by their workload Cilium policies or are
+not yet restricted. Do not treat `ServiceEntry` alone as an egress allowlist.
 
 ## Off-cluster Network
 

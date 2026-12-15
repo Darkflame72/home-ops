@@ -1,0 +1,43 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/networking.istio.io/serviceentry_v1.json
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: discord
+  namespace: istio-egress
+spec:
+  hosts:
+    - discord.com
+  exportTo:
+    - observability
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+# Restrict the ServiceEntry to the two live observability identities that
+# send Discord notifications. HTTPS remains end-to-end TLS; this policy
+# authorizes the service identity and destination port at the waypoint.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-observability-discord
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: discord
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/observability/sa/gatus
+              - cluster.local/ns/observability/sa/mimir
+      to:
+        - operation:
+            ports:
+              - "443"

@@ -1,5 +1,8 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+# Namespace baseline. External destinations are granted below to the specific
+# workloads that use them; cluster-internal paths remain open for this pilot
+# namespace until Hubble flow review supports tighter service-to-service rules.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -25,39 +28,29 @@ spec:
     - toEntities:
         - cluster
         - kube-apiserver
-    # CNPG instance pods reach the Barman Cloud plugin (gRPC/mTLS, database ns) for WAL archiving + backups.
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: database
-            k8s:app.kubernetes.io/name: plugin-barman-cloud
-      toPorts:
-        - ports:
-            - port: "9090"
-              protocol: TCP
+
+---
+# Gatus performs the external hostname checks and ICMP probes. Discord
+# notifications use the Istio egress waypoint; internal darkflame.dev checks
+# resolve to envoy-internal through the Istio ServiceEntry.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: gatus-external-egress
+  namespace: observability
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/controller: gatus
+      k8s:app.kubernetes.io/instance: gatus
+      k8s:app.kubernetes.io/name: gatus
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
     - toFQDNs:
-        - matchName: "discord.com"
         - matchPattern: "*.darkflame.dev"
-        # Pod resolver tries the namespace search suffix before the bare
-        # name (ndots:5 in /etc/resolv.conf), and Cilium tracks the FQDN
-        # exactly as queried/answered — confirmed live 2026-07-20 via
-        # `cilium-dbg fqdn cache list` showing entries like
-        # "pdf.darkflame.dev.observability.svc.cluster.local", which
-        # *.darkflame.dev alone doesn't match. Without this, every gatus
-        # "external" group check breaks and fires false-positive alerts.
         - matchPattern: "*.darkflame.dev.observability.svc.cluster.local"
-        # Same search-suffix issue hits discord.com too, but only for some
-        # clients: gatus's own Go resolver queries the bare name cleanly,
-        # but mimir-alertmanager's queries get search-suffixed — confirmed
-        # live 2026-07-20 (`cilium-dbg fqdn cache list` showing
-        # "discord.com.observability.svc.cluster.local", not
-        # "discord.com."), which silently broke every Alertmanager Discord
-        # notification (TLS handshake timeout / connection reset).
-        - matchName: "discord.com.observability.svc.cluster.local"
-        # grafana-operator fetches dashboard JSON from grafana.com (GrafanaDashboard grafanaCom). Without this
-        # the fetch timed out and new dashboards stayed in InvalidModelResolution (reviewed 2026-10-24).
-        # The resolver tries the search suffix first, so Cilium caches the suffixed name (same as discord.com above).
-        - matchName: "grafana.com.observability.svc.cluster.local"
-        - matchName: "grafana.com"
       toPorts:
         - ports:
             - port: "443"
@@ -71,22 +64,79 @@ spec:
         - fields:
             - type: EchoRequest
               family: IPv4
-    # 10.0.60.15:30188 is Garage (S3-compatible), running on the same LAN
-    # appliance as the TrueNAS check above. gatus-postgres (CNPG) archives
-    # WAL/backups there continuously — the ICMP-only rule above covers
-    # gatus's own ping check but not this TCP traffic, missed in the
-    # original audit. Caught 2026-08-08 while investigating a stuck CNPG
-    # replica elsewhere; gatus-postgres backups had been failing since
-    # 2026-07-20 as a result.
+
+---
+# Grafana Operator downloads dashboards referenced by GrafanaDashboard CRs.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: grafana-operator-dashboard-egress
+  namespace: observability
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: grafana-operator
+      k8s:app.kubernetes.io/name: grafana-operator
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toFQDNs:
+        - matchName: "grafana.com"
+        - matchName: "grafana.com.observability.svc.cluster.local"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+
+---
+# The Gatus CNPG instance archives WAL and backups to Garage and calls the
+# Barman Cloud plugin. Keep those storage paths on the database workload only.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: gatus-postgres-storage-egress
+  namespace: observability
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:cnpg.io/cluster: gatus-postgres
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: database
+            k8s:app.kubernetes.io/name: plugin-barman-cloud
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
     - toCIDR:
         - "10.0.60.15/32"
       toPorts:
         - ports:
             - port: "30188"
               protocol: TCP
-    # TrueNAS scrapes from the OTel collector (node exporter 9100, smartctl 9633) and the
-    # blackbox NFS probe (2049). Without these the egress default-deny dropped them, so the
-    # truenas-node, truenas-smartctl and blackbox-nfs targets stayed down (reviewed 2026-10-24).
+
+---
+# The daemon collector scrapes TrueNAS exporters; the blackbox exporter
+# itself probes the NFS port. Select the exact live collector/exporter labels.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: observability-truenas-scrape-egress
+  namespace: observability
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: observability.opentelemetry-kube-stack-daemon
+      k8s:app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
     - toCIDR:
         - "10.0.60.15/32"
       toPorts:
@@ -95,5 +145,25 @@ spec:
               protocol: TCP
             - port: "9633"
               protocol: TCP
+
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: blackbox-nfs-probe-egress
+  namespace: observability
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: blackbox-exporter
+      k8s:app.kubernetes.io/name: prometheus-blackbox-exporter
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toCIDR:
+        - "10.0.60.15/32"
+      toPorts:
+        - ports:
             - port: "2049"
               protocol: TCP

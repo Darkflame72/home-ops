@@ -229,7 +229,11 @@ spec:
               "selector": dyn({
                 "matchLabels": {"app.kubernetes.io/name": "forgejo"}
               }),
-              "rules": dyn([dyn({})])
+              "rules": dyn([dyn({
+                "to": [
+                  {"operation": {"ports": ["3000"]}}
+                ]
+              })])
             })
           }
         ]
@@ -514,7 +518,11 @@ spec:
                   "app.kubernetes.io/component": "gateway"
                 }
               }),
-              "rules": dyn([dyn({})])
+              "rules": dyn([dyn({
+                "to": [
+                  {"operation": {"ports": ["80"]}}
+                ]
+              })])
             })
           }
         ]
