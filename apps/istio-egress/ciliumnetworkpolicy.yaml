@@ -25,7 +25,9 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchPattern: "*"
+              - matchPattern: "**.svc.cluster.local"
+              - matchName: "discord.com"
+              - matchName: "discord.com.istio-egress.svc.cluster.local"
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: istio-system
