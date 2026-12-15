@@ -20,6 +20,10 @@ spec:
         operator: NotIn
         values:
           - grafana-operator
+      - key: k8s:app.kubernetes.io/instance
+        operator: NotIn
+        values:
+          - gatus
   enableDefaultDeny:
     egress: true
     ingress: false
@@ -92,6 +96,85 @@ spec:
       toPorts:
         - ports:
             - port: "443"
+              protocol: TCP
+    - toCIDR:
+        - "1.1.1.1/32"
+        - "8.8.8.8/32"
+        - "9.9.9.9/32"
+        - "10.0.60.15/32"
+      icmps:
+        - fields:
+            - type: EchoRequest
+              family: IPv4
+
+---
+# Gatus checks use the ambient waypoint for HTTP/TLS, its PostgreSQL primary
+# for history, the Kubernetes API for route discovery, and explicit ICMP
+# targets. Other Gatus external FQDN and DNS rules remain additive below.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: gatus-egress-default-deny
+  namespace: observability
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/controller: gatus
+      k8s:app.kubernetes.io/instance: gatus
+      k8s:app.kubernetes.io/name: gatus
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchPattern: "*.darkflame.dev"
+              - matchPattern: "*.darkflame.dev.observability.svc.cluster.local"
+              - matchPattern: "*.darkflame.dev.svc.cluster.local"
+              - matchPattern: "*.darkflame.dev.cluster.local"
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:cnpg.io/cluster: gatus-postgres
+      toPorts:
+        - ports:
+            - port: "5432"
               protocol: TCP
     - toCIDR:
         - "1.1.1.1/32"
