@@ -17,7 +17,7 @@ metadata:
   namespace: observability
 spec:
   mode: daemonset
-  image: ghcr.io/darkflame72/otel-collector:0.167.0-r1
+  image: ghcr.io/darkflame72/otel-collector:0.167.0-r2
   hostNetwork: true
   nodeSelector:
     node-role.kubernetes.io/control-plane: ""

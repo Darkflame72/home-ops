@@ -12,7 +12,7 @@ opentelemetry-operator:
       istio.io/dataplane-mode: none
     collectorImage:
       repository: ghcr.io/darkflame72/otel-collector
-      tag: "0.167.0-r1@sha256:5b00849a53ae14d502fed2dac27e0f4b6fc67a01e9e23b6d4718304e8cdd227a"
+      tag: "0.167.0-r2"
     resources:
       requests:
         cpu: 10m
@@ -60,7 +60,7 @@ prometheus-node-exporter:
 defaultCRConfig:
   image:
     repository: ghcr.io/darkflame72/otel-collector
-    tag: "0.167.0-r1@sha256:5b00849a53ae14d502fed2dac27e0f4b6fc67a01e9e23b6d4718304e8cdd227a"
+    tag: "0.167.0-r2"
   config:
     exporters:
       otlp_http/mimir:
@@ -644,6 +644,21 @@ collectors:
               type: probabilistic
               probabilistic:
                 sampling_percentage: 10
+      connectors:
+        span_metrics:
+          # Derive RED metrics from every received span before trace sampling.
+          # Keep only bounded identity/operation dimensions needed by the APM
+          # dashboard; no request IDs or URL parameters are added.
+          namespace: traces_spanmetrics
+          metrics_flush_interval: 15s
+          aggregation_temporality: AGGREGATION_TEMPORALITY_CUMULATIVE
+          dimensions:
+            - name: k8s.namespace.name
+            - name: k8s.pod.name
+          histogram:
+            unit: s
+            explicit:
+              buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]
       exporters:
       service:
         telemetry:
@@ -661,8 +676,16 @@ collectors:
             receivers: [otlp]
             processors: [memory_limiter, tail_sampling]
             exporters: [otlp/tempo]
+          traces/span_metrics:
+            receivers: [otlp]
+            processors: [memory_limiter]
+            exporters: [span_metrics]
           metrics:
             receivers: [otlp]
+            processors: [memory_limiter]
+            exporters: [otlp_http/mimir]
+          metrics/span_metrics:
+            receivers: [span_metrics]
             processors: [memory_limiter]
             exporters: [otlp_http/mimir]
           logs:

@@ -30,10 +30,13 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - id: build-image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: apps/observability/otel-collector
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ghcr.io/darkflame72/otel-collector:0.167.0-r1
+          tags: ghcr.io/darkflame72/otel-collector:0.167.0-r2
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - if: github.event_name != 'pull_request'
+        run: echo "Collector image digest ${{ steps.build-image.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"

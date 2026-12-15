@@ -4,7 +4,9 @@ Telemetry is collected by the [OpenTelemetry Operator](https://opentelemetry.io/
 (installed via `opentelemetry-kube-stack`) and stored in three backends. Grafana queries all of them.
 
 Every collector sends its signals to one gateway collector. Only the gateway talks to storage. That
-keeps backend endpoints and retries in one place, and it lets tail sampling see whole traces.
+keeps backend endpoints and retries in one place, and it lets tail sampling see whole traces. The
+gateway also derives request, error, and duration metrics from spans before tail sampling, so these
+metrics include spans whose traces are not stored in Tempo.
 
 OTelBin views for the collector configurations:
 
@@ -52,7 +54,7 @@ flowchart LR
     CPC -->|metrics| GC
     IC -->|all signals| GC
 
-    GC --> MIMIR
+    GC -->|metrics, including pre-sampling span RED metrics| MIMIR
     GC --> LOKI
     GC --> TEMPO
 
@@ -70,7 +72,7 @@ flowchart LR
 | Daemon        | DaemonSet, every node       | Node and pod metrics, container logs, audit logs, OTLP intake       |
 | Control-plane | DaemonSet, control nodes    | etcd metrics from loopback (host network)                           |
 | Ingress       | StatefulSet, 2 replicas     | OTLP/HTTP from outside the cluster, behind a bearer token           |
-| Gateway       | StatefulSet, 1 replica      | Tail sampling of traces and the only path to storage                |
+| Gateway       | StatefulSet, 1 replica      | Pre-sampling span metrics, tail sampling, and the only path to storage |
 
 Only the gateway holds the storage endpoints. Every other collector exports to
 `opentelemetry-kube-stack-gateway-collector` on port 4317.
