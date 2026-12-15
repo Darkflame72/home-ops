@@ -147,6 +147,31 @@ spec:
               protocol: TCP
 
 ---
+# The central collector also scrapes the TrueNAS SMART exporter. Keep its
+# exception separate from the node-local daemon collectors and limit it to
+# the observed TCP port.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: observability-central-truenas-egress
+  namespace: observability
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: observability.opentelemetry-kube-stack-collector
+      k8s:app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toCIDR:
+        - "10.0.60.15/32"
+      toPorts:
+        - ports:
+            - port: "9633"
+              protocol: TCP
+
+---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
