@@ -153,9 +153,10 @@ Old client values remain in Infisical for rollback, but are no longer synced int
 
 Keep the Authentik service, database, backups and shared recovery flows until the remaining consumers
 are migrated. Forgejo and Nextcloud have other users and keep both providers until every person links
-their Pocket ID identity. Immich remains on Authentik until the planned v4 OIDC upgrade. Harbor remains
-on Authentik pending its compatibility review. Infisical still retains old client secrets for rollback;
-the unused secrets are no longer synchronized into the Authentik or app workloads.
+their Pocket ID identity. Immich remains on Authentik until the planned v4 OIDC upgrade. Harbor is
+verified with Pocket ID and its Authentik application and provider are retired. Infisical still retains
+old client secrets for rollback; the unused secrets are no longer synchronized into the Authentik or
+app workloads.
 
 ## Service Mesh: Istio Ambient
 
