@@ -109,6 +109,13 @@ metadata document only; CIMD clients are not granted `skills:admin`. Codex sign-
 are verified; write behavior and the former Authentik Admins-only restriction still need checking.
 Keep the Authentik issuer and client configured until those checks pass.
 
+Miniflux is now configured with Pocket ID and the existing user linked successfully. Its Pocket ID
+client remains restricted to the `Miniflux Admins` group, whose membership is managed in Pocket ID.
+Forgejo is being added as a second login source while Authentik remains available. Its Pocket ID
+`forgejo` claim maps Pocket ID groups `user`, `admin` and `restricted` to Forgejo's existing role
+claim; matching account email or username is required for Forgejo's existing auto-link behavior.
+Automatic account creation is temporarily disabled until the existing Forgejo account is verified.
+
 Do not remove Authentik's Argo CD application, database, backups, blueprints or secrets until the
 inventory has no unresolved consumers. Pocket ID's database backup is not an Authentik export; user
 accounts and app clients are provisioned separately.

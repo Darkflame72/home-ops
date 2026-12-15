@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: forgejo
+  namespace: security
+spec:
+  name: Forgejo
+  clientID: forgejo-pocket-id
+  callbackUrls:
+    - https://git.darkflame.dev/user/oauth2/pocket-id/callback
+  launchUrl: https://git.darkflame.dev
+  isPublic: false
+  pkceEnabled: true
+  accessTokenDurationMinutes: 5
+  refreshTokenDurationMinutes: 43200
+  allowedUserGroups:
+    - name: user
+    - name: admin
+    - name: restricted
+  claimMappingPolicyRef:
+    name: forgejo-claims
+  clientSecretRef:
+    name: forgejo-pocket-id-client
+    key: client-secret
+  secret:
+    enabled: false

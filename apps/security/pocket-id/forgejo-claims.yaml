@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidclaimmappingpolicy_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDClaimMappingPolicy
+metadata:
+  name: forgejo-claims
+  namespace: security
+spec:
+  name: Forgejo Claims
+  inheritBuiltIn: true
+  claimMappings:
+    - claimName: forgejo
+      sourceType: user_field
+      sourceValue: groups
+      scopes:
+        - forgejo
+      idToken: true
+      accessToken: true
+      userInfo: true

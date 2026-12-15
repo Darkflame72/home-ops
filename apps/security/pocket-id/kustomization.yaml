@@ -10,6 +10,11 @@ resources:
   - ./miniflux-group.yaml
   - ./miniflux-client-secret.yaml
   - ./miniflux-client.yaml
+  - ./forgejo-groups.yaml
+  - ./forgejo-scope.yaml
+  - ./forgejo-claims.yaml
+  - ./forgejo-client-secret.yaml
+  - ./forgejo-client.yaml
   - ./cluster.yaml
   - ./objectstore.yaml
   - ./scheduled-backup.yaml

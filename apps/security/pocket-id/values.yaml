@@ -35,6 +35,7 @@ pocket-id-instance:
         - apiKeys
         - apis
         - cimd
+        - claimMappings
       cimdUrlAllowlist:
         - https://chatgpt.com/oauth/codex/client.json
       databaseUrl:

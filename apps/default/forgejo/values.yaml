@@ -43,7 +43,9 @@ gitea:
       ENABLE_INTERNAL_SIGNIN: false
     oauth2:
       ACCOUNT_LINKING: auto
-      ENABLE_AUTO_REGISTRATION: true
+      # Keep unmatched Pocket ID identities from creating duplicate Forgejo
+      # accounts during the account-linking window. Restore after validation.
+      ENABLE_AUTO_REGISTRATION: false
       OPENID_CONNECT_SCOPES: 'openid email'
       UPDATE_AVATAR: true
       USERNAME: nickname
@@ -77,6 +79,15 @@ gitea:
     scopes: "email profile forgejo"
     requiredClaimName: "forgejo"
     groupClaimName: "forgejo"
+    adminGroup: admin
+    restrictedGroup: restricted
+  - name: "pocket-id"
+    provider: "openidConnect"
+    existingSecret: forgejo-pocket-id-secret
+    autoDiscoverUrl: "https://id.darkflame.dev/.well-known/openid-configuration"
+    scopes: "email profile forgejo"
+    requiredClaimName: forgejo
+    groupClaimName: forgejo
     adminGroup: admin
     restrictedGroup: restricted
   additionalConfigFromEnvs:

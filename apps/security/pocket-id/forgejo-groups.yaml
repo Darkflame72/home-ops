@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidusergroup_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: forgejo-user
+  namespace: security
+spec:
+  name: user
+  friendlyName: Forgejo Users
+  notes: Forgejo user access, migrated from Authentik gituser.
+---
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidusergroup_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: forgejo-admin
+  namespace: security
+spec:
+  name: admin
+  friendlyName: Forgejo Admins
+  notes: Forgejo administrator access, migrated from Authentik gitadmin.
+---
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidusergroup_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: forgejo-restricted
+  namespace: security
+spec:
+  name: restricted
+  friendlyName: Forgejo Restricted
+  notes: Restricted Forgejo access, migrated from Authentik gitrestricted.
