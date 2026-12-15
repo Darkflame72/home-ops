@@ -78,18 +78,33 @@ CoreDNS serves in-cluster names. Its upstream forwarders are configured in `apps
 
 ## Network Policy
 
-Cilium enforces selected workload egress policies in `agents`, `observability` and `security`, plus
-several application-specific policies. Those policies currently allow cluster-internal traffic broadly;
-external destinations are narrowed to workload selectors. Ingress is still selective rather than
-default-deny cluster-wide. The cluster-wide ambient host-probe policy preserves kubelet probes when
-default-deny policies apply. A policy gap previously blocked backup traffic, so check backup and
-application paths after every network-policy change.
+Cilium is the network reachability boundary. Its L3/L4 policy applies whether or not a pod is in the
+ambient mesh, and it is the control that blocks a workload's direct socket to an external destination.
+Current default-deny egress baselines cover `agents`, `observability` and `security`; other namespaces
+are not implicitly default-deny. These baselines keep cluster-internal traffic broad while external
+exceptions are attached to workload selectors. Ingress remains selective rather than default-deny
+cluster-wide. The cluster-wide ambient host-probe policy preserves kubelet probes when default-deny
+policies apply.
 
-Istio ambient supplies workload identity and HBONE mTLS for enrolled workloads. Waypoints enforce L7
-authorization where configured. A dedicated egress waypoint handles Discord traffic from Gatus and
-Mimir Alertmanager; Cilium allows the external connection from that waypoint and blocks those workloads'
-direct Discord egress. Other external paths remain controlled by their workload Cilium policies or are
-not yet restricted. Do not treat `ServiceEntry` alone as an egress allowlist.
+Istio ambient supplies workload identity and HBONE mTLS for enrolled workloads. A waypoint provides
+service-level routing and authorization for traffic that Istio knows about; it is not a universal
+outbound proxy. For an external service, a `ServiceEntry` makes the destination known to Istio, an
+`AuthorizationPolicy` can restrict which mesh principals may use it, and Cilium must still constrain
+which endpoints can open the external connection. A `ServiceEntry` alone is not an egress allowlist.
+
+| Egress path | Istio responsibility | Cilium responsibility |
+|---|---|---|
+| Discord notifications from Gatus and Mimir Alertmanager | `ServiceEntry` routes the named service through the egress waypoint; `AuthorizationPolicy` limits callers to the two service accounts and port 443. | Namespace default-deny blocks direct external egress from the apps; the waypoint policy allows DNS and Discord HTTPS only. |
+| Gatus external checks | No egress waypoint; internal `darkflame.dev` checks use a `ServiceEntry` to reach `envoy-internal`. | Gatus's workload policy allows the monitored HTTPS names and explicit ICMP targets. |
+| Agentgateway LLM providers | The proxy is intentionally excluded from ambient because its controller xDS TLS connection fails through the namespace waypoint. Provider calls therefore do not use the shared egress waypoint. | The `agents` namespace default-deny allows provider HTTPS only from the agentgateway proxy, with DNS limited to internal services and configured provider names. |
+| Other workload egress | Ambient identity and waypoints apply only where configured. | Workload Cilium policies provide restrictions where present. Unrestricted namespaces can still have direct external egress. |
+
+When adding a restriction, first scope it to the workload. Keep DNS, Kubernetes API and required
+cluster-service paths explicit in a default-deny baseline; grant external destinations to the exact
+workload or egress waypoint that needs them. Use Hubble drop and flow data to discover dependencies
+before tightening a policy. A previous policy gap blocked backup traffic, so include backup and
+application paths in the rollout plan. Avoid a cluster-wide default-deny rollout until dependencies
+have been inventoried namespace by namespace.
 
 ## Off-cluster Network
 
