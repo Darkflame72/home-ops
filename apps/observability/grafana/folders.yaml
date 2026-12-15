@@ -5,6 +5,32 @@
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaFolder
 metadata:
+  name: observability
+  namespace: observability
+spec:
+  # Keep the UID already used by the existing default folder so adopting it
+  # here renames the folder without stranding its dashboards.
+  uid: dfqudt3k188w0c
+  title: Observability
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaFolder
+metadata:
+  name: tempo
+  namespace: observability
+spec:
+  uid: tempo
+  title: Tempo
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaFolder
+metadata:
   name: mimir
   namespace: observability
 spec:

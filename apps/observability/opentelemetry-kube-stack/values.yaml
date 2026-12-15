@@ -110,6 +110,18 @@ defaultCRConfig:
             flush_timeout: 1s
         retry_on_failure:
           max_elapsed_time: 0s
+    service:
+      telemetry:
+        metrics:
+          readers:
+            - pull:
+                exporter:
+                  prometheus:
+                    # Collector v0.123+ binds internal metrics to loopback by
+                    # default. The daemon's pod-annotation scraper reaches the
+                    # pod IP, so explicitly bind the endpoint to the pod NIC.
+                    host: 0.0.0.0
+                    port: 8888
     processors:
       batch: null
     extensions:
@@ -296,6 +308,14 @@ collectors:
           auth_type: serviceAccount
           observe_pods: true
       service:
+        telemetry:
+          metrics:
+            readers:
+              - pull:
+                  exporter:
+                    prometheus:
+                      host: 0.0.0.0
+                      port: 8888
         # Both leader-election extensions: the events receiver fails to start
         # unless its own extension is listed here.
         extensions: [k8s_leader_elector/k8s_cluster, k8s_leader_elector/k8s_objects, k8s_observer, file_storage]
@@ -378,6 +398,14 @@ collectors:
               statements:
                 - set(attributes["cluster"], "home")
       service:
+        telemetry:
+          metrics:
+            readers:
+              - pull:
+                  exporter:
+                    prometheus:
+                      host: 0.0.0.0
+                      port: 8888
         extensions: [file_storage]
         pipelines:
           traces:
@@ -506,6 +534,14 @@ collectors:
                 sampling_percentage: 10
       exporters:
       service:
+        telemetry:
+          metrics:
+            readers:
+              - pull:
+                  exporter:
+                    prometheus:
+                      host: 0.0.0.0
+                      port: 8888
         extensions: [file_storage]
         pipelines:
           traces:
@@ -597,6 +633,14 @@ collectors:
               key: k8s.cluster.name
               value: remote-unknown
       service:
+        telemetry:
+          metrics:
+            readers:
+              - pull:
+                  exporter:
+                    prometheus:
+                      host: 0.0.0.0
+                      port: 8888
         extensions: [bearertokenauth, file_storage]
         pipelines:
           traces:

@@ -56,10 +56,6 @@ spec:
       readOnly: true
     - name: otel-storage
       mountPath: /var/lib/otelcol
-  podAnnotations:
-    # Self-telemetry on :8888, picked up by the daemon's annotation scrape.
-    prometheus.io/scrape: "true"
-    prometheus.io/port: "8888"
   resources:
     requests:
       cpu: 10m
@@ -80,6 +76,13 @@ spec:
               relabel_configs:
                 - target_label: instance
                   replacement: ${env:NODE_NAME}
+            - job_name: otelcol-control-plane
+              scrape_interval: 30s
+              static_configs:
+                - targets: ["127.0.0.1:8888"]
+                  labels:
+                    component: control-plane-collector
+                    instance: ${env:NODE_NAME}
       filelog/audit:
         include:
           - /var/log/audit/kube/kube-apiserver.log
@@ -97,6 +100,11 @@ spec:
         check_interval: 1s
         limit_percentage: 75
         spike_limit_percentage: 15
+      transform/cluster_label:
+        metric_statements:
+          - context: datapoint
+            statements:
+              - set(attributes["cluster"], "home")
       # Same noise cuts as the Fluent Bit shipper: lease and event churn, health probes, and
       # Kyverno's own API traffic (trusted, and about half the volume). Secret and RBAC events
       # are kept.
@@ -149,11 +157,21 @@ spec:
         create_directory: true
         max_size: 268435456
     service:
+      telemetry:
+        metrics:
+          readers:
+            - pull:
+                exporter:
+                  prometheus:
+                    # hostNetwork makes a wildcard bind reachable outside the
+                    # pod; this collector scrapes its own endpoint locally.
+                    host: 127.0.0.1
+                    port: 8888
       extensions: [health_check, file_storage]
       pipelines:
         metrics:
           receivers: [prometheus]
-          processors: [memory_limiter]
+          processors: [memory_limiter, transform/cluster_label]
           exporters: [otlp/gateway]
         logs/audit:
           receivers: [filelog/audit]

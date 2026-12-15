@@ -120,12 +120,19 @@ Nothing here is per cluster. Three pieces make every CNPG cluster monitored auto
 
 - **Grafana** is the front end for all backends. Dashboards are managed by `grafana-operator`, so they
   are defined as `GrafanaDashboard` resources in Git.
+- **OpenTelemetry Collector Health** shows collector scrape status, exporter queue utilization, failed
+  exports, refused data, memory use, and traces held for tail sampling. It is provisioned alongside the
+  Kubernetes dashboards in `apps/observability/opentelemetry-kube-stack/grafanadashboard.yaml`.
 - Each app that exposes metrics ships a `PodMonitor`, `ServiceMonitor` or dashboard next to its values.
-- **Collector self-telemetry** is scraped from port 8888 on every collector. The `OtelExporterSendFailing`
-  and `OtelReceiverRefusing` alerts fire when a collector drops data. They do not cover samples that
-  Mimir rejects with a partial success (out-of-order or duplicate timestamps). Those show up in Mimir's
-  `cortex_discarded_samples_total`. Queue pressure is visible in `otelcol_exporter_queue_size` and
-  `otelcol_exporter_queue_capacity`.
+- **Collector self-telemetry** is scraped from port 8888 on every collector. The internal endpoint must bind
+  to `0.0.0.0` so the daemon's pod-annotation scraper can reach the chart-managed collectors. The
+  host-networked control-plane collector keeps its endpoint on loopback and scrapes it locally. Live Mimir
+  currently has no active `otelcol_*` series, so the metrics will appear after Argo CD applies the collector
+  change. The `OtelExporterSendFailing`
+  and `OtelReceiverRefusing` alerts use the Collector's default counter names (without `_total`) and fire when
+  a collector drops data. `MimirDiscardingSamples` covers samples that Mimir rejects with a partial success
+  (often out-of-order or duplicate timestamps), using `cortex_discarded_samples_total`. Queue pressure is
+  visible in `otelcol_exporter_queue_size` and `otelcol_exporter_queue_capacity`.
 - **Observability targets** are watched by `ObservabilityTargetDown`, which fires when a Mimir, Loki,
   Tempo, or Kiali scrape target stays down for 5 minutes.
 - **Watchdog** is an always-firing heartbeat. An external monitor should alert when it stops arriving.
