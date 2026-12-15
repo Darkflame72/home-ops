@@ -6,6 +6,8 @@ global:
     - secretRef:
         name: authentik-blueprint-secrets
   env:
+    - name: AUTHENTIK_DISABLE_UPDATE_CHECK
+      value: "true"
     - name: AUTHENTIK_POSTGRESQL__HOST
       valueFrom:
         secretKeyRef:
