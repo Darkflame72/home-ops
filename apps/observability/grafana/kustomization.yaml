@@ -4,6 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./external-secret.yaml
+  - ./ciliumnetworkpolicy.yaml
   - ./folders.yaml
   - ./grafana.yaml
   - ./httproute.yaml
