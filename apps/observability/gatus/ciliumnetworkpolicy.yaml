@@ -1,8 +1,8 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
-# Namespace baseline. External destinations are granted below to the specific
-# workloads that use them; cluster-internal paths remain open for this pilot
-# namespace until Hubble flow review supports tighter service-to-service rules.
+# Namespace baseline. External destinations and DNS lookups are granted to the
+# specific workloads that use them; cluster-internal paths remain open for this
+# pilot namespace until Hubble flow review supports tighter service-to-service rules.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -24,7 +24,21 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchPattern: "*"
+              # Preserve Kubernetes service discovery, including ndots search
+              # expansions, without allowing every pod to query arbitrary public
+              # DNS names. Workload-specific external names are allowed below.
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
     - toEntities:
         - cluster
         - kube-apiserver
@@ -48,6 +62,18 @@ spec:
     egress: false
     ingress: false
   egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.darkflame.dev"
+              - matchPattern: "*.darkflame.dev.observability.svc.cluster.local"
     - toFQDNs:
         - matchPattern: "*.darkflame.dev"
         - matchPattern: "*.darkflame.dev.observability.svc.cluster.local"
@@ -81,6 +107,18 @@ spec:
     egress: false
     ingress: false
   egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: "grafana.com"
+              - matchName: "grafana.com.observability.svc.cluster.local"
     - toFQDNs:
         - matchName: "grafana.com"
         - matchName: "grafana.com.observability.svc.cluster.local"

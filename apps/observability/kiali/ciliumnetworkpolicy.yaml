@@ -13,6 +13,18 @@ spec:
     egress: false
     ingress: false
   egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: id.darkflame.dev
+              - matchName: id.darkflame.dev.observability.svc.cluster.local
     - toFQDNs:
         - matchName: id.darkflame.dev
         - matchName: id.darkflame.dev.observability.svc.cluster.local
