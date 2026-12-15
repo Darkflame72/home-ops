@@ -8,6 +8,7 @@ metadata:
 spec:
   uid: truenas
   title: TrueNAS
+  parentFolderRef: storage
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana

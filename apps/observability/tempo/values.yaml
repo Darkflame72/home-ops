@@ -25,6 +25,13 @@ tempo:
     enabled: true
     remoteWriteUrl: "http://mimir-gateway.observability.svc.cluster.local/api/v1/push"
 
+  # Enabling the generator alone does not select any processors. These produce
+  # the span RED metrics used by the Apps APM dashboard and Tempo service graph.
+  overrides:
+    defaults:
+      metrics_generator:
+        processors: [span-metrics, service-graphs]
+
   storage:
     trace:
       backend: s3

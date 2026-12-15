@@ -6,5 +6,6 @@ resources:
   - ./external-secret.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./folders.yaml
+  - ./apm-dashboard.yaml
   - ./grafana.yaml
   - ./httproute.yaml

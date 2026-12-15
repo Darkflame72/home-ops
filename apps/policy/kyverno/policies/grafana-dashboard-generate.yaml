@@ -38,8 +38,14 @@ spec:
     # Grafana default folder. The destination UIDs are declared in grafana/folders.yaml.
     - name: folderUID
       expression: >-
-        has(object.metadata.annotations) && 'grafana_folder' in object.metadata.annotations
-          ? object.metadata.annotations['grafana_folder']
+        has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['agents', 'crosscut-dev'] ? 'apps'
+          : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['argocd', 'cert-manager', 'external-secrets', 'renovate'] ? 'platform'
+          : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') == 'database' ? 'databases'
+          : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['falco', 'kyverno'] ? 'security'
+          : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['kube-system', 'network'] ? 'networking'
+          : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') == 'rook-ceph' ? 'storage'
+          : has(object.metadata.annotations) && 'grafana_folder' in object.metadata.annotations
+            ? object.metadata.annotations['grafana_folder']
           : variables.cmName.contains('tempo') ? 'tempo'
           : variables.cmName.contains('cilium') || variables.cmNamespace == 'kube-system' || variables.cmNamespace == 'network' ? 'networking'
           : variables.cmName.contains('policy') || variables.cmNamespace in ['falco', 'kyverno', 'security'] ? 'security'
@@ -47,7 +53,7 @@ spec:
           : variables.cmNamespace in ['agents', 'comms', 'default', 'games', 'media', 'opencloud'] ? 'apps'
           : variables.cmNamespace == 'database' ? 'databases'
           : variables.cmNamespace == 'rook-ceph' ? 'storage'
-          : 'dfqudt3k188w0c'
+          : 'platform'
     - name: downstream
       expression: >-
         [

@@ -24,6 +24,7 @@ metadata:
 spec:
   uid: tempo
   title: Tempo
+  parentFolderRef: observability
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
@@ -36,6 +37,7 @@ metadata:
 spec:
   uid: mimir
   title: Mimir
+  parentFolderRef: observability
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
@@ -48,6 +50,7 @@ metadata:
 spec:
   uid: loki
   title: Loki
+  parentFolderRef: observability
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
@@ -60,6 +63,7 @@ metadata:
 spec:
   uid: kubernetes
   title: Kubernetes
+  parentFolderRef: platform
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
@@ -72,6 +76,7 @@ metadata:
 spec:
   uid: networking
   title: Networking
+  parentFolderRef: platform
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
@@ -84,6 +89,7 @@ metadata:
 spec:
   uid: storage
   title: Storage
+  parentFolderRef: platform
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
@@ -108,6 +114,7 @@ metadata:
 spec:
   uid: databases
   title: Databases
+  parentFolderRef: platform
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
@@ -120,6 +127,7 @@ metadata:
 spec:
   uid: security
   title: Security
+  parentFolderRef: platform
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
@@ -132,6 +140,7 @@ metadata:
 spec:
   uid: apps
   title: Apps
+  parentFolderRef: platform
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
