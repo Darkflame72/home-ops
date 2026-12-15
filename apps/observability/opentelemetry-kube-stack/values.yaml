@@ -42,7 +42,7 @@ kube-state-metrics:
   resources:
     requests:
       cpu: 15m
-      memory: 128Mi
+      memory: 64Mi
     limits:
       memory: 512Mi
 
@@ -202,7 +202,7 @@ collectors:
       resources:
         requests:
           cpu: 25m
-          memory: 288Mi
+          memory: 192Mi
         limits:
           memory: 1152Mi
       prometheusCR:
@@ -594,7 +594,7 @@ collectors:
     resources:
       requests:
         cpu: 100m
-        memory: 1Gi
+        memory: 512Mi
       limits:
         cpu: 2000m
         memory: 4Gi
@@ -706,7 +706,7 @@ collectors:
     resources:
       requests:
         cpu: 50m
-        memory: 128Mi
+        memory: 64Mi
       limits:
         memory: 512Mi
     env:

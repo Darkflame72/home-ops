@@ -130,6 +130,8 @@ compactor:
   persistentVolume:
     size: 20Gi
   resources:
+    requests:
+      memory: 256Mi
     limits:
       memory: 2496Mi
   podAnnotations:
@@ -141,7 +143,7 @@ distributor:
   resources:
     requests:
       cpu: 100m
-      memory: 1Gi
+      memory: 512Mi
     limits:
       # Backlog replay exceeded 2Gi and repeatedly OOMKilled the sole
       # distributor. Two replicas share ingestion bursts with recovery headroom.
@@ -166,14 +168,13 @@ ingester:
     whenScaled: Retain
   resources:
     requests:
-      # Two ingesters must fit on separate nodes; 2 CPU / 6Gi requests left no node
-      # available for the second replica during rollout. Keep room below the 10Gi cap.
+      # Both ingesters use about 5Gi after recovery; keep a 4Gi request for
+      # scheduling, while leaving burst headroom under the 12Gi limit.
       cpu: 1000m
       memory: 4Gi
     limits:
       # WAL replay compaction after a restart peaks above 10Gi and OOMKills at 10Gi.
-      # 12Gi gives recovery headroom; k8s-6 has low observed memory use while
-      # retaining the 6Gi request so scheduling still accounts for steady state.
+      # 12Gi gives recovery headroom without requesting that peak on each node.
       memory: 12Gi
   podAnnotations:
     prometheus.io/scrape: "true"
@@ -193,6 +194,8 @@ ingester:
 querier:
   replicas: 1
   resources:
+    requests:
+      memory: 96Mi
     limits:
       memory: 448Mi
   podAnnotations:
@@ -201,6 +204,8 @@ querier:
 
 query_frontend:
   resources:
+    requests:
+      memory: 96Mi
     limits:
       memory: 384Mi
   podAnnotations:
@@ -209,6 +214,8 @@ query_frontend:
 
 query_scheduler:
   resources:
+    requests:
+      memory: 64Mi
     limits:
       memory: 192Mi
 
@@ -222,6 +229,8 @@ ruler:
 
 overrides_exporter:
   resources:
+    requests:
+      memory: 32Mi
     limits:
       memory: 128Mi
 
@@ -230,7 +239,7 @@ store_gateway:
     enabled: false
   resources:
     requests:
-      memory: 1Gi
+      memory: 768Mi
     limits:
       # The 1088Mi limit OOMKilled the gateway while syncing historical S3 blocks,
       # making month-range queries fail even though recent ingester data was available.
