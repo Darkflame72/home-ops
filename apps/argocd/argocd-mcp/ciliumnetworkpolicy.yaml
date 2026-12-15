@@ -15,7 +15,7 @@ spec:
       k8s:app.kubernetes.io/name: argocd-mcp
   enableDefaultDeny:
     egress: true
-    ingress: false
+    ingress: true
   egress:
     - toEndpoints:
         - matchLabels:
@@ -42,4 +42,22 @@ spec:
             # Argo CD MCP and argocd-server are both ambient. Cilium sees the
             # HBONE transport at the destination pod.
             - port: "15008"
+              protocol: TCP
+  ingress:
+    # The only observed workload caller is agentgateway using ambient HBONE.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: agents
+            k8s:app.kubernetes.io/name: agentgateway-proxy
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    # Istio ambient SNATs kubelet probes to this link-local address. Permit
+    # only the Argo MCP health endpoint so the host probe remains available.
+    - fromCIDR:
+        - "169.254.7.127/32"
+      toPorts:
+        - ports:
+            - port: "3001"
               protocol: TCP
