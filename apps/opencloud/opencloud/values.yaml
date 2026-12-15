@@ -36,9 +36,10 @@ controllers:
                   role_claim: opencloudRoles\
                   role_mapping:\
                     - role_name: admin\
-                      claim_value: admin\
+                      claim_value: opencloud-admins\
                     - role_name: user\
-                      claim_value: user' /etc/opencloud/opencloud.yaml
+                      claim_value: family' /etc/opencloud/opencloud.yaml
+            sed -i '/^  role_assignment:/,/^[^ ]/s/claim_value: admin$/claim_value: opencloud-admins/; /^  role_assignment:/,/^[^ ]/s/claim_value: user$/claim_value: family/' /etc/opencloud/opencloud.yaml
             opencloud server
         env:
           OC_URL: "https://opencloud.darkflame.dev"
@@ -47,16 +48,16 @@ controllers:
           INITIAL_ADMIN_PASSWORD:
             valueFrom:
               secretKeyRef: {name: "opencloud-secret", key: INITIAL_ADMIN_PASSWORD}
-          # --- External OIDC (Authentik), public client w/ PKCE ---
+          # --- External OIDC (Pocket ID), public client w/ PKCE ---
           OC_EXCLUDE_RUN_SERVICES: idp
-          OC_OIDC_ISSUER: "https://auth.darkflame.dev/application/o/opencloud/"
-          PROXY_OIDC_ISSUER: "https://auth.darkflame.dev/application/o/opencloud/"
+          OC_OIDC_ISSUER: "https://id.darkflame.dev"
+          PROXY_OIDC_ISSUER: "https://id.darkflame.dev"
           PROXY_OIDC_REWRITE_WELLKNOWN: "true"
           PROXY_OIDC_ACCESS_TOKEN_VERIFY_METHOD: jwt
           PROXY_OIDC_SKIP_USER_INFO: "true"
           WEB_OIDC_CLIENT_ID: web
-          WEB_OIDC_AUTHORITY: "https://auth.darkflame.dev/application/o/opencloud/"
-          WEB_OIDC_METADATA_URL: "https://auth.darkflame.dev/application/o/opencloud/.well-known/openid-configuration"
+          WEB_OIDC_AUTHORITY: "https://id.darkflame.dev"
+          WEB_OIDC_METADATA_URL: "https://id.darkflame.dev/.well-known/openid-configuration"
           WEB_OIDC_RESPONSE_TYPE: code
           # The custom opencloudRoles claim mapping used for role assignment
           # below rides on the standard "profile" scope, not a dedicated
@@ -65,13 +66,15 @@ controllers:
           # apps/security/authentik/blueprints/opencloud.yaml).
           WEB_OIDC_SCOPE: "openid profile email"
           PROXY_OIDC_CLIENT_ID: web
-          PROXY_AUTOPROVISION_ACCOUNTS: "true"
+          # Match Pocket ID email to the existing OpenCloud mail attribute.
+          # Disable provisioning during the cutover to prevent duplicate accounts.
+          PROXY_AUTOPROVISION_ACCOUNTS: "false"
           PROXY_AUTOPROVISION_CLAIM_USERNAME: preferred_username
           PROXY_AUTOPROVISION_CLAIM_EMAIL: email
           PROXY_AUTOPROVISION_CLAIM_DISPLAYNAME: name
-          PROXY_USER_OIDC_CLAIM: preferred_username
-          PROXY_USER_CS3_CLAIM: username
-          # Role (admin vs user) comes from Authentik's opencloudRoles claim
+          PROXY_USER_OIDC_CLAIM: email
+          PROXY_USER_CS3_CLAIM: mail
+          # Role (admin vs user) comes from Pocket ID's opencloudRoles claim
           # instead of a flat default - see role_mapping patch above.
           # GRAPH_ASSIGN_DEFAULT_USER_ROLE=false is the documented pairing
           # for PROXY_ROLE_ASSIGNMENT_DRIVER=oidc.
@@ -82,11 +85,11 @@ controllers:
           # domains in connect-src, so the browser blocks the OIDC discovery
           # fetch to an external IdP (confirmed via browser console: "blocked
           # the loading of a resource (connect-src) at
-          # https://auth.darkflame.dev/.../.well-known/openid-configuration").
+          # https://id.darkflame.dev/.well-known/openid-configuration").
           # Override with our own copy of the upstream default
-          # (services/proxy/pkg/config/csp.yaml) plus auth.darkflame.dev.
+          # (services/proxy/pkg/config/csp.yaml) plus id.darkflame.dev.
           PROXY_CSP_CONFIG_FILE_LOCATION: /etc/opencloud/csp.yaml
-          WEBFINGER_OIDC_ISSUER: "https://auth.darkflame.dev/application/o/opencloud/"
+          WEBFINGER_OIDC_ISSUER: "https://id.darkflame.dev"
           WEBFINGER_WEB_OIDC_CLIENT_ID: web
           WEBFINGER_WEB_OIDC_CLIENT_SCOPES: "openid profile email"
           WEBFINGER_DESKTOP_OIDC_CLIENT_ID: web
@@ -138,7 +141,7 @@ configMaps:
   csp:
     data:
       # Upstream default (services/proxy/pkg/config/csp.yaml) with
-      # auth.darkflame.dev added to connect-src for external OIDC discovery.
+      # id.darkflame.dev added to connect-src for external OIDC discovery.
       csp.yaml: |
         directives:
           child-src:
@@ -148,7 +151,7 @@ configMaps:
             - 'blob:'
             - 'https://raw.githubusercontent.com/opencloud-eu/awesome-apps/'
             - 'https://update.opencloud.eu/'
-            - 'https://auth.darkflame.dev/'
+            - 'https://id.darkflame.dev/'
           default-src:
             - "'none'"
           font-src:
@@ -164,8 +167,8 @@ configMaps:
             # oidc-silent-redirect.html) - without this the browser blocks
             # the iframe navigation outright and the access token can never
             # be silently refreshed (pairs with the matching redirect_uri
-            # added in apps/security/authentik/blueprints/opencloud.yaml).
-            - 'https://auth.darkflame.dev/'
+            # registered with the Pocket ID client.
+            - 'https://id.darkflame.dev/'
           img-src:
             - "'self'"
             - 'data:'

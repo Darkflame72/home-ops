@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: opencloud
+  namespace: security
+spec:
+  name: OpenCloud
+  clientID: web
+  callbackUrls:
+    - https://opencloud.darkflame.dev/
+    - https://opencloud.darkflame.dev/oidc-callback.html
+    - https://opencloud.darkflame.dev/oidc-silent-redirect.html
+    - http://127.0.0.1
+    - http://localhost
+    - oc://android.opencloud.eu
+    - oc://ios.opencloud.eu
+  launchUrl: https://opencloud.darkflame.dev
+  isPublic: true
+  pkceEnabled: true
+  accessTokenDurationMinutes: 5
+  refreshTokenDurationMinutes: 43200
+  allowedUserGroups:
+    - name: opencloud-admins
+    - name: family
+  claimMappingPolicyRef:
+    name: opencloud-claims
+  secret:
+    enabled: false
