@@ -39,6 +39,11 @@ spec:
               protocol: TCP
     - toFQDNs:
         - matchName: "eu.infisical.com"
+        # Go resolves this hostname with the pod's ndots:5 search list, and
+        # Cilium records the expanded DNS name alongside the original host.
+        - matchName: "eu.infisical.com.external-secrets.svc.cluster.local"
+        - matchName: "eu.infisical.com.svc.cluster.local"
+        - matchName: "eu.infisical.com.cluster.local"
       toPorts:
         - ports:
             - port: "443"
