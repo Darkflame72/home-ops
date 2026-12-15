@@ -23,17 +23,18 @@ spec:
       "tags": ["apm", "applications", "traces"],
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 6,
+      "version": 7,
       "refresh": "1m",
       "time": {"from": "now-6h", "to": "now"},
       "annotations": {"list": [
         {"builtIn": 1, "datasource": {"type": "grafana", "uid": "-- Grafana --"}, "enable": true, "hide": true, "iconColor": "rgba(0, 211, 255, 1)", "name": "Annotations & Alerts", "type": "dashboard"},
-        {"datasource": {"type": "loki", "uid": "${DS_LOKI}"}, "enable": true, "expr": "{service_name=\"argocd\"} |= \"event=started\" | logfmt", "iconColor": "#5794F2", "name": "Argo CD sync starts", "tagKeys": "app,namespace,revision", "textFormat": "namespace={{namespace}} revision={{revision}}", "titleFormat": "Sync started: {{app}}", "type": "tags"},
-        {"datasource": {"type": "loki", "uid": "${DS_LOKI}"}, "enable": true, "expr": "{service_name=\"argocd\"} |= \"event=succeeded\" | logfmt", "iconColor": "green", "name": "Argo CD sync successes", "tagKeys": "app,namespace,revision", "textFormat": "namespace={{namespace}} revision={{revision}}", "titleFormat": "Sync succeeded: {{app}}", "type": "tags"},
-        {"datasource": {"type": "loki", "uid": "${DS_LOKI}"}, "enable": true, "expr": "{service_name=\"argocd\"} |= \"event=failed\" | logfmt", "iconColor": "red", "name": "Argo CD sync failures", "tagKeys": "app,namespace,revision", "textFormat": "namespace={{namespace}} revision={{revision}}", "titleFormat": "Sync failed: {{app}}", "type": "tags"}
+        {"datasource":{"type":"loki","uid":"${DS_LOKI}"},"enable":true,"expr":"{service_name=\"argocd\"} |= \"event=started\" | logfmt | workloads=~\".*${deployment:regex}.*\"","iconColor":"#5794F2","name":"Argo CD sync starts","tagKeys":"app,event,namespace,revision,workloads","textFormat":"namespace={{namespace}} revision={{revision}}","titleFormat":"Sync started: {{app}}","type":"tags"},
+        {"datasource":{"type":"loki","uid":"${DS_LOKI}"},"enable":true,"expr":"{service_name=\"argocd\"} |= \"event=succeeded\" | logfmt | workloads=~\".*${deployment:regex}.*\"","iconColor":"green","name":"Argo CD sync successes","tagKeys":"app,event,namespace,revision,workloads","textFormat":"namespace={{namespace}} revision={{revision}}","titleFormat":"Sync succeeded: {{app}}","type":"tags"},
+        {"datasource":{"type":"loki","uid":"${DS_LOKI}"},"enable":true,"expr":"{service_name=\"argocd\"} |= \"event=failed\" | logfmt | workloads=~\".*${deployment:regex}.*\"","iconColor":"red","name":"Argo CD sync failures","tagKeys":"app,event,namespace,revision,workloads","textFormat":"namespace={{namespace}} revision={{revision}}","titleFormat":"Sync failed: {{app}}","type":"tags"}
       ]},
       "templating": {"list": [
         {"name": "service", "label": "Service", "type": "query", "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "query": "label_values(traces_spanmetrics_calls_total, service)", "refresh": 2, "includeAll": false, "current": {"selected": true}, "sort": 1, "definition": "label_values(traces_spanmetrics_calls_total, service)", "hide": 0},
+        {"name": "deployment", "label": "", "type": "query", "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "query": "label_values(traces_spanmetrics_calls_total{service=\"$service\"}, k8s_deployment_name)", "refresh": 2, "includeAll": false, "current": {"selected": true}, "sort": 1, "definition": "label_values(traces_spanmetrics_calls_total{service=\"$service\"}, k8s_deployment_name)", "hide": 2},
         {"name": "pod_filter", "label": "Pod match (optional)", "type": "textbox", "query": ".*", "current": {"selected": true, "text": ".*", "value": ".*"}, "hide": 0}
       ]},
       "panels": [
