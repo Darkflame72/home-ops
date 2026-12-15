@@ -19,7 +19,7 @@ spec:
       "tags": ["apm", "applications", "traces"],
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 18,
+      "version": 19,
       "refresh": "1m",
       "time": {"from": "now-24h", "to": "now"},
       "annotations": {"list": [
@@ -29,8 +29,8 @@ spec:
         {"datasource":{"type":"loki","uid":"d5ba1d84-6ae7-4c83-8884-e31178608798"},"enable":true,"expr":"{service_name=\"argocd\"} |= \"event=failed\" | logfmt | (workloads=~\"(?i).*${service_resource:regex}.*\" or app=~\"(?i)^${service:regex}$\")","iconColor":"red","name":"Argo CD sync failures","tagKeys":"app,event,namespace,revision,images,workloads","textFormat":"namespace={{namespace}} revision={{revision}} images={{images}}","titleFormat":"Sync failed: {{app}}","type":"tags"}
       ]},
       "templating": {"list": [
-        {"name":"service","label":"Service","type":"query","datasource":{"type":"prometheus","uid":"a77e92f1-3318-470d-92d9-499ed1fec5fc"},"query":"query_result(label_replace(traces_spanmetrics_calls{service_name!=\"\"}, \"service_option\", \"$1\", \"service_name\", \"^([^.]+).*\") or label_replace(traces_spanmetrics_calls_total{service!=\"\"}, \"service_option\", \"$1\", \"service\", \"^([^.]+).*\"))","refresh":2,"includeAll":false,"current":{"selected":true,"text":"GoToSocial","value":"GoToSocial"},"sort":1,"definition":"query_result(label_replace(traces_spanmetrics_calls{service_name!=\"\"}, \"service_option\", \"$1\", \"service_name\", \"^([^.]+).*\") or label_replace(traces_spanmetrics_calls_total{service!=\"\"}, \"service_option\", \"$1\", \"service\", \"^([^.]+).*\"))","regex":"/service_option=\"([^\"]+)\"/","hide":0},
-        {"name": "service_resource", "label": "", "type": "query", "datasource": {"type": "prometheus", "uid": "a77e92f1-3318-470d-92d9-499ed1fec5fc"}, "query": "query_result(label_join(label_replace(traces_spanmetrics_calls{service_name=~\"^$service(\\\\..*)?$\"}, \"service_name\", \"$1\", \"service_name\", \"^([^.]+).*\"), \"service_resource\", \"/\", \"k8s_namespace_name\", \"service_name\"))", "regex": "/service_resource=\"([^\"]+)\"/", "refresh": 2, "includeAll": false, "current": {"selected": true}, "hide": 2},
+        {"name":"service","label":"Service","type":"query","datasource":{"type":"prometheus","uid":"a77e92f1-3318-470d-92d9-499ed1fec5fc"},"query":"query_result(label_replace(count by (service_name) (traces_spanmetrics_calls{service_name!=\"\"}), \"service_option\", \"$1\", \"service_name\", \"^([^.]+).*\") or label_replace(count by (service) (traces_spanmetrics_calls_total{service!=\"\"}), \"service_option\", \"$1\", \"service\", \"^([^.]+).*\"))","refresh":2,"includeAll":false,"current":{"selected":true,"text":"GoToSocial","value":"GoToSocial"},"sort":1,"definition":"query_result(label_replace(count by (service_name) (traces_spanmetrics_calls{service_name!=\"\"}), \"service_option\", \"$1\", \"service_name\", \"^([^.]+).*\") or label_replace(count by (service) (traces_spanmetrics_calls_total{service!=\"\"}), \"service_option\", \"$1\", \"service\", \"^([^.]+).*\"))","regex":"/service_option=\"([^\"]+)\"/","hide":0},
+        {"name": "service_resource", "label": "", "type": "query", "datasource": {"type": "prometheus", "uid": "a77e92f1-3318-470d-92d9-499ed1fec5fc"}, "query": "query_result(label_join(count by (service_name, k8s_namespace_name) (label_replace(traces_spanmetrics_calls{service_name=~\"^$service(\\\\..*)?$\"}, \"service_name\", \"$1\", \"service_name\", \"^([^.]+).*\")), \"service_resource\", \"/\", \"k8s_namespace_name\", \"service_name\"))", "regex": "/service_resource=\"([^\"]+)\"/", "refresh": 2, "includeAll": false, "current": {"selected": true}, "hide": 2},
         {"name": "pod_filter", "label": "Pod match (optional)", "type": "textbox", "query": ".*", "current": {"selected": true, "text": ".*", "value": ".*"}, "hide": 0}
       ]},
       "panels": [
