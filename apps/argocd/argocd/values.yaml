@@ -89,17 +89,17 @@ configs:
   cm:
     statusbadge.enabled: "true"
     accounts.ci: apiKey
-    # Sign in with Authentik. The client secret is $oidc.authentik.clientSecret in argocd-secret.
-    # Only members of "authentik Admins" can log in (enforced by the Authentik policy binding),
-    # and the groups claim maps them to argocd-admins, which gets role:admin below.
+    # Sign in with Pocket ID. Only members of Pocket ID's argocd-admins group are allowed
+    # on the client, and that same groups claim maps to role:admin below.
     oidc.config: |
-      name: Authentik
-      issuer: https://auth.darkflame.dev/application/o/argocd/
-      clientID: PMqqSnEB2bgza0nhW9n2MvcD8ys2Oz0yniOKyyGr
-      clientSecret: $oidc.authentik.clientSecret
-      requestedScopes: ["openid", "profile", "email", "argocd-groups"]
+      name: Pocket ID
+      issuer: https://id.darkflame.dev
+      clientID: argocd-pocket-id
+      clientSecret: $oidc.pocketid.clientSecret
+      enablePKCEAuthentication: true
+      requestedScopes: ["openid", "profile", "email", "groups", "offline_access"]
       requestedIDTokenClaims: {"groups": {"essential": true}}
-    # Local admin is disabled: administrators sign in through Authentik SSO.
+    # Local admin is disabled: administrators sign in through Pocket ID SSO.
     admin.enabled: "false"
     accounts.argocd-mcp: apiKey
     resource.customizations.ignoreDifferences.external-secrets.io_ExternalSecret: |

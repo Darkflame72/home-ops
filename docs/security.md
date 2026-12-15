@@ -142,9 +142,9 @@ Renovate now uses Pocket ID with the existing administrator in `renovate-admins`
 RenovateJob administration before removing its Authentik provider; keep the Authentik client secret
 available for rollback until then.
 
-Argo CD's Pocket ID client and `argocd-admins` group are provisioned. Add the existing administrator
-to that group in Pocket ID before changing Argo CD's issuer and RBAC scope. Keep Authentik configured
-until Pocket ID login and `role:admin` access are verified.
+Argo CD now uses Pocket ID. The `argocd-admins` group maps to `role:admin`, and PKCE is enabled. Verify
+login and admin access before removing the Authentik provider; keep its client secret available for
+rollback until then.
 
 Do not remove Authentik's Argo CD application, database, backups, blueprints or secrets until the
 inventory has no unresolved consumers. Pocket ID's database backup is not an Authentik export; user
