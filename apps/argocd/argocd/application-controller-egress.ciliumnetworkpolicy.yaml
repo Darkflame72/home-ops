@@ -1,0 +1,60 @@
+---
+# Hubble observed the application controller using the Kubernetes API,
+# repo-server gRPC, Redis HAProxy, and cluster DNS. No external destinations
+# were observed; metrics scraping is an inbound connection.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-application-controller-egress
+  namespace: argocd
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: argocd
+      k8s:app.kubernetes.io/name: argocd-application-controller
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: argocd-repo-server.argocd.svc.cluster.local.argocd.svc.cluster.local
+              - matchName: argocd-repo-server.argocd.svc.cluster.local.svc.cluster.local
+              - matchName: argocd-repo-server.argocd.svc.cluster.local.cluster.local
+              - matchName: argocd-repo-server.argocd.svc.cluster.local
+              - matchName: argocd-redis-ha-haproxy.argocd.svc.cluster.local.argocd.svc.cluster.local
+              - matchName: argocd-redis-ha-haproxy.argocd.svc.cluster.local.svc.cluster.local
+              - matchName: argocd-redis-ha-haproxy.argocd.svc.cluster.local.cluster.local
+              - matchName: argocd-redis-ha-haproxy.argocd.svc.cluster.local
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            k8s:app.kubernetes.io/name: argocd-repo-server
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            k8s:app: redis-ha-haproxy
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
