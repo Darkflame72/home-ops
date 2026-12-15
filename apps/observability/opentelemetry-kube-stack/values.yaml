@@ -583,6 +583,9 @@ collectors:
     podAnnotations:
       prometheus.io/scrape: "true"
       prometheus.io/port: "8888"
+      # Keep direct OTLP/HTTP ingest from Argo CD and the unmeshed collectors,
+      # while ztunnel captures this gateway's outbound storage requests.
+      ambient.istio.io/bypass-inbound-capture: "true"
     # Now the single path to storage for every signal from every collector, so it
     # is sized for the combined load. Re-check against its self-telemetry after rollout.
     env:

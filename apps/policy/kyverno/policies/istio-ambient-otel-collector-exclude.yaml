@@ -1,23 +1,16 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/policies.kyverno.io/mutatingpolicy_v1.json
 #
-# The OpenTelemetryCollector CRD has no podLabels field (only podAnnotations -
-# confirmed against its schema), so the daemon/gateway collectors can't opt
-# themselves out of the observability namespace's ambient enrollment the way
-# the operator's own Deployment can (opentelemetry-operator.manager.podLabels
-# in apps/observability/opentelemetry-kube-stack/values.yaml). Kyverno is the
-# only place left to add the label.
+# The daemon and ingress collectors take direct OTLP traffic, so they stay out of
+# ambient capture. The gateway collector is ambient enrolled for outbound storage
+# traffic and bypasses inbound capture; its ingress is restricted by a dedicated
+# CiliumNetworkPolicy. Kyverno adds the opt-out label to only the collectors that
+# need direct, unmeshed ingress.
 #
-# Why this is needed at all: ztunnel intercepts inbound traffic to these pods
-# and expects HBONE-wrapped mTLS from mesh peers, but a plain OTLP/HTTP POST
-# (port 4318) gets cut off with a bare "connection reset by peer" - confirmed
-# live by comparing the identical request against an ambient-enrolled pod
-# (reset) vs the same pod relabeled istio.io/dataplane-mode=none (200 OK).
-# OTLP/gRPC (port 4317) was not observed to have this problem, but both
-# receivers are excluded for consistency since both take direct app traffic.
-# Same underlying class of bug as the opentelemetry-operator admission
-# webhook fix in the same values.yaml (kube-apiserver's plain-TLS calls to
-# that webhook got EOF'd the same way).
+# Direct OTLP ingress is plain HTTP/gRPC from workloads outside the mesh. Leaving
+# these collector pods unenrolled avoids ztunnel resetting those connections. The
+# gateway is handled separately: it needs ambient capture for storage egress, and
+# a CiliumNetworkPolicy protects its inbound receivers when capture is bypassed.
 apiVersion: policies.kyverno.io/v1
 kind: MutatingPolicy
 metadata:
@@ -26,8 +19,8 @@ metadata:
     policies.kyverno.io/title: Istio Ambient OTel Collector Exclude
     policies.kyverno.io/category: Istio
     policies.kyverno.io/description: >-
-      Opts the opentelemetry-kube-stack daemon/gateway collector pods out of
-      ambient mesh capture - ztunnel breaks plain OTLP connections to them.
+      Opts direct-ingress OpenTelemetry collectors out of ambient mesh capture so
+      plain OTLP connections from workloads continue to work.
 spec:
   # Pods only. An empty controllers list stops Kyverno generating the same rule for Deployments, ReplicaSets
   # and DaemonSets, where these pod paths do not exist (reviewed 2026-10-25).
@@ -45,7 +38,7 @@ spec:
       expression: >-
         object.metadata.namespace == "observability" &&
         object.metadata.?labels["app.kubernetes.io/name"].orValue("") in
-        ["opentelemetry-kube-stack-daemon-collector", "opentelemetry-kube-stack-gateway-collector",
+        ["opentelemetry-kube-stack-daemon-collector",
          "opentelemetry-kube-stack-ingress-collector",
          "opentelemetry-kube-stack-collector-targetallocator",
          "prometheus-blackbox-exporter"]
