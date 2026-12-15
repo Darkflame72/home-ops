@@ -138,9 +138,9 @@ existing Silo account, an admin must connect the Pocket ID identity from Admin >
 Sign-in tab > Connect identity, using that user's `sub` from Pocket ID's client data preview. The
 existing Authentik client and secret remain available for rollback.
 
-Renovate's Pocket ID client and `renovate-admins` group are provisioned. Add the existing administrator
-to that group in Pocket ID before changing Renovate's OIDC issuer and authorization group. Keep its
-Authentik provider and secret until the Pocket ID login and admin access have been verified.
+Renovate now uses Pocket ID with the existing administrator in `renovate-admins`. Verify login and
+RenovateJob administration before removing its Authentik provider; keep the Authentik client secret
+available for rollback until then.
 
 Do not remove Authentik's Argo CD application, database, backups, blueprints or secrets until the
 inventory has no unresolved consumers. Pocket ID's database backup is not an Authentik export; user
