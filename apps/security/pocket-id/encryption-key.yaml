@@ -1,0 +1,21 @@
+---
+# Store this key in Infisical at /pocket-id/encryption-key before the first sync.
+# Keep it stable: Pocket ID needs the same key to read encrypted data after restore.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: pocket-id-encryption-key
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: infisical
+  target:
+    name: pocket-id-encryption-key
+  data:
+    - secretKey: encryption-key
+      remoteRef:
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None
+        key: /pocket-id/encryption-key

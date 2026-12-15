@@ -1,0 +1,41 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pocket-id-postgres
+  namespace: security
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6
+  primaryUpdateStrategy: unsupervised
+  inheritedMetadata:
+    labels:
+      istio.io/dataplane-mode: none
+  affinity:
+    podAntiAffinityType: required
+    topologyKey: kubernetes.io/hostname
+  storage:
+    size: 10Gi
+    storageClass: openebs-hostpath
+  bootstrap:
+    initdb:
+      database: pocket_id
+      owner: pocket_id
+  postgresql:
+    parameters:
+      max_connections: "100"
+      shared_buffers: 128MB
+      pg_stat_statements.max: "10000"
+      pg_stat_statements.track: all
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 75m
+    limits:
+      memory: 2Gi
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: pocket-id-postgres

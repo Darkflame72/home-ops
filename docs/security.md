@@ -63,15 +63,47 @@ Switching a policy to enforcement changes what the cluster rejects, so do it in 
 Test on one namespace first. A past policy change blocked all pod creation during a rollout and slowed
 recovery, so don't enforce a policy cluster-wide in one step.
 
-## Identity and SSO: Authentik
+## Identity and SSO: Authentik to Pocket ID
 
-[Authentik](https://goauthentik.io) is the identity provider for applications that support OIDC or
-forward auth. Its configuration is managed as blueprints in Git (`apps/security/authentik/blueprints/`).
+Authentik remains the active identity provider while Pocket ID is introduced alongside it. Pocket ID
+is deployed through Argo CD and the community [Pocket ID Operator](https://github.com/aclerici38/pocket-id-operator),
+which manages the Pocket ID instance and can reconcile users, groups and OIDC clients from Kubernetes
+resources. The operator is community-maintained and must be version-pinned and reviewed when upgraded.
 
-- Administrators require MFA.
-- Passkeys (WebAuthn) are supported. Cloudflare rules must not interfere with the WebAuthn endpoints.
-- Blueprints are reconciled on an hourly discovery schedule, so a change can take up to an hour to
-  apply.
+- Pocket ID is served at `id.darkflame.dev`; Authentik remains at `auth.darkflame.dev` during the
+  migration. No application changes provider until that app's login, account linking and authorization
+  have been checked.
+- Pocket ID v3.1.0 and operator chart 1.1.0 are pinned in Git. Pocket ID uses the existing CNPG and
+  Barman backup path; its database, uploads and stable encryption key must be recoverable together.
+- The encryption key is sourced from Infisical at `/pocket-id/encryption-key`. Provision that value
+  before the first Argo CD sync and preserve it across restores.
+- The initial Pocket ID operator configuration intentionally contains no managed users, groups or
+  OIDC clients. Create and verify the bootstrap administrator and passkey in the Pocket ID UI first.
+  Add declarative user and group resources only after confirming account identity and membership.
+- Passkeys are required for migrated users. Authentik's privileged-group MFA policy allows TOTP,
+  WebAuthn or static factors, so users who cannot enroll a Pocket ID passkey must remain on Authentik
+  until an explicit per-service exception or replacement is chosen.
+
+### Migration inventory
+
+Use these states when tracking the migration: **unassessed**, **configured**, **verified** and
+**exception**. Keep Authentik configured until every consumer is verified or has an explicit exception
+decision.
+
+| Wave | Consumers | Checks before cutover |
+|---|---|---|
+| Pilot | Miniflux, Grafana, Kiali, Phoenix | Login, account linking, group/role behavior, logout and token renewal |
+| Standard OIDC | GoToSocial, Immich, Mailcow, Nextcloud, Renovate, Silo, Argo CD | App-specific callback, user linking, access and admin role behavior |
+| Manual compatibility review | Forgejo, Harbor, OpenCloud, skills-mcp, Bar Assistant, Jellyfin | Forgejo/Harbor group roles; OpenCloud custom claims and client flows; skills-mcp custom scopes and token permissions; Bar Assistant's Authentik-specific configuration; Jellyfin access behavior |
+
+For each client, create a distinct Pocket ID client and secret, update the app's issuer, discovery URL,
+callback, scopes and role/group mapping, and place the new secret in Infisical/External Secrets. Do not
+reuse Authentik client secrets. Test a rollback to the Authentik client before marking the app verified.
+Services that cannot move are decided individually and may remain on Authentik.
+
+Do not remove Authentik's Argo CD application, database, backups, blueprints or secrets until the
+inventory has no unresolved consumers. Pocket ID's database backup is not an Authentik export; user
+accounts and app clients are provisioned separately.
 
 ## Service Mesh: Istio Ambient
 

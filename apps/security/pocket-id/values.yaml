@@ -1,0 +1,74 @@
+# Pocket ID Operator chart values; its schema is packaged inside the OCI chart.
+operator:
+  replicas: 1
+  image:
+    repository: ghcr.io/aclerici38/pocket-id-operator
+    tag: v1.1.0@sha256:f5e5634b61b92bd43ee924d680a2a6c3abbfb3917c27aec5008f991fd972b96a
+  resyncInterval: 10m
+  autoGenerateLogos: false
+  defaultLogoUrl: ""
+  defaultDarkLogoUrl: ""
+
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+  prometheusRule:
+    enabled: true
+  dashboard:
+    enabled: true
+    grafanaDashboard:
+      enabled: true
+
+pocket-id-instance:
+  instance:
+    enabled: true
+    name: pocket-id
+    serviceMonitor:
+      enabled: true
+    spec:
+      appUrl: https://id.darkflame.dev
+      analyticsDisabled: true
+      image: ghcr.io/pocket-id/pocket-id:v3.1.0
+      databaseUrl:
+        valueFrom:
+          secretKeyRef:
+            name: pocket-id-postgres-app
+            key: uri
+      encryptionKey:
+        valueFrom:
+          secretKeyRef:
+            name: pocket-id-encryption-key
+            key: encryption-key
+      replicas: 2
+      fileBackend: database
+      route:
+        enabled: true
+        hostnames:
+          - id.darkflame.dev
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+            sectionName: https
+      smtp:
+        host: smtp-relay.default.svc.cluster.local
+        port: 25
+        from: noreply@darkflame.dev
+        tls: off
+      metrics:
+        enabled: true
+      resources:
+        requests:
+          cpu: 50m
+          memory: 256Mi
+        limits:
+          memory: 1Gi
+
+# Keep identity objects empty during bootstrap. Add groups/users and OIDC clients
+# only after membership, account matching, callback URLs and permissions are reviewed.
+users: []
+userGroups: []
+oidcClients: []
+apis: []
+customScopes: []
+claimMappingPolicies: []
