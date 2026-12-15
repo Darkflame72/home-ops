@@ -13,6 +13,8 @@ global:
 
 mimir:
   structuredConfig:
+    usage_stats:
+      enabled: false
     multitenancy_enabled: false
     ingester:
       push_grpc_method_enabled: true

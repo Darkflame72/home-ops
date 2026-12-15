@@ -29,6 +29,7 @@ pocket-id-instance:
     spec:
       appUrl: https://id.darkflame.dev
       analyticsDisabled: true
+      versionCheckDisabled: true
       image: ghcr.io/pocket-id/pocket-id:v3.1.0
       # CIMD is limited to Codex's issuer-bound, stable client metadata document.
       enabledFeatures:
