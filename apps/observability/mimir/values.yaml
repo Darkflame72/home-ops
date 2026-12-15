@@ -151,11 +151,10 @@ ingester:
     size: 30Gi
   resources:
     requests:
-      # Peaks at about 1.9 cores under ~11k samples/s. The request was 100m, so the scheduler
-      # packed it onto k8s-6 with no CPU reserved, and the node went NotReady under load.
-      cpu: 2000m
-      # Requests now match real usage, so the scheduler stops packing the ingester onto nodes that can't hold it.
-      memory: 6Gi
+      # Two ingesters must fit on separate nodes; 2 CPU / 6Gi requests left no node
+      # available for the second replica during rollout. Keep room below the 10Gi cap.
+      cpu: 1000m
+      memory: 4Gi
     limits:
       # WAL replay compaction after a restart peaks above 10Gi and OOMKills at 10Gi.
       # 12Gi gives recovery headroom; k8s-6 has low observed memory use while
