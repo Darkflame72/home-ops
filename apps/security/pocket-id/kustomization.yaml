@@ -30,6 +30,9 @@ resources:
   - ./renovate-group.yaml
   - ./renovate-client-secret.yaml
   - ./renovate-client.yaml
+  - ./argocd-group.yaml
+  - ./argocd-client-secret.yaml
+  - ./argocd-client.yaml
   - ./immich-family-group.yaml
   - ./immich-friends-group.yaml
   - ./immich-client-secret.yaml

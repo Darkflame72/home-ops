@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidusergroup_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: argocd-admins
+  namespace: security
+spec:
+  name: argocd-admins
+  friendlyName: Argo CD Admins
+  notes: Administrator access to Argo CD, migrated from Authentik Admins.
+  # Keep membership unmanaged here so the existing administrator can be added in the UI.
