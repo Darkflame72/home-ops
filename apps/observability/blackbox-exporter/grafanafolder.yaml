@@ -6,7 +6,6 @@ metadata:
   name: truenas
   namespace: observability
 spec:
-  uid: truenas
   title: TrueNAS
   parentFolderRef: storage
   instanceSelector:
