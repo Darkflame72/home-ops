@@ -39,8 +39,11 @@ ui:
 monitoring:
   enabled: true
   grafana:
+    folder:
+      name: Security
     grafanaDashboard:
       enabled: true
+      folder: Security
       matchLabels:
         dashboards: null
         grafana.internal/instance: grafana

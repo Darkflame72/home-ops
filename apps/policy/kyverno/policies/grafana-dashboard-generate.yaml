@@ -41,7 +41,7 @@ spec:
         has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['agents', 'crosscut-dev'] ? 'apps'
           : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['argocd', 'cert-manager', 'external-secrets', 'renovate'] ? 'platform'
           : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') == 'database' ? 'databases'
-          : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['falco', 'kyverno'] ? 'security'
+          : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['falco', 'kyverno', 'Security', 'Policy Reporter'] ? 'security'
           : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') in ['kube-system', 'network'] ? 'networking'
           : has(object.metadata.annotations) && object.metadata.annotations.?grafana_folder.orValue('') == 'rook-ceph' ? 'storage'
           : has(object.metadata.annotations) && 'grafana_folder' in object.metadata.annotations

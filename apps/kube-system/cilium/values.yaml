@@ -21,6 +21,8 @@ cgroup:
 dashboards:
   enabled: true
   namespace: observability
+  annotations:
+    grafana_folder: networking
 endpointRoutes:
   enabled: true
 envoy:
@@ -90,6 +92,8 @@ localRedirectPolicy: true
 operator:
   dashboards:
     enabled: true
+    annotations:
+      grafana_folder: networking
   prometheus:
     serviceMonitor:
       enabled: true
