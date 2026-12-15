@@ -1,0 +1,70 @@
+---
+# The External Secrets controller reads cluster resources, syncs secrets from
+# Infisical, and otherwise has no observed external dependency.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: external-secrets-controller-egress
+  namespace: external-secrets
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: external-secrets
+      k8s:app.kubernetes.io/name: external-secrets
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: "eu.infisical.com"
+              - matchName: "eu.infisical.com.external-secrets.svc.cluster.local"
+              - matchName: "eu.infisical.com.svc.cluster.local"
+              - matchName: "eu.infisical.com.cluster.local"
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: "eu.infisical.com"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+
+---
+# The certificate controller only communicates with the Kubernetes API.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: external-secrets-cert-controller-egress
+  namespace: external-secrets
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: external-secrets
+      k8s:app.kubernetes.io/name: external-secrets-cert-controller
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
