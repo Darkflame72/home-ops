@@ -1,0 +1,42 @@
+---
+# Repo-server needs DNS and HTTPS for the configured Git, Helm, and OCI
+# repositories. Hubble also observed Redis HAProxy egress on TCP 6379.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-repo-server-egress
+  namespace: argocd
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: argocd
+      k8s:app.kubernetes.io/name: argocd-repo-server
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            k8s:app: redis-ha-haproxy
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
