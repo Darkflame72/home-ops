@@ -54,7 +54,7 @@ controllers:
           PROXY_OIDC_ISSUER: "https://id.darkflame.dev"
           PROXY_OIDC_REWRITE_WELLKNOWN: "true"
           PROXY_OIDC_ACCESS_TOKEN_VERIFY_METHOD: jwt
-          PROXY_OIDC_SKIP_USER_INFO: "true"
+          PROXY_OIDC_SKIP_USER_INFO: "false"
           WEB_OIDC_CLIENT_ID: web
           WEB_OIDC_AUTHORITY: "https://id.darkflame.dev"
           WEB_OIDC_METADATA_URL: "https://id.darkflame.dev/.well-known/openid-configuration"
