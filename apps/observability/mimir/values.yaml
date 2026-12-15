@@ -40,8 +40,10 @@ mimir:
       s3:
         bucket_name: ${BUCKET_NAME}
     limits:
-      ingestion_rate: 150000
-      ingestion_burst_size: 300000
+      # Collector queue replay exceeds the steady-state rate after an outage.
+      # Two distributors have 4Gi limits each to absorb the higher write burst.
+      ingestion_rate: 300000
+      ingestion_burst_size: 600000
       max_global_series_per_user: 10000000
       compactor_blocks_retention_period: 90d
       max_label_names_per_series: 50
