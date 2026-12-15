@@ -1,0 +1,16 @@
+---
+# Keep the upstream dashboard's chart-created ConfigMap, but manage its Grafana
+# placement explicitly so it lives in the curated Networking folder.
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: cilium-operator-dashboard
+  namespace: kube-system
+spec:
+  folderUID: networking
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  configMapRef:
+    name: cilium-operator-dashboard
+    key: cilium-operator-dashboard.json
