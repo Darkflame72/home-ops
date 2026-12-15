@@ -64,7 +64,10 @@ spec:
             "kind": dyn("GrafanaDashboard"),
             "metadata": dyn({
               "name": variables.cmName,
-              "namespace": variables.cmNamespace
+              "namespace": variables.cmNamespace,
+              "annotations": {
+                "argocd.argoproj.io/compare-options": "IgnoreExtraneous"
+              }
             }),
             "spec": dyn({
               "allowCrossNamespaceImport": dyn(true),
