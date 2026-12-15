@@ -143,7 +143,7 @@ spec:
     - inputName: "DS_PROMETHEUS"
       datasourceName: "Mimir"
 ---
-# Grafana.com dashboard 15983 revision 31, vendored to set useful defaults for Mimir.
+# Grafana.com dashboard 15983 revision 31, adapted to the collector metrics emitted here.
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
 metadata:
@@ -800,7 +800,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_incoming_items${suffix_total}{processor=~\"$processor\",job=\"$job\",\"otel${divider:raw}signal\"=\"traces\"}[$__rate_interval])) by (processor $grouping)",
+              "expr": "sum(${metric:value}(otelcol_processor_incoming_items${suffix_total}{processor=~\"$processor\",job=\"$job\",otel_signal=\"traces\"}[$__rate_interval])) by (processor $grouping)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -815,7 +815,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "0-sum(${metric:value}(otelcol_processor_outgoing_items${suffix_total}{processor=~\"$processor\",job=\"$job\",\"otel${divider:raw}signal\"=\"traces\"}[$__rate_interval])) by (processor $grouping)",
+              "expr": "0-sum(${metric:value}(otelcol_processor_outgoing_items${suffix_total}{processor=~\"$processor\",job=\"$job\",otel_signal=\"traces\"}[$__rate_interval])) by (processor $grouping)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -967,7 +967,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_incoming_items${suffix_total}{processor=~\"$processor\",job=\"$job\",\"otel${divider:raw}signal\"=\"metrics\"}[$__rate_interval])) by (processor $grouping)",
+              "expr": "sum(${metric:value}(otelcol_processor_incoming_items${suffix_total}{processor=~\"$processor\",job=\"$job\",otel_signal=\"metrics\"}[$__rate_interval])) by (processor $grouping)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -982,7 +982,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "0-sum(${metric:value}(otelcol_processor_outgoing_items${suffix_total}{processor=~\"$processor\",job=\"$job\",\"otel${divider:raw}signal\"=\"metrics\"}[$__rate_interval])) by (processor $grouping)",
+              "expr": "0-sum(${metric:value}(otelcol_processor_outgoing_items${suffix_total}{processor=~\"$processor\",job=\"$job\",otel_signal=\"metrics\"}[$__rate_interval])) by (processor $grouping)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -1134,7 +1134,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_incoming_items${suffix_total}{processor=~\"$processor\",job=\"$job\",\"otel${divider:raw}signal\"=\"logs\"}[$__rate_interval])) by (processor $grouping)",
+              "expr": "sum(${metric:value}(otelcol_processor_incoming_items${suffix_total}{processor=~\"$processor\",job=\"$job\",otel_signal=\"logs\"}[$__rate_interval])) by (processor $grouping)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -1149,7 +1149,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "0-sum(${metric:value}(otelcol_processor_outgoing_items${suffix_total}{processor=~\"$processor\",job=\"$job\",\"otel${divider:raw}signal\"=\"logs\"}[$__rate_interval])) by (processor $grouping)",
+              "expr": "0-sum(${metric:value}(otelcol_processor_outgoing_items${suffix_total}{processor=~\"$processor\",job=\"$job\",otel_signal=\"logs\"}[$__rate_interval])) by (processor $grouping)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -1166,694 +1166,7 @@ spec:
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "description": "Accepted: count/rate of spans successfully pushed into the next component in the pipeline.\nRefused: count/rate of spans that were rejected by the next component in the pipeline.\nDropped: count/rate of spans that were dropped",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 0,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "showPoints": "never",
-                "showValues": false,
-                "spanNulls": true,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "min": 0,
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": 0
-                  },
-                  {
-                    "color": "red",
-                    "value": 80
-                  }
-                ]
-              },
-              "unit": "short"
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "/Refused.*/"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "fixedColor": "red",
-                      "mode": "fixed"
-                    }
-                  },
-                  {
-                    "id": "custom.axisPlacement",
-                    "value": "right"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "/Dropped.*/"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "fixedColor": "purple",
-                      "mode": "fixed"
-                    }
-                  },
-                  {
-                    "id": "custom.axisPlacement",
-                    "value": "right"
-                  }
-                ]
-              }
-            ]
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 8,
-            "x": 0,
-            "y": 18
-          },
-          "id": 35,
-          "interval": "$minstep",
-          "options": {
-            "annotations": {
-              "clustering": -1,
-              "multiLane": false
-            },
-            "legend": {
-              "calcs": [
-                "min",
-                "max",
-                "mean"
-              ],
-              "displayMode": "table",
-              "enableFacetedFilter": false,
-              "overflow": "ellipsis",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "13.2.2",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_accepted_spans${suffix_total}{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Accepted: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_refused_spans${suffix_total}{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Refused: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "B"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_dropped_spans${suffix_total}{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Dropped: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "C"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum by (processor, $grouping) (  \r\n  label_replace(  \r\n    label_replace(  \r\n      ${metric:value}(  \r\n        {  \r\n          __name__=~\".*otelcol_processor_.+accepted_spans.*\",  \r\n          processor=~\"$processor\",  \r\n          job=\"$job\"  \r\n        }[$__rate_interval]  \r\n      ),  \r\n      \"processor\", \"$1\",  \r\n      \"__name__\", \"otelcol_processor_(?:(.+)_)?accepted_spans${suffix_total}\"  \r\n    ),  \r\n    \"__name__\", \"otelcol_processor_accepted_spans${suffix_total}\",  \r\n    \"__name__\", \".*\"  \r\n  )  \r\n)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Accepted: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "D"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum by (processor, $grouping) (  \r\n  label_replace(  \r\n    label_replace(  \r\n      ${metric:value}(  \r\n        {  \r\n          __name__=~\".*otelcol_processor_.+refused_spans.*\",  \r\n          processor=~\"$processor\",  \r\n          job=\"$job\"  \r\n        }[$__rate_interval]  \r\n      ),  \r\n      \"processor\", \"$1\",  \r\n      \"__name__\", \"otelcol_processor_(?:(.+)_)?refused_spans${suffix_total}\"  \r\n    ),  \r\n    \"__name__\", \"otelcol_processor_refused_spans${suffix_total}\",  \r\n    \"__name__\", \".*\"  \r\n  )  \r\n)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Refused: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "E"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum by (processor, $grouping) (  \r\n  label_replace(  \r\n    label_replace(  \r\n      ${metric:value}(  \r\n        {  \r\n          __name__=~\".*otelcol_processor_.+dropped_spans.*\",  \r\n          processor=~\"$processor\",  \r\n          job=\"$job\"  \r\n        }[$__rate_interval]  \r\n      ),  \r\n      \"processor\", \"$1\",  \r\n      \"__name__\", \"otelcol_processor_(?:(.+)_)?dropped_spans${suffix_total}\"  \r\n    ),  \r\n    \"__name__\", \"otelcol_processor_dropped_spans${suffix_total}\",  \r\n    \"__name__\", \".*\"  \r\n  )  \r\n)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Dropped: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "F"
-            }
-          ],
-          "title": "Spans ${metric:text}",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "description": "Accepted: count/rate of metric points successfully pushed into the next component in the pipeline.\nRefused: count/rate of metric points that were rejected by the next component in the pipeline.\nDropped: count/rate of metric points that were dropped",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 0,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "showPoints": "never",
-                "showValues": false,
-                "spanNulls": true,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "min": 0,
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": 0
-                  },
-                  {
-                    "color": "red",
-                    "value": 80
-                  }
-                ]
-              },
-              "unit": "short"
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "/Refused.*/"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "fixedColor": "red",
-                      "mode": "fixed"
-                    }
-                  },
-                  {
-                    "id": "custom.axisPlacement",
-                    "value": "right"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "/Dropped.*/"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "fixedColor": "purple",
-                      "mode": "fixed"
-                    }
-                  },
-                  {
-                    "id": "custom.axisPlacement",
-                    "value": "right"
-                  }
-                ]
-              }
-            ]
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 8,
-            "x": 8,
-            "y": 18
-          },
-          "id": 50,
-          "interval": "$minstep",
-          "options": {
-            "annotations": {
-              "clustering": -1,
-              "multiLane": false
-            },
-            "legend": {
-              "calcs": [
-                "min",
-                "max",
-                "mean"
-              ],
-              "displayMode": "table",
-              "enableFacetedFilter": false,
-              "overflow": "ellipsis",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "13.2.2",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_accepted_metric_points${suffix_total}{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Accepted: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_refused_metric_points${suffix_total}{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Refused: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "B"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_dropped_metric_points${suffix_total}{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Dropped: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "C"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum by (processor, $grouping) (  \r\n  label_replace(  \r\n    label_replace(  \r\n      ${metric:value}(  \r\n        {  \r\n          __name__=~\".*otelcol_processor_.+accepted_metric_points.*\",  \r\n          processor=~\"$processor\",  \r\n          job=\"$job\"  \r\n        }[$__rate_interval]  \r\n      ),  \r\n      \"processor\", \"$1\",  \r\n      \"__name__\", \"otelcol_processor_(?:(.+)_)?accepted_metric_points${suffix_total}\"  \r\n    ),  \r\n    \"__name__\", \"otelcol_processor_accepted_metric_points${suffix_total}\",  \r\n    \"__name__\", \".*\"  \r\n  )  \r\n)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Accepted: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "D"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum by (processor, $grouping) (  \r\n  label_replace(  \r\n    label_replace(  \r\n      ${metric:value}(  \r\n        {  \r\n          __name__=~\".*otelcol_processor_.+refused_metric_points.*\",  \r\n          processor=~\"$processor\",  \r\n          job=\"$job\"  \r\n        }[$__rate_interval]  \r\n      ),  \r\n      \"processor\", \"$1\",  \r\n      \"__name__\", \"otelcol_processor_(?:(.+)_)?refused_metric_points${suffix_total}\"  \r\n    ),  \r\n    \"__name__\", \"otelcol_processor_refused_metric_points${suffix_total}\",  \r\n    \"__name__\", \".*\"  \r\n  )  \r\n)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Refused: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "E"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum by (processor, $grouping) (  \r\n  label_replace(  \r\n    label_replace(  \r\n      ${metric:value}(  \r\n        {  \r\n          __name__=~\".*otelcol_processor_.+dropped_metric_points.*\",  \r\n          processor=~\"$processor\",  \r\n          job=\"$job\"  \r\n        }[$__rate_interval]  \r\n      ),  \r\n      \"processor\", \"$1\",  \r\n      \"__name__\", \"otelcol_processor_(?:(.+)_)?dropped_metric_points${suffix_total}\"  \r\n    ),  \r\n    \"__name__\", \"otelcol_processor_dropped_metric_points${suffix_total}\",  \r\n    \"__name__\", \".*\"  \r\n  )  \r\n)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Dropped: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "F"
-            }
-          ],
-          "title": "Metric Points ${metric:text}",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "description": "Accepted: count/rate of log records successfully pushed into the next component in the pipeline.\nRefused: count/rate of log records that were rejected by the next component in the pipeline.\nDropped: count/rate of log records that were dropped",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 0,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "showPoints": "never",
-                "showValues": false,
-                "spanNulls": true,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "min": 0,
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": 0
-                  },
-                  {
-                    "color": "red",
-                    "value": 80
-                  }
-                ]
-              },
-              "unit": "short"
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "/Refused.*/"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "fixedColor": "red",
-                      "mode": "fixed"
-                    }
-                  },
-                  {
-                    "id": "custom.axisPlacement",
-                    "value": "right"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "/Dropped.*/"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "fixedColor": "purple",
-                      "mode": "fixed"
-                    }
-                  },
-                  {
-                    "id": "custom.axisPlacement",
-                    "value": "right"
-                  }
-                ]
-              }
-            ]
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 8,
-            "x": 16,
-            "y": 18
-          },
-          "id": 51,
-          "interval": "$minstep",
-          "options": {
-            "annotations": {
-              "clustering": -1,
-              "multiLane": false
-            },
-            "legend": {
-              "calcs": [
-                "min",
-                "max",
-                "mean"
-              ],
-              "displayMode": "table",
-              "enableFacetedFilter": false,
-              "overflow": "ellipsis",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "13.2.2",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_accepted_log_records${suffix_total}{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Accepted: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_refused_log_records${suffix_total}{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping) ",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Refused: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "B"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_dropped_log_records${suffix_total}{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Dropped: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "C"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum by (processor, $grouping) (  \r\n  label_replace(  \r\n    label_replace(  \r\n      ${metric:value}(  \r\n        {  \r\n          __name__=~\".*otelcol_processor_.+accepted_log_records.*\",  \r\n          processor=~\"$processor\",  \r\n          job=\"$job\"  \r\n        }[$__rate_interval]  \r\n      ),  \r\n      \"processor\", \"$1\",  \r\n      \"__name__\", \"otelcol_processor_(?:(.+)_)?accepted_log_records${suffix_total}\"  \r\n    ),  \r\n    \"__name__\", \"otelcol_processor_accepted_log_records${suffix_total}\",  \r\n    \"__name__\", \".*\"  \r\n  )  \r\n)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Accepted: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "D"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum by (processor, $grouping) (  \r\n  label_replace(  \r\n    label_replace(  \r\n      ${metric:value}(  \r\n        {  \r\n          __name__=~\".*otelcol_processor_.+refused_log_records.*\",  \r\n          processor=~\"$processor\",  \r\n          job=\"$job\"  \r\n        }[$__rate_interval]  \r\n      ),  \r\n      \"processor\", \"$1\",  \r\n      \"__name__\", \"otelcol_processor_(?:(.+)_)?refused_log_records${suffix_total}\"  \r\n    ),  \r\n    \"__name__\", \"otelcol_processor_refused_log_records${suffix_total}\",  \r\n    \"__name__\", \".*\"  \r\n  )  \r\n)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Refused: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "E"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "editorMode": "code",
-              "exemplar": false,
-              "expr": "sum by (processor, $grouping) (  \r\n  label_replace(  \r\n    label_replace(  \r\n      ${metric:value}(  \r\n        {  \r\n          __name__=~\".*otelcol_processor_.+dropped_log_records.*\",  \r\n          processor=~\"$processor\",  \r\n          job=\"$job\"  \r\n        }[$__rate_interval]  \r\n      ),  \r\n      \"processor\", \"$1\",  \r\n      \"__name__\", \"otelcol_processor_(?:(.+)_)?dropped_log_records${suffix_total}\"  \r\n    ),  \r\n    \"__name__\", \"otelcol_processor_dropped_log_records${suffix_total}\",  \r\n    \"__name__\", \".*\"  \r\n  )  \r\n)",
-              "format": "time_series",
-              "interval": "$minstep",
-              "intervalFactor": 1,
-              "legendFormat": "Dropped: {{processor}} {{service_instance_id}}{{service.instance.id}}",
-              "range": true,
-              "refId": "F"
-            }
-          ],
-          "title": "Log Records ${metric:text}",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "description": "Number of units in the batch",
+          "description": "Number of telemetry items in exporter queue batches.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -1926,7 +1239,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(increase(otelcol_processor_batch_batch_send_size_bucket{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (le)",
+              "expr": "sum(increase(otelcol_exporter_queue_batch_send_size_bucket{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (le)",
               "format": "heatmap",
               "instant": false,
               "interval": "$minstep",
@@ -1935,7 +1248,7 @@ spec:
               "refId": "B"
             }
           ],
-          "title": "Batch Send Size Heatmap",
+          "title": "Exporter Batch Send Size",
           "type": "heatmap"
         },
         {
@@ -2053,7 +1366,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_batch_batch_send_size_count{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
+              "expr": "sum(rate(otelcol_exporter_queue_batch_send_size_count{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping)",
               "format": "time_series",
               "instant": false,
               "interval": "$minstep",
@@ -2068,7 +1381,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_batch_batch_send_size_sum{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
+              "expr": "sum(rate(otelcol_exporter_queue_batch_send_size_sum{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping)",
               "format": "time_series",
               "instant": false,
               "interval": "$minstep",
@@ -2077,7 +1390,7 @@ spec:
               "refId": "A"
             }
           ],
-          "title": "Batch Metrics 1",
+          "title": "Exporter Batch Send Metrics",
           "type": "timeseries"
         },
         {
@@ -2085,7 +1398,7 @@ spec:
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "description": "Number of times the batch was sent due to a size trigger. Number of times the batch was sent due to a timeout trigger.",
+          "description": "Count and size of telemetry items enqueued to exporters.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2196,7 +1509,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_batch_batch_size_trigger_send${suffix_total}{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
+              "expr": "sum(rate(otelcol_exporter_enqueue_size_count{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping)",
               "format": "time_series",
               "instant": false,
               "interval": "$minstep",
@@ -2211,7 +1524,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_processor_batch_timeout_trigger_send${suffix_total}{processor=~\"$processor\",job=\"$job\"}[$__rate_interval])) by (processor $grouping)",
+              "expr": "sum(rate(otelcol_exporter_enqueue_size_sum{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping)",
               "format": "time_series",
               "instant": false,
               "interval": "$minstep",
@@ -2220,7 +1533,7 @@ spec:
               "refId": "A"
             }
           ],
-          "title": "Batch Metrics 2",
+          "title": "Exporter Enqueue Size",
           "type": "timeseries"
         },
         {
@@ -2373,7 +1686,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_exporter_enqueue_failed_spans${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping)",
+              "expr": "sum(${metric:value}(otelcol_exporter_enqueue_failed_spans${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping) or vector(0)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -2388,7 +1701,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_exporter_send_failed_spans${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping)",
+              "expr": "sum(${metric:value}(otelcol_exporter_send_failed_spans${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping) or vector(0)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -2538,7 +1851,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_exporter_enqueue_failed_metric_points${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping)",
+              "expr": "sum(${metric:value}(otelcol_exporter_enqueue_failed_metric_points${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping) or vector(0)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -2553,7 +1866,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_exporter_send_failed_metric_points${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping)",
+              "expr": "sum(${metric:value}(otelcol_exporter_send_failed_metric_points${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping) or vector(0)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -2703,7 +2016,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_exporter_enqueue_failed_log_records${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping)",
+              "expr": "sum(${metric:value}(otelcol_exporter_enqueue_failed_log_records${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping) or vector(0)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -2718,7 +2031,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(${metric:value}(otelcol_exporter_send_failed_log_records${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping)",
+              "expr": "sum(${metric:value}(otelcol_exporter_send_failed_log_records${suffix_total}{exporter=~\"$exporter\",job=\"$job\"}[$__rate_interval])) by (exporter $grouping) or vector(0)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -4041,7 +3354,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "count(count(otelcol_process_cpu_seconds${suffix_total}{service_instance_id=~\".*\",job=\"$job\"}) by (service_instance_id))",
+              "expr": "count(count(otelcol_process_uptime{job=\"$job\"}) by (pod))",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
@@ -4050,7 +3363,7 @@ spec:
               "refId": "B"
             }
           ],
-          "title": "Service Instance Count",
+          "title": "Collector Pod Count",
           "type": "timeseries"
         },
         {
@@ -4155,16 +3468,16 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "max(otelcol_process_uptime${suffix_seconds}${suffix_total}{\"service${divider:raw}instance${divider:raw}id\"=~\".*\",job=\"$job\"}) by (\"service${divider:raw}instance${divider:raw}id\")",
+              "expr": "max(otelcol_process_uptime{job=\"$job\"}) by (pod)",
               "format": "time_series",
               "interval": "$minstep",
               "intervalFactor": 1,
-              "legendFormat": "Service instance uptime:{{service_instance_id}}{{service.instance.id}}",
+              "legendFormat": "{{pod}}",
               "range": true,
               "refId": "B"
             }
           ],
-          "title": "Uptime by Service Instance",
+          "title": "Uptime by Collector Pod",
           "type": "timeseries"
         },
         {
@@ -4226,7 +3539,7 @@ spec:
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "max(otelcol_process_uptime${suffix_seconds}${suffix_total}{\"service${divider:raw}instance${divider:raw}id\"=~\".*\",job=\"$job\",\"service${divider:raw}version\"=\".+\"}) by (\"service${divider:raw}instance${divider:raw}id\",\"service${divider:raw}name\",\"service${divider:raw}version\")\r\nor\r\nmax(\r\n  otelcol_process_uptime${suffix_seconds}${suffix_total}{\"service${divider:raw}instance${divider:raw}id\"=~\".*\",job=\"$job\"} \r\n  * on(job, instance) \r\n  group_left(\"service${divider:raw}version\") \r\n  topk by (job, instance) (1,\r\n    target_info{job=\"$job\"} \r\n    * on(job, instance) \r\n    group_left \r\n    label_replace(topk by (job, instance) (1, target_info{job=\"$job\"}), \"service${divider:raw}instance${divider:raw}id\", \"$1\", \"instance\", \"(.*)\")\r\n  )\r\n) by (\"service${divider:raw}instance${divider:raw}id\", \"service${divider:raw}name\", \"service${divider:raw}version\")",
+              "expr": "max(otelcol_process_uptime{job=\"$job\"}) by (namespace,pod,k8s_node_name)",
               "format": "table",
               "instant": true,
               "interval": "$minstep",
@@ -4236,7 +3549,7 @@ spec:
               "refId": "B"
             }
           ],
-          "title": "Service Instance Details",
+          "title": "Collector Pod Details",
           "transformations": [
             {
               "id": "organize",
@@ -4685,119 +3998,6 @@ spec:
               "gridPos": {
                 "h": 8,
                 "w": 8,
-                "x": 8,
-                "y": 88
-              },
-              "id": 81,
-              "interval": "$minstep",
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "min",
-                    "max",
-                    "mean"
-                  ],
-                  "displayMode": "table",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "pluginVersion": "13.2.0",
-              "targets": [
-                {
-                  "datasource": {
-                    "type": "prometheus",
-                    "uid": "${datasource}"
-                  },
-                  "editorMode": "code",
-                  "exemplar": false,
-                  "expr": "sum(${metric:value}(otelcol_processor_filter_datapoints_filtered${suffix_total}{job=\"$job\"}[$__rate_interval])) by (filter $grouping)",
-                  "format": "time_series",
-                  "interval": "$minstep",
-                  "intervalFactor": 1,
-                  "legendFormat": "Filtered: {{filter}} {{transport}} {{service_instance_id}}{{service.instance.id}}",
-                  "range": true,
-                  "refId": "A"
-                }
-              ],
-              "title": "Metric Points ${metric:text}",
-              "type": "timeseries"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 0,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": true,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "min": 0,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
-                      }
-                    ]
-                  },
-                  "unit": "short"
-                }
-              },
-              "gridPos": {
-                "h": 8,
-                "w": 8,
                 "x": 16,
                 "y": 88
               },
@@ -5170,7 +4370,7 @@ spec:
                     "uid": "${datasource}"
                   },
                   "editorMode": "code",
-                  "expr": "sum by(rpc_grpc_status_code) (${metric:value}(${prefix:raw}rpc_server_responses_per_rpc_count{job=\"$job\"}[$__rate_interval]))",
+                  "expr": "sum by (rpc_response_status_code) (${metric:value}(rpc_server_call_duration_count{job=\"$job\"}[$__rate_interval]))",
                   "instant": false,
                   "legendFormat": "__auto",
                   "range": true,
@@ -5489,7 +4689,7 @@ spec:
                     "uid": "${datasource}"
                   },
                   "editorMode": "code",
-                  "expr": "sum by(rpc_grpc_status_code) (${metric:value}(${prefix:raw}rpc_client_responses_per_rpc_count{job=\"$job\"}[$__rate_interval]))",
+                  "expr": "sum by (rpc_response_status_code) (${metric:value}(rpc_client_call_duration_count{job=\"$job\"}[$__rate_interval]))",
                   "instant": false,
                   "legendFormat": "__auto",
                   "range": true,
@@ -5575,7 +4775,7 @@ spec:
                   },
                   "editorMode": "code",
                   "exemplar": false,
-                  "expr": "sum(increase(${prefix:raw}rpc_server_duration_bucket{job=\"$job\"}[$__rate_interval])) by (le)",
+                  "expr": "sum(increase(rpc_server_call_duration_bucket{job=\"$job\"}[$__rate_interval])) by (le)",
                   "format": "heatmap",
                   "instant": false,
                   "interval": "$minstep",
@@ -5663,7 +4863,7 @@ spec:
                   },
                   "editorMode": "code",
                   "exemplar": false,
-                  "expr": "sum(increase(${prefix:raw}rpc_client_duration_bucket{job=\"$job\"}[$__rate_interval])) by (le)",
+                  "expr": "sum(increase(rpc_client_call_duration_bucket{job=\"$job\"}[$__rate_interval])) by (le)",
                   "format": "heatmap",
                   "instant": false,
                   "interval": "$minstep",
@@ -5673,182 +4873,6 @@ spec:
                 }
               ],
               "title": "RPC client duration (exporters)",
-              "type": "heatmap"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "scaleDistribution": {
-                      "type": "linear"
-                    }
-                  }
-                }
-              },
-              "gridPos": {
-                "h": 8,
-                "w": 12,
-                "x": 0,
-                "y": 106
-              },
-              "id": 73,
-              "interval": "$minstep",
-              "maxDataPoints": 50,
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "calculate": false,
-                "cellGap": 1,
-                "color": {
-                  "exponent": 0.5,
-                  "fill": "dark-orange",
-                  "mode": "scheme",
-                  "reverse": true,
-                  "scale": "exponential",
-                  "scheme": "Reds",
-                  "steps": 25
-                },
-                "exemplars": {
-                  "color": "rgba(255,0,255,0.7)"
-                },
-                "filterValues": {
-                  "le": 0.1
-                },
-                "legend": {
-                  "show": true
-                },
-                "rowsFrame": {
-                  "layout": "auto"
-                },
-                "tooltip": {
-                  "mode": "single",
-                  "showColorScale": false,
-                  "yHistogram": false
-                },
-                "yAxis": {
-                  "axisPlacement": "left",
-                  "reverse": false,
-                  "unit": "bytes"
-                }
-              },
-              "pluginVersion": "13.2.0",
-              "targets": [
-                {
-                  "datasource": {
-                    "type": "prometheus",
-                    "uid": "${datasource}"
-                  },
-                  "editorMode": "code",
-                  "exemplar": false,
-                  "expr": "sum(increase(${prefix:raw}rpc_server_request_size_bucket{job=\"$job\"}[$__rate_interval])) by (le)",
-                  "format": "heatmap",
-                  "instant": false,
-                  "interval": "$minstep",
-                  "intervalFactor": 1,
-                  "legendFormat": "{{le}}",
-                  "refId": "B"
-                }
-              ],
-              "title": "RPC server request size (receivers)",
-              "type": "heatmap"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${datasource}"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "scaleDistribution": {
-                      "type": "linear"
-                    }
-                  }
-                }
-              },
-              "gridPos": {
-                "h": 8,
-                "w": 12,
-                "x": 12,
-                "y": 106
-              },
-              "id": 75,
-              "interval": "$minstep",
-              "maxDataPoints": 50,
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "calculate": false,
-                "cellGap": 1,
-                "color": {
-                  "exponent": 0.5,
-                  "fill": "dark-orange",
-                  "mode": "scheme",
-                  "reverse": true,
-                  "scale": "exponential",
-                  "scheme": "Reds",
-                  "steps": 25
-                },
-                "exemplars": {
-                  "color": "rgba(255,0,255,0.7)"
-                },
-                "filterValues": {
-                  "le": 0.1
-                },
-                "legend": {
-                  "show": true
-                },
-                "rowsFrame": {
-                  "layout": "auto"
-                },
-                "tooltip": {
-                  "mode": "single",
-                  "showColorScale": false,
-                  "yHistogram": false
-                },
-                "yAxis": {
-                  "axisPlacement": "left",
-                  "reverse": false,
-                  "unit": "bytes"
-                }
-              },
-              "pluginVersion": "13.2.0",
-              "targets": [
-                {
-                  "datasource": {
-                    "type": "prometheus",
-                    "uid": "${datasource}"
-                  },
-                  "editorMode": "code",
-                  "exemplar": false,
-                  "expr": "sum(increase(${prefix:raw}rpc_client_request_size_bucket{job=\"$job\"}[$__rate_interval])) by (le)",
-                  "format": "heatmap",
-                  "instant": false,
-                  "interval": "$minstep",
-                  "intervalFactor": 1,
-                  "legendFormat": "{{le}}",
-                  "refId": "B"
-                }
-              ],
-              "title": "RPC client request size (exporters)",
               "type": "heatmap"
             }
           ],
@@ -5937,7 +4961,7 @@ spec:
                   },
                   "editorMode": "code",
                   "exemplar": false,
-                  "expr": "sum(increase(${prefix:raw}http_server_duration_bucket{job=\"$job\"}[$__rate_interval])) by (le)",
+                  "expr": "sum(increase(http_server_request_duration_bucket{job=\"$job\"}[$__rate_interval])) by (le)",
                   "format": "heatmap",
                   "instant": false,
                   "interval": "$minstep",
@@ -6021,7 +5045,7 @@ spec:
                   },
                   "editorMode": "code",
                   "exemplar": false,
-                  "expr": "sum(increase(${prefix:raw}http_client_duration_bucket{job=\"$job\"}[$__rate_interval])) by (le)",
+                  "expr": "sum(increase(http_client_request_duration_bucket{job=\"$job\"}[$__rate_interval])) by (le)",
                   "format": "heatmap",
                   "instant": false,
                   "interval": "$minstep",
@@ -6170,7 +5194,7 @@ spec:
                   },
                   "editorMode": "code",
                   "exemplar": false,
-                  "expr": "avg(otelcol_otelsvc_k8s_namespace_added${suffix_total}{job=\"$job\"}) by (job $grouping)",
+                  "expr": "sum(rate(otelcol_k8s_watcher_namespace_added${suffix_total}{job=\"$job\"}[$__rate_interval])) by (job $grouping)",
                   "format": "time_series",
                   "interval": "$minstep",
                   "intervalFactor": 1,
@@ -6185,7 +5209,7 @@ spec:
                   },
                   "editorMode": "code",
                   "exemplar": false,
-                  "expr": "avg(otelcol_otelsvc_k8s_namespace_updated${suffix_total}{job=\"$job\"}) by (job $grouping)",
+                  "expr": "sum(rate(otelcol_k8s_watcher_namespace_updated${suffix_total}{job=\"$job\"}[$__rate_interval])) by (job $grouping)",
                   "format": "time_series",
                   "interval": "$minstep",
                   "intervalFactor": 1,
@@ -6299,7 +5323,7 @@ spec:
                   },
                   "editorMode": "code",
                   "exemplar": false,
-                  "expr": "sum(otelcol_otelsvc_k8s_pod_added${suffix_total}{job=\"$job\"}) by (job $grouping)",
+                  "expr": "sum(rate(otelcol_k8s_watcher_pod_added${suffix_total}{job=\"$job\"}[$__rate_interval])) by (job $grouping)",
                   "format": "time_series",
                   "interval": "$minstep",
                   "intervalFactor": 1,
@@ -6314,7 +5338,7 @@ spec:
                   },
                   "editorMode": "code",
                   "exemplar": false,
-                  "expr": "sum(otelcol_otelsvc_k8s_pod_updated${suffix_total}{job=\"$job\"}) by (job $grouping)",
+                  "expr": "sum(rate(otelcol_k8s_watcher_pod_updated${suffix_total}{job=\"$job\"}[$__rate_interval])) by (job $grouping)",
                   "format": "time_series",
                   "interval": "$minstep",
                   "intervalFactor": 1,
@@ -6329,7 +5353,7 @@ spec:
                   },
                   "editorMode": "code",
                   "exemplar": false,
-                  "expr": "sum(otelcol_otelsvc_k8s_pod_deleted${suffix_total}{job=\"$job\"}) by (job $grouping)",
+                  "expr": "sum(rate(otelcol_k8s_watcher_pod_deleted${suffix_total}{job=\"$job\"}[$__rate_interval])) by (job $grouping)",
                   "format": "time_series",
                   "interval": "$minstep",
                   "intervalFactor": 1,
