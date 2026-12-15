@@ -17,7 +17,6 @@ controllers:
           # renovate: datasource=github-releases depName=immich-app/immich
           tag: v3.4.2
         env:
-          IMMICH_CONFIG_FILE: /config/oauth-config.yaml
           REDIS_HOSTNAME: immich-redis.media.svc.cluster.local
           REDIS_PORT: "6379"
           # Immich v3.4.2's metrics exporter builds an invalid URL when this
@@ -29,19 +28,6 @@ controllers:
               secretKeyRef:
                 name: immich-pg18-app
                 key: uri
-        volumeMounts:
-          - name: pocket-id-config
-            mountPath: /config/oauth-config.yaml
-            subPath: oauth-config.yaml
-            readOnly: true
-    pod:
-      volumes:
-        - name: pocket-id-config
-          secret:
-            secretName: immich-pocket-id-client
-            items:
-              - key: oauth-config.yaml
-                path: oauth-config.yaml
 machine-learning:
   controllers:
     main:

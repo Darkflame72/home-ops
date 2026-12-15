@@ -10,4 +10,3 @@ resources:
   - ./scaledobject.yaml
   - ./podmonitor.yaml
   - ./kopiur.yaml
-  - ./pocket-id-client-secret.yaml
