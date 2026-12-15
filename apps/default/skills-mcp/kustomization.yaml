@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - ./cluster.yaml
   - ./external-secret.yaml
+  - ./instrumentation.yaml
 configMapGenerator:
   - name: skills-mcp-rook-ceph-upgrade
     files:

@@ -26,6 +26,11 @@ bootstrapKey:
 allowedHosts:
   - skills.darkflame.dev
 
+# skills-mcp has native Rust OpenTelemetry support. Ask the operator to inject
+# SDK environment variables only; no auto-instrumentation agent is needed.
+podAnnotations:
+  instrumentation.opentelemetry.io/inject-sdk: skills-mcp
+
 # Sign-in through Pocket ID. The client is public with PKCE, so only the
 # encryption key is secret; it comes from the skills-mcp-secret ExternalSecret.
 auth:
