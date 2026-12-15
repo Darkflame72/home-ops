@@ -1,0 +1,36 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: thelounge-irc-egress
+  namespace: comms
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: thelounge
+      k8s:app.kubernetes.io/name: thelounge
+  enableDefaultDeny:
+    # Stage the DNS/FQDN allowlist first; enable enforcement once Cilium has
+    # observed the configured IRC hostname for this endpoint.
+    egress: false
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: "ircs.kiwicon.org"
+              - matchName: "ircs.kiwicon.org.comms.svc.cluster.local"
+              - matchName: "ircs.kiwicon.org.svc.cluster.local"
+              - matchName: "ircs.kiwicon.org.cluster.local"
+    - toFQDNs:
+        - matchName: "ircs.kiwicon.org"
+      toPorts:
+        - ports:
+            - port: "6697"
+              protocol: TCP

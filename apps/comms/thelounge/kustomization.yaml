@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./volsync
   - ./kopiur.yaml
+  - ./egress.ciliumnetworkpolicy.yaml
