@@ -584,7 +584,7 @@ collectors:
     env:
       - name: GOMEMLIMIT
         value: 3072MiB
-    # The gateway queue reached its 1Gi per-database cap while Mimir was unavailable,
+    # The gateway queue reached its 2Gi per-database cap while Mimir was unavailable,
     # and the 2.5Gi memory limit started refusing collector batches. Keep more room
     # for backlog replay while the queues drain.
     resources:
@@ -599,9 +599,10 @@ collectors:
         file_storage:
           # max_size applies to each bbolt queue database. The gateway has an
           # 8Gi claim and three persistent backend queues (Mimir, Loki, Tempo);
-          # The gateway PVC is 8Gi; 2Gi per backend queue leaves room for all
-          # three databases and filesystem headroom during prolonged outages.
-          max_size: 2147483648
+          # The Mimir backlog reached the 2Gi cap before this gateway could
+          # drain. The hostpath filesystem has ample headroom beyond the claim
+          # request, so allow each backend queue to grow to 8Gi during outages.
+          max_size: 8589934592
       receivers:
         otlp:
           protocols:

@@ -33,6 +33,9 @@ resources:
   - ./argocd-group.yaml
   - ./argocd-client-secret.yaml
   - ./argocd-client.yaml
+  - ./harbor-group.yaml
+  - ./harbor-client-secret.yaml
+  - ./harbor-client.yaml
   - ./immich-family-group.yaml
   - ./immich-friends-group.yaml
   - ./immich-client-secret.yaml
