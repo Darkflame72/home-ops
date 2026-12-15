@@ -172,7 +172,8 @@ Alertmanager workload identities.
 
 The observability namespace retains an `allow-unmeshed-network-ingress` exception for ports 8080,
 9090 and 3100. Hubble identifies the host-probe source as `169.254.7.127`; the policy now permits
-those ports only from that address. The namespace `default-allow` policy permits same-namespace callers
+those ports only from that address. Tempo uses a separate workload-scoped rule for its kubelet probe
+on port 3200. The namespace `default-allow` policy permits same-namespace callers
 and only the `envoy-external` and `envoy-internal` service accounts from `network`.
 
 The OpenTelemetry daemon and gateway collectors use ambient for outbound traffic, but bypass inbound
