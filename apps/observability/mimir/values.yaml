@@ -157,9 +157,10 @@ ingester:
       # Requests now match real usage, so the scheduler stops packing the ingester onto nodes that can't hold it.
       memory: 6Gi
     limits:
-      # 6h peak is about 8.1 GiB, so 10Gi leaves headroom. The old 13Gi limit could take nearly all of a
-      # 16 GiB node, and k8s-6 ran out of memory and went NotReady.
-      memory: 10Gi
+      # WAL replay compaction after a restart peaks above 10Gi and OOMKills at 10Gi.
+      # 12Gi gives recovery headroom; k8s-6 has low observed memory use while
+      # retaining the 6Gi request so scheduling still accounts for steady state.
+      memory: 12Gi
   podAnnotations:
     prometheus.io/scrape: "true"
     prometheus.io/port: "8080"
