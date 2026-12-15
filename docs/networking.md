@@ -89,6 +89,12 @@ cluster-internal traffic while external exceptions are attached to workload sele
 remains selective rather than default-deny cluster-wide. The cluster-wide ambient host-probe policy
 preserves kubelet probes when default-deny policies apply.
 
+The observability baseline now limits DNS to cluster-local names; public lookups are allowed only
+by the Gatus, Grafana, Kiali and Grafana Operator workload policies that need them. Recent Hubble
+flows show the central OpenTelemetry collector scraping endpoints across many namespaces and ports,
+so the observability cluster-internal allow remains until those scrape targets are mapped into
+service-specific rules. Do not narrow that rule based only on namespace boundaries.
+
 Istio ambient supplies workload identity and HBONE mTLS for enrolled workloads. A waypoint provides
 service-level routing and authorization for traffic that Istio knows about; it is not a universal
 outbound proxy. For an external service, a `ServiceEntry` makes the destination known to Istio, an
