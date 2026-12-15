@@ -1,16 +1,17 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/policies.kyverno.io/mutatingpolicy_v1.json
 #
-# The daemon and ingress collectors take direct OTLP traffic, so they stay out of
-# ambient capture. The gateway collector is ambient enrolled for outbound storage
-# traffic and bypasses inbound capture; its ingress is restricted by a dedicated
-# CiliumNetworkPolicy. Kyverno adds the opt-out label to only the collectors that
-# need direct, unmeshed ingress.
+# Ingress collectors take direct OTLP traffic from outside the cluster, so they
+# stay out of ambient capture. The daemon and gateway collectors use ambient for
+# outbound identity, bypass inbound capture for direct OTLP ingest, and have
+# receiver ports restricted by CiliumNetworkPolicy. Kyverno adds the opt-out
+# label only to collectors that need direct ingress without ambient outbound.
 #
 # Direct OTLP ingress is plain HTTP/gRPC from workloads outside the mesh. Leaving
-# these collector pods unenrolled avoids ztunnel resetting those connections. The
-# gateway is handled separately: it needs ambient capture for storage egress, and
-# a CiliumNetworkPolicy protects its inbound receivers when capture is bypassed.
+# ingress collectors unenrolled avoids ztunnel resetting those connections. The
+# daemon and gateway collectors are handled separately: they need ambient capture
+# for outbound identity, and CiliumNetworkPolicies protect inbound receivers
+# when capture is bypassed.
 apiVersion: policies.kyverno.io/v1
 kind: MutatingPolicy
 metadata:
@@ -38,8 +39,7 @@ spec:
       expression: >-
         object.metadata.namespace == "observability" &&
         object.metadata.?labels["app.kubernetes.io/name"].orValue("") in
-        ["opentelemetry-kube-stack-daemon-collector",
-         "opentelemetry-kube-stack-ingress-collector",
+        ["opentelemetry-kube-stack-ingress-collector",
          "opentelemetry-kube-stack-collector-targetallocator",
          "prometheus-blackbox-exporter"]
   evaluation:

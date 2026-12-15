@@ -25,6 +25,9 @@ spec:
               protocol: TCP
             - port: "8888"
               protocol: TCP
+            # Ambient senders first reach the pod's ztunnel over HBONE.
+            - port: "15008"
+              protocol: TCP
     # Argo CD Notifications sends the deployment marker OTLP/HTTP batch.
     - fromEndpoints:
         - matchLabels:
@@ -44,4 +47,21 @@ spec:
             - port: "4318"
               protocol: TCP
             - port: "13133"
+              protocol: TCP
+    # Host-networked control-plane collectors appear under this reserved
+    # identity, so permit only their OTLP/gRPC export port.
+    - fromEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "4317"
+              protocol: TCP
+    # Argo CD server is ambient and exports directly to this collector.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            k8s:app.kubernetes.io/name: argocd-server
+      toPorts:
+        - ports:
+            - port: "15008"
               protocol: TCP
