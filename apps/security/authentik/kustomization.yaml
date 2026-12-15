@@ -19,6 +19,5 @@ configMapGenerator:
       - blueprints/recovery.yaml
       - blueprints/forgejo.yaml
       - blueprints/nextcloud.yaml
-      - blueprints/immich.yaml
 generatorOptions:
   disableNameSuffixHash: true
