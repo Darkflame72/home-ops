@@ -54,7 +54,6 @@ spec:
     - mirror.gcr.io/envoyproxy
     - quay.io/cilium/charts
     - quay.io/jetstack/charts
-    - registry-1.docker.io/arizephoenix
     - registry.k8s.io/external-dns/charts
   destinations:
     - name: in-cluster

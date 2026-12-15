@@ -113,7 +113,6 @@ customRules:
         (ka.user.name = "system:serviceaccount:default:forgejo-postgres" and ka.target.namespace = "default") or
         (ka.user.name = "system:serviceaccount:comms:gotosocial-postgres" and ka.target.namespace = "comms") or
         (ka.user.name = "system:serviceaccount:security:vaultwarden-postgres" and ka.target.namespace = "security") or
-        (ka.user.name = "system:serviceaccount:observability:phoenix-postgres" and ka.target.namespace = "observability") or
         (ka.user.name = "system:serviceaccount:argocd:argocd-server" and ka.target.namespace = "games" and
           ka.target.name in ("minecraft-curseforge", "minecraft-discordsrv-config", "minecraft-rcon")) or
         (ka.user.name = "system:serviceaccount:argocd:argocd-server" and ka.target.namespace = "rook-ceph" and

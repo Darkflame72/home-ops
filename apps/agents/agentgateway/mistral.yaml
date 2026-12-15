@@ -1,5 +1,5 @@
 ---
-# Mistral (OpenAI-compatible API) through agentgateway, traced to Phoenix like
+# Mistral (OpenAI-compatible API) through agentgateway, traced like
 # the other LLM routes. The gateway holds the key (agentgateway-mistral-key),
 # so clients only need a placeholder key.
 #

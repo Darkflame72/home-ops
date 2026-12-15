@@ -2,7 +2,7 @@
 # OpenAI-format clients (goose, anything honouring OPENAI_BASE_URL) on the same
 # TLS hostname as the Claude route. The gateway holds the OpenAI key
 # (agentgateway-llm-key), so clients only need a placeholder key, and every
-# call is traced to Phoenix.
+# call is traced.
 #
 # Separate from llm-backend (llm.yaml, which pins model: gpt-5-mini for kagent)
 # because pinning silently rewrote every client's model, and an in-place edit

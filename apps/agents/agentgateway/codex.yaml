@@ -124,7 +124,7 @@ spec:
 # has no body, so the Responses AI route 400s on it, and Codex treats a 400 as
 # fatal instead of falling back. 426 Upgrade Required is the signal it falls
 # back on, and keeps all inference on the HTTP path where it is parsed and
-# traced to Phoenix (a proxied WebSocket would bypass LLM telemetry).
+# traced (a proxied WebSocket would bypass LLM telemetry).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

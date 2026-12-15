@@ -1,6 +1,6 @@
 ---
 # Claude Code (and any Anthropic-API client) through agentgateway so every
-# request is traced to Phoenix. Subscription (Claude Pro/Max) logins work as
+# request is traced. Subscription (Claude Pro/Max) logins work as
 # pass-through: no auth secret here, so the client's own
 # `Authorization: Bearer <oauth token>` reaches Anthropic unchanged and
 # agentgateway never stores a credential. Config follows
