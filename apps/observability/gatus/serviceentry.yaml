@@ -32,6 +32,7 @@ spec:
     - rollouts.darkflame.dev
     - policy-reporter.darkflame.dev
     - kiali.darkflame.dev
+    - skills.darkflame.dev
   ports:
     - number: 443
       name: https

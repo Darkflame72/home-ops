@@ -65,6 +65,8 @@ skills:
 
 httpRoute:
   enabled: true
+  annotations:
+    gatus.home-operations.com/enabled: "false"
   parentRefs:
     - name: envoy-internal
       namespace: network

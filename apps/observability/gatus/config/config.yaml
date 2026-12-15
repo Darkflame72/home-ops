@@ -91,6 +91,17 @@ endpoints:
       - "[STATUS] == 200"
     alerts: *alerts
 
+  # Skills-mcp is single-homed to envoy-internal. Probe its public UI route
+  # through the internal gateway; the route's auto-discovered guarded DNS
+  # check is disabled in its values.
+  - name: skills-mcp
+    group: internal
+    url: https://skills.darkflame.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts: *alerts
+
   - name: atuin
     group: internal
     url: https://sh.darkflame.dev
