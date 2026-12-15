@@ -148,7 +148,15 @@ ingester:
   zoneAwareReplication:
     enabled: false
   persistentVolume:
+    # Use node-local OpenEBS storage for WAL/TSDB data. The previous PVCs use
+    # Ceph; the new claim name lets the StatefulSet create OpenEBS claims while
+    # retaining the old claims for recovery.
+    name: storage-openebs
+    storageClass: openebs-hostpath
     size: 30Gi
+    enableRetentionPolicy: true
+    whenDeleted: Retain
+    whenScaled: Retain
   resources:
     requests:
       # Two ingesters must fit on separate nodes; 2 CPU / 6Gi requests left no node
@@ -173,12 +181,6 @@ ingester:
             matchLabels:
               app.kubernetes.io/component: ingester
               app.kubernetes.io/instance: mimir
-          topologyKey: kubernetes.io/hostname
-        - labelSelector:
-            matchLabels:
-              app: rook-ceph-osd
-          namespaces:
-            - rook-ceph
           topologyKey: kubernetes.io/hostname
 
 querier:
