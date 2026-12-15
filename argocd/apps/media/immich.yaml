@@ -21,6 +21,7 @@ spec:
       targetRevision: 0.13.4
       helm:
         releaseName: immich
+        skipSchemaValidation: true
         valueFiles:
           - $repo/apps/media/immich/values.yaml
   destination:
