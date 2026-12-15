@@ -29,7 +29,13 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchPattern: "*"
+              # Fluent Bit sends audit records to this one service FQDN. With
+              # Kubernetes ndots:5, the resolver may try each search suffix
+              # before the configured name, so allow those exact queries too.
+              - matchName: "falco-k8saudit-webhook.falco.svc.cluster.local.falco.svc.cluster.local"
+              - matchName: "falco-k8saudit-webhook.falco.svc.cluster.local.svc.cluster.local"
+              - matchName: "falco-k8saudit-webhook.falco.svc.cluster.local.cluster.local"
+              - matchName: "falco-k8saudit-webhook.falco.svc.cluster.local"
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: falco
