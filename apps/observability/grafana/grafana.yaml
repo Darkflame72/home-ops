@@ -19,9 +19,6 @@ spec:
     auth:
       signout_redirect_url: "https://id.darkflame.dev/api/oidc/end-session"
       oauth_auto_login: "true"
-      # Match the existing account when switching identity providers by email.
-      # Sign-up is disabled and the Pocket ID client is restricted to grafana-admins.
-      oauth_allow_insecure_email_lookup: "true"
     auth.basic:
       enabled: "true"
     auth.generic_oauth:
