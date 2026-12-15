@@ -24,6 +24,8 @@ spec:
             dns:
               - matchName: id.darkflame.dev
               - matchName: id.darkflame.dev.observability.svc.cluster.local
+              - matchName: id.darkflame.dev.svc.cluster.local
+              - matchName: id.darkflame.dev.cluster.local
     - toFQDNs:
         - matchName: id.darkflame.dev
         - matchName: id.darkflame.dev.observability.svc.cluster.local

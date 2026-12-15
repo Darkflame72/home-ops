@@ -74,6 +74,8 @@ spec:
             dns:
               - matchPattern: "*.darkflame.dev"
               - matchPattern: "*.darkflame.dev.observability.svc.cluster.local"
+              - matchPattern: "*.darkflame.dev.svc.cluster.local"
+              - matchPattern: "*.darkflame.dev.cluster.local"
     - toFQDNs:
         - matchPattern: "*.darkflame.dev"
         - matchPattern: "*.darkflame.dev.observability.svc.cluster.local"
@@ -119,6 +121,8 @@ spec:
             dns:
               - matchName: "grafana.com"
               - matchName: "grafana.com.observability.svc.cluster.local"
+              - matchName: "grafana.com.svc.cluster.local"
+              - matchName: "grafana.com.cluster.local"
     - toFQDNs:
         - matchName: "grafana.com"
         - matchName: "grafana.com.observability.svc.cluster.local"
