@@ -19,7 +19,7 @@ mimir:
     ingester:
       push_grpc_method_enabled: true
       ring:
-      replication_factor: 1
+        replication_factor: 1
     common:
       storage:
         backend: s3
