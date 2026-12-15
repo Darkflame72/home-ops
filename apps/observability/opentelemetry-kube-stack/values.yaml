@@ -349,6 +349,10 @@ collectors:
         k8s_observer:
           auth_type: serviceAccount
           observe_pods: true
+        file_storage:
+          # The cluster collector's queue filled its 256Mi default while the
+          # gateway was unavailable. This PVC has ample hostpath headroom.
+          max_size: 2147483648
       service:
         telemetry:
           metrics:
