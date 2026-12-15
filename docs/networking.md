@@ -83,10 +83,11 @@ CoreDNS serves in-cluster names. Its upstream forwarders are configured in `apps
 Cilium is the network reachability boundary. Its L3/L4 policy applies whether or not a pod is in the
 ambient mesh, and it is the control that blocks a workload's direct socket to an external destination.
 Current default-deny egress baselines cover `agents`, `observability` and `security`; other namespaces
-are not implicitly default-deny. These baselines keep cluster-internal traffic broad while external
-exceptions are attached to workload selectors. Ingress remains selective rather than default-deny
-cluster-wide. The cluster-wide ambient host-probe policy preserves kubelet probes when default-deny
-policies apply.
+are not implicitly default-deny. The `agents` baseline now permits only the observed MCP, xDS, tracing,
+Istiod and Kubernetes API paths; the `observability` and `security` baselines still allow broad
+cluster-internal traffic while external exceptions are attached to workload selectors. Ingress
+remains selective rather than default-deny cluster-wide. The cluster-wide ambient host-probe policy
+preserves kubelet probes when default-deny policies apply.
 
 Istio ambient supplies workload identity and HBONE mTLS for enrolled workloads. A waypoint provides
 service-level routing and authorization for traffic that Istio knows about; it is not a universal
@@ -97,7 +98,7 @@ which endpoints can open the external connection. A `ServiceEntry` alone is not 
 | Egress path | Istio responsibility | Cilium responsibility |
 |---|---|---|
 | Discord notifications from Gatus and Mimir Alertmanager | `ServiceEntry` routes the named service through the egress waypoint; `AuthorizationPolicy` limits callers to the two service accounts and port 443. | Namespace default-deny blocks direct external egress from the apps; the waypoint policy allows DNS and Discord HTTPS only. |
-| Agentgateway to Grafana MCP | An `AuthorizationPolicy` on Grafana MCP allows only the `agentgateway-proxy` service account on port 8000. | The agents baseline currently permits cluster-internal traffic broadly; narrow it after completing the observed dependency inventory. |
+| Agentgateway to Grafana MCP | An `AuthorizationPolicy` on Grafana MCP allows only the `agentgateway-proxy` service account on port 8000. | The agents baseline allows the observed Grafana HBONE path on 15008 and the Argo CD MCP service on 3001; no general cluster entity is permitted. |
 | Gatus external checks | No egress waypoint; internal `darkflame.dev` checks use a `ServiceEntry` to reach `envoy-internal`. | Gatus's workload policy allows the monitored HTTPS names and explicit ICMP targets. |
 | Agentgateway LLM providers | The controller's xDS Service is excluded from waypoint routing because the raw gRPC+TLS stream fails through L7 protocol handling. Provider calls do not use the shared external egress waypoint. | The `agents` namespace default-deny allows provider HTTPS only from the agentgateway proxy, with DNS limited to internal services and configured provider names. |
 | Security workloads | Ambient workload identity and the namespace's generated `AuthorizationPolicy` constrain in-mesh callers. | The namespace default-deny keeps direct external egress closed except for Pocket ID's ChatGPT CIMD lookup; DNS is limited to cluster-local names and that host. |

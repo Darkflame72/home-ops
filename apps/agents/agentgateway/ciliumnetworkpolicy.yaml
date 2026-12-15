@@ -2,15 +2,12 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
 #
 # Pilot for default-deny egress, originally with no external dependencies at
-# all (agentgateway-proxy routed to in-cluster MCP backends). The base policy
-# keeps cluster-internal egress available while a separate endpoint-selected
-# policy grants external access only to the proxy. Istio authorization is
-# being narrowed service by service; Grafana MCP is the first observed caller
-# path with a workload-specific principal rule.
-# Verified live 2026-07-20: in-cluster targets and DNS still work, a raw
-# external destination (example.com) is fully blocked (no TLS handshake at
-# all, not just an app-level rejection), and both real MCP tool paths
-# (grafana, argocd) still work end-to-end.
+# all (agentgateway-proxy routes to in-cluster MCP backends). Hubble flow
+# review on 2026-12-15 informed the explicit API, xDS, MCP, tracing and Istiod
+# egress paths below. A separate endpoint-selected policy grants external
+# provider access only to the proxy. Istio authorization is being narrowed
+# service by service; Grafana MCP is the first observed caller path with a
+# workload-specific principal rule.
 #
 # External DNS queries are restricted to cluster-local names and the exact
 # provider hosts configured below. The explicit cluster.local patterns cover
@@ -59,9 +56,56 @@ spec:
               - matchName: "chatgpt.com.agents.svc.cluster.local"
               - matchName: "api.mistral.ai"
               - matchName: "api.mistral.ai.agents.svc.cluster.local"
+    # The controller uses the Kubernetes API. Keep this entity scoped to the
+    # API instead of allowing every cluster endpoint from every agents pod.
     - toEntities:
-        - cluster
         - kube-apiserver
+    # Agentgateway proxy control channel (proxy -> controller).
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: agents
+            k8s:app.kubernetes.io/name: agentgateway
+      toPorts:
+        - ports:
+            - port: "9978"
+              protocol: TCP
+    # MCP backends observed from agentgateway-proxy. Grafana MCP is ambient;
+    # Cilium observes the HBONE destination port, while Argo CD MCP is direct.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: grafana-mcp
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            k8s:app.kubernetes.io/name: argocd-mcp
+      toPorts:
+        - ports:
+            - port: "3001"
+              protocol: TCP
+    # Agentgateway and the ambient waypoint export traces to the daemon
+    # collector; the waypoint also needs Istiod's xDS endpoint.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/instance: observability.opentelemetry-kube-stack-daemon
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+      toPorts:
+        - ports:
+            - port: "4317"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-system
+            k8s:app: istiod
+      toPorts:
+        - ports:
+            - port: "15012"
+              protocol: TCP
 
 ---
 # External provider access belongs only to the generated agentgateway proxy.
