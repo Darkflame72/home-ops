@@ -27,6 +27,9 @@ resources:
   - ./gotosocial-group.yaml
   - ./gotosocial-client-secret.yaml
   - ./gotosocial-client.yaml
+  - ./renovate-group.yaml
+  - ./renovate-client-secret.yaml
+  - ./renovate-client.yaml
   - ./immich-family-group.yaml
   - ./immich-friends-group.yaml
   - ./immich-client-secret.yaml
