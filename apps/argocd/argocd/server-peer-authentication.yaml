@@ -1,0 +1,15 @@
+---
+# Argo server pods are ambient. Hubble showed gateway, waypoint, telemetry,
+# and Argo MCP callers using HBONE; kubelet probes use Istio's exempt link-local
+# host-probe path. Require mTLS for normal workload traffic.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: argocd-server-strict-mtls
+  namespace: argocd
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argocd-server
+  mtls:
+    mode: STRICT

@@ -11,3 +11,4 @@ resources:
   - ./grafanadashboard.yaml
   - ./applicationset-egress.ciliumnetworkpolicy.yaml
   - ./notifications-egress.ciliumnetworkpolicy.yaml
+  - ./server-peer-authentication.yaml
