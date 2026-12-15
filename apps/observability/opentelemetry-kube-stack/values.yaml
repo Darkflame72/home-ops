@@ -535,8 +535,6 @@ collectors:
           enabled: true
         cadvisor:
           enabled: true
-        podAnnotations:
-          enabled: false
       # kubernetesEvents and clusterMetrics must run on a single replica, so
       # they live on the cluster collector. On every daemon pod they duplicated
       # events and cluster-level series.

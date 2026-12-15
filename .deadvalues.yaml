@@ -20,3 +20,8 @@ ignore:
   - app: cilium
     keys:
       - prometheus.serviceMonitor.trustCRDsExist
+  # Collector config is an arbitrary OpenTelemetry config map. deadvalues cannot
+  # infer that this nested key is passed through to the generated collector CR.
+  - app: opentelemetry-kube-stack
+    keys:
+      - defaultCRConfig.config.service.telemetry.metrics.readers

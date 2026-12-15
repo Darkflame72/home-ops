@@ -71,7 +71,7 @@ controllers:
         image:
           repository: docker.io/library/ghost
           # renovate: datasource=docker depName=ghost
-          tag: 6.83.0-alpine@sha256:0d2903584d629ddf5bad6e78557ecdceff5a3ecacefba01844ee858f152a920e
+          tag: 6.84.0-alpine@sha256:acf2401e90aaf1cedde23f9e32129694c5e2048e58e1bb16529b4516b9202e10
         securityContext:
           runAsUser: 1000
           runAsGroup: 1000
