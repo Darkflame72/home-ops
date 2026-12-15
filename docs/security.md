@@ -114,8 +114,9 @@ Keep the Authentik issuer and client configured until those checks pass.
 Miniflux is now configured with Pocket ID and the existing user linked successfully. Its Pocket ID
 client remains restricted to the `Miniflux Admins` group, whose membership is managed in Pocket ID.
 Grafana is configured for Pocket ID with registration disabled and access restricted to the dedicated
-Grafana admins group. The existing Grafana user must sign in with the same `preferred_username` to preserve
-the existing account; Authentik's Grafana client and secret remain available for rollback.
+Grafana admins group. Email lookup is enabled to match the existing Grafana account across providers;
+Authentik's Grafana client and secret remain available until Pocket ID login is verified, then can be
+removed while Authentik remains active for Forgejo and Nextcloud.
 Forgejo is being added as a second login source while Authentik remains available. Its Pocket ID
 `forgejo` claim maps Pocket ID groups `user`, `admin` and `restricted` to Forgejo's existing role
 claim. Users should link Pocket ID from an existing Forgejo session; automatic account creation stays
