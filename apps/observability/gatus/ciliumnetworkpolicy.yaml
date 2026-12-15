@@ -9,7 +9,8 @@ metadata:
   name: observability-egress-default-deny
   namespace: observability
 spec:
-  # Grafana has its own observed dependency allowlist in the grafana app.
+  # Grafana, Grafana Operator, and Gatus have workload-scoped egress policies
+  # with their observed dependencies; this baseline covers the remaining pods.
   endpointSelector:
     matchExpressions:
       - key: k8s:app
@@ -108,9 +109,10 @@ spec:
               family: IPv4
 
 ---
-# Gatus checks use the ambient waypoint for HTTP/TLS, its PostgreSQL primary
-# for history, the Kubernetes API for route discovery, and explicit ICMP
-# targets. Other Gatus external FQDN and DNS rules remain additive below.
+# Gatus checks use the ambient waypoint for external notifications, the
+# internal Envoy Gateway for cluster routes, its PostgreSQL primary for history,
+# the Kubernetes API for route discovery, and explicit ICMP targets. Other
+# external FQDN and DNS rules remain additive below.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
