@@ -19,9 +19,9 @@ spec:
       "tags": ["apm", "applications", "traces"],
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 17,
+      "version": 18,
       "refresh": "1m",
-      "time": {"from": "now-6h", "to": "now"},
+      "time": {"from": "now-24h", "to": "now"},
       "annotations": {"list": [
         {"builtIn": 1, "datasource": {"type": "grafana", "uid": "-- Grafana --"}, "enable": true, "hide": true, "iconColor": "rgba(0, 211, 255, 1)", "name": "Annotations & Alerts", "type": "dashboard"},
         {"datasource":{"type":"loki","uid":"d5ba1d84-6ae7-4c83-8884-e31178608798"},"enable":true,"expr":"{service_name=\"argocd\"} |= \"event=started\" | logfmt | (workloads=~\"(?i).*${service_resource:regex}.*\" or app=~\"(?i)^${service:regex}$\")","iconColor":"#5794F2","name":"Argo CD sync starts","tagKeys":"app,event,namespace,revision,images,workloads","textFormat":"namespace={{namespace}} revision={{revision}} images={{images}}","titleFormat":"Sync started: {{app}}","type":"tags"},

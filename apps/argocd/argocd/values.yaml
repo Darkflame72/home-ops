@@ -221,28 +221,6 @@ notifications:
         - name: Content-Type
           value: application/json
   templates:
-    template.grafana-deployment-start-event: |
-      webhook:
-        grafana-deployment:
-          method: POST
-          path: /v1/logs
-          body: |
-            {
-              "resourceLogs": [{
-                "resource": {"attributes": [
-                  {"key": "service.name", "value": {"stringValue": "argocd"}}
-                ]},
-                "scopeLogs": [{
-                  "scope": {"name": "argocd-notifications"},
-                  "logRecords": [{
-                    "timeUnixNano": "{{ (call .time.Parse .app.status.operationState.startedAt).UnixNano }}",
-                    "severityNumber": 9,
-                    "severityText": "INFO",
-                    "body": {"stringValue": "event=started app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.operation.sync.revision}}{{.app.status.operationState.operation.sync.revision}}{{else}}{{range $i, $revision := .app.status.operationState.operation.sync.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"}
-                  }]
-                }]
-              }]
-            }
     template.grafana-deployment-event: |
       webhook:
         grafana-deployment:
@@ -250,20 +228,45 @@ notifications:
           path: /v1/logs
           body: |
             {
-              "resourceLogs": [{
-                "resource": {"attributes": [
-                  {"key": "service.name", "value": {"stringValue": "argocd"}}
-                ]},
-                "scopeLogs": [{
-                  "scope": {"name": "argocd-notifications"},
-                  "logRecords": [{
-                    "timeUnixNano": "{{ (call .time.Parse .app.status.operationState.finishedAt).UnixNano }}",
-                    "severityNumber": 9,
-                    "severityText": "INFO",
-                    "body": {"stringValue": "event=succeeded app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.syncResult.revision}}{{.app.status.operationState.syncResult.revision}}{{else}}{{range $i, $revision := .app.status.operationState.syncResult.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"}
-                  }]
-                }]
-              }]
+              "resourceLogs": [
+                {
+                  "resource": {
+                    "attributes": [
+                      {
+                        "key": "service.name",
+                        "value": {
+                          "stringValue": "argocd"
+                        }
+                      }
+                    ]
+                  },
+                  "scopeLogs": [
+                    {
+                      "scope": {
+                        "name": "argocd-notifications"
+                      },
+                      "logRecords": [
+                        {
+                          "timeUnixNano": "{{ (call .time.Parse .app.status.operationState.startedAt).UnixNano }}",
+                          "severityNumber": 9,
+                          "severityText": "INFO",
+                          "body": {
+                            "stringValue": "event=started app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.operation.sync.revision}}{{.app.status.operationState.operation.sync.revision}}{{else}}{{range $i, $revision := .app.status.operationState.operation.sync.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
+                          }
+                        },
+                        {
+                          "timeUnixNano": "{{ (call .time.Parse .app.status.operationState.finishedAt).UnixNano }}",
+                          "severityNumber": 9,
+                          "severityText": "INFO",
+                          "body": {
+                            "stringValue": "event=succeeded app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.syncResult.revision}}{{.app.status.operationState.syncResult.revision}}{{else}}{{range $i, $revision := .app.status.operationState.syncResult.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
     template.grafana-deployment-failed-event: |
       webhook:
@@ -272,20 +275,45 @@ notifications:
           path: /v1/logs
           body: |
             {
-              "resourceLogs": [{
-                "resource": {"attributes": [
-                  {"key": "service.name", "value": {"stringValue": "argocd"}}
-                ]},
-                "scopeLogs": [{
-                  "scope": {"name": "argocd-notifications"},
-                  "logRecords": [{
-                    "timeUnixNano": "{{ (call .time.Parse .app.status.operationState.finishedAt).UnixNano }}",
-                    "severityNumber": 17,
-                    "severityText": "ERROR",
-                    "body": {"stringValue": "event=failed app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.syncResult.revision}}{{.app.status.operationState.syncResult.revision}}{{else}}{{range $i, $revision := .app.status.operationState.syncResult.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"}
-                  }]
-                }]
-              }]
+              "resourceLogs": [
+                {
+                  "resource": {
+                    "attributes": [
+                      {
+                        "key": "service.name",
+                        "value": {
+                          "stringValue": "argocd"
+                        }
+                      }
+                    ]
+                  },
+                  "scopeLogs": [
+                    {
+                      "scope": {
+                        "name": "argocd-notifications"
+                      },
+                      "logRecords": [
+                        {
+                          "timeUnixNano": "{{ (call .time.Parse .app.status.operationState.startedAt).UnixNano }}",
+                          "severityNumber": 9,
+                          "severityText": "INFO",
+                          "body": {
+                            "stringValue": "event=started app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.operation.sync.revision}}{{.app.status.operationState.operation.sync.revision}}{{else}}{{range $i, $revision := .app.status.operationState.operation.sync.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
+                          }
+                        },
+                        {
+                          "timeUnixNano": "{{ (call .time.Parse .app.status.operationState.finishedAt).UnixNano }}",
+                          "severityNumber": 17,
+                          "severityText": "ERROR",
+                          "body": {
+                            "stringValue": "event=failed app={{.app.metadata.name}} namespace={{.app.spec.destination.namespace}} revision={{if .app.status.operationState.syncResult.revision}}{{.app.status.operationState.syncResult.revision}}{{else}}{{range $i, $revision := .app.status.operationState.syncResult.revisions}}{{if $i}},{{end}}{{$revision}}{{end}}{{end}} images={{range $i, $image := .app.status.summary.images}}{{if $i}},{{end}}{{$image}}{{end}} workloads={{range .app.status.resources}}{{if or (eq .kind `Service`) (eq .kind `Deployment`) (eq .kind `StatefulSet`) (eq .kind `DaemonSet`) (eq .kind `Job`)}}{{.namespace}}/{{.name}};{{end}}{{end}}"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
     template.github-commit-status: |
       github:
@@ -307,7 +335,7 @@ notifications:
     trigger.on-sync-running: |
       - when: app.status.operationState.phase in ['Running']
         oncePer: app.status.operationState.startedAt
-        send: [github-commit-status, grafana-deployment-start-event]
+        send: [github-commit-status]
     trigger.on-sync-succeeded: |
       - when: app.status.operationState.phase in ['Succeeded']
         oncePer: app.status.operationState.finishedAt
