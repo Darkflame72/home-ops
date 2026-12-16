@@ -3,6 +3,10 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./cnpg-monitoring-defaults.yaml
+  - ./disallow-latest-tag.yaml
+  - ./disallow-privilege-escalation.yaml
+  - ./disallow-privileged-containers.yaml
   - ./grafana-dashboard-generate.yaml
   - ./infra-exceptions.yaml
   # Re-enabling rollout one namespace at a time via the allow-list in
@@ -16,15 +20,11 @@ resources:
   # istio-ambient-namespace-labels.yaml for full rollout history.
   - ./istio-ambient-namespace-labels.yaml
   - ./istio-ambient-otel-collector-exclude.yaml
-  - ./istio-waypoint-resources.yaml
-  - ./cnpg-monitoring-defaults.yaml
   - ./istio-default-authz.yaml
-  - ./disallow-latest-tag.yaml
-  - ./disallow-privileged-containers.yaml
+  - ./istio-waypoint-resources.yaml
+  - ./require-drop-all-capabilities.yaml
   - ./require-image-registry-allowlist.yaml
   - ./require-requests-limits.yaml
   - ./require-run-as-nonroot.yaml
   - ./require-seccomp-runtimedefault.yaml
-  - ./disallow-privilege-escalation.yaml
-  - ./require-drop-all-capabilities.yaml
   - ./verify-image-signatures.yaml

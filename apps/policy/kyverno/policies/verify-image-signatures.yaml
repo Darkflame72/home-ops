@@ -7,18 +7,14 @@
 # "https://github.com/*") — that accepts a signature from any GitHub repo,
 # including an attacker's fork.
 #
-# Admission and background evaluation are ENABLED on all 22 policies (as of
-# 2026-11-23). They were disabled 2026-08-16 because Kyverno v1.18.2 reported
-# "policy not evaluated" fails for non-matching images, which was fixed by
-# re-enabling after a canary.
-#
-# Digest requirement: validationConfigurations.verifyDigest and mutateDigest
-# both default to true in the CRD. verifyDigest makes every tag-only image
-# (for example ghcr.io/rook/ceph:v1.21.2) fail with "does not have a digest"
-# even when its signature is valid. These overrides are NOT set yet. Until
-# images are pinned by digest, the policies report those fails as expected
-# noise. Setting verifyDigest: false and mutateDigest: false on each policy
-# is the stopgap.
+# Admission evaluation is enabled on all 22 policies. Background scans are
+# enabled only for cilium, cloudnative-pg, external-secrets, rook, spegel,
+# and cert-manager; the remaining policies rely on admission-time evaluation
+# to avoid repeated cosign/Rekor requests during cluster-wide scans.
+# Digest verification and mutation are disabled below because workloads are
+# not yet consistently pinned by digest. Signature verification still checks
+# the resolved image content; tag-only references are not rejected solely for
+# lacking an explicit digest.
 apiVersion: policies.kyverno.io/v1
 kind: ImageValidatingPolicy
 metadata:
@@ -33,19 +29,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: true
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -60,6 +45,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -105,19 +92,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore
   matchConstraints:
@@ -134,6 +110,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -174,14 +152,6 @@ spec:
       # reports show false fails for other workloads, disable it again.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -196,6 +166,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -230,19 +202,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: true
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -257,6 +218,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -297,19 +260,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -324,6 +276,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -365,19 +319,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: true
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -392,6 +335,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -429,19 +374,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -458,6 +392,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -497,19 +433,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -524,6 +449,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -562,19 +489,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: true
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -589,6 +505,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -628,19 +546,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -655,6 +562,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -692,19 +601,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -720,6 +618,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -755,19 +655,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -782,6 +671,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -817,19 +708,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: true
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -845,6 +725,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -889,19 +771,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -916,6 +787,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -964,19 +837,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -991,6 +853,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -1035,19 +899,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -1062,6 +915,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -1099,19 +954,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -1126,6 +970,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -1162,19 +1008,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -1189,6 +1024,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -1235,19 +1072,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -1262,6 +1088,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -1309,19 +1137,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: true
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -1338,6 +1155,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -1395,19 +1214,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -1422,6 +1230,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:
@@ -1466,19 +1276,8 @@ metadata:
 spec:
   evaluation:
     admission:
-      # Disabled 2026-08-16: see file header — Kyverno v1.18.2 reports
-      # fail: "policy not evaluated" for every non-matching policy on
-      # every pod instead of skip. Temporary, pending an upstream fix.
       enabled: true
     background:
-      # Background scan re-verifies every one of these policies against
-      # every matching pod in the cluster on each scan cycle (cosign/Rekor
-      # network round-trip per image per policy). With 22 image-signature
-      # policies that repeatedly OOMKilled reports-controller (128Mi->512Mi->
-      # 1Gi limit bumps all exhausted, 41 restarts/5d as of 2026-08-15).
-      # Admission-time verification (on pod CREATE/UPDATE) still runs and
-      # still gets recorded — this only stops the redundant periodic
-      # rescan of pods that already passed or failed at creation time.
       enabled: false
   failurePolicy: Ignore # a Sigstore/Rekor outage must not block all pod admission
   matchConstraints:
@@ -1493,6 +1292,8 @@ spec:
     - Audit
   validationConfigurations:
     required: false
+    verifyDigest: false
+    mutateDigest: false
   webhookConfiguration:
     timeoutSeconds: 30
   attestors:

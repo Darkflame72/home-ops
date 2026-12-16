@@ -9,7 +9,7 @@ metadata:
     policies.kyverno.io/category: Pod Security Standards (Restricted)
     policies.kyverno.io/severity: low
     policies.kyverno.io/description: >-
-      | variables.allContainers.all(c, c.?securityContext.?seccompProfile.?type.orValue('') in ['RuntimeDefault','Localhost'])|Pods must use the RuntimeDefault seccomp profile, either at pod level or on every container. Audit only: violations are reported in Policy Reporter and nothing is blocked.
+      Pods must use the RuntimeDefault or Localhost seccomp profile at pod level or on every container. Audit only: violations are reported in Policy Reporter and nothing is blocked.
 spec:
   validationActions:
     - Audit
@@ -29,6 +29,8 @@ spec:
         object.spec.?ephemeralContainers.orValue([])
   validations:
     - expression: >-
-        (object.spec.?securityContext.?seccompProfile.?type.orValue('') in ['RuntimeDefault','Localhost'])
+        object.spec.?securityContext.?seccompProfile.?type.orValue('') in ['RuntimeDefault', 'Localhost'] ||
+        variables.allContainers.all(c,
+          c.?securityContext.?seccompProfile.?type.orValue('') in ['RuntimeDefault', 'Localhost'])
       message: >-
-        seccompProfile.type RuntimeDefault or Localhost at pod or on every container.
+        Set seccompProfile.type to RuntimeDefault or Localhost at pod level or on every container.
