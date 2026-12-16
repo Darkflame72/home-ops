@@ -117,6 +117,7 @@ which endpoints can open the external connection. A `ServiceEntry` alone is not 
 | Argo Rollouts | The controller uses the Kubernetes API and exposes metrics for inbound scraping. The dashboard is disabled. The Argo CD UI extension runs in argocd-server. | Namespace-scoped egress default-deny allows cluster DNS and the Kubernetes API. Ingress default-deny allows host probes to 8080 and the observability collector to controller metrics on 8090. |
 | Argo CD server | Uses Pocket ID for OIDC and downloads the pinned rollout UI extension from its GitHub release. | Its workload egress default-deny allows DNS, Redis, the Istio waypoint, Pocket ID, and only `github.com` plus `release-assets.githubusercontent.com` on HTTPS. |
 | Echo server | Serves HTTP and scrape metrics; it has no runtime egress dependency. | Egress is default-denied. Ingress default-deny permits only `envoy-external`, the OTel collector, and the shared kubelet host-probe exception. |
+| BentoPDF | Serves a browser-based PDF interface and has no observed server-side egress. | Egress is default-denied. Ingress default-deny permits only `envoy-external` and the shared kubelet host-probe exception. |
 | Other workload egress | Ambient identity and waypoints apply only where configured. | Workload Cilium policies provide restrictions where present. Unrestricted namespaces can still have direct external egress. |
 
 When adding a restriction, first scope it to the workload. Keep DNS, Kubernetes API and required
