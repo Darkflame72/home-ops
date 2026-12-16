@@ -7,6 +7,7 @@ resources:
   - ./waypoint.yaml
   - ./discord.yaml
   - ./redbot-pypi.yaml
+  - ./redbot-docs.yaml
   - ./minecraft-downloads.yaml
   - ./silo-external.yaml
   - ./authentik.yaml

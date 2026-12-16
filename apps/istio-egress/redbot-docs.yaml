@@ -1,0 +1,40 @@
+---
+# Redbot's startup checks its official Read the Docs site. Route it through
+# the shared egress waypoint and authorize only Redbot's workload identity.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: redbot-docs
+  namespace: istio-egress
+spec:
+  hosts:
+    - docs.discord.red
+  exportTo:
+    - comms
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-redbot-docs
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: redbot-docs
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/comms/sa/redbot
+      to:
+        - operation:
+            ports:
+              - "443"
