@@ -1,0 +1,63 @@
+# Silo's CNPG cluster uses direct TLS replication because ambient capture
+# breaks PostgreSQL replication. Barman archives WAL and scheduled backups to
+# the Garage endpoint configured in objectstore.yaml.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: silo-postgres-egress-default-deny
+  namespace: media
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:cnpg.io/cluster: silo-pg
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:cnpg.io/cluster: silo-pg
+            k8s:io.kubernetes.pod.namespace: media
+      toPorts:
+        - ports:
+            # PostgreSQL replication and CNPG instance-manager peer checks.
+            - port: "5432"
+              protocol: TCP
+            - port: "8000"
+              protocol: TCP
+    - toCIDR:
+        - 10.0.60.15/32
+      toPorts:
+        - ports:
+            - port: "30188"
+              protocol: TCP

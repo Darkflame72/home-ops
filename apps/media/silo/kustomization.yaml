@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - ./redis-egress.ciliumnetworkpolicy.yaml
   - ./meilisearch-egress.ciliumnetworkpolicy.yaml
+  - ./postgres-egress.ciliumnetworkpolicy.yaml
   - ./external-secret.yaml
   - ./pvc.yaml
   - ./meilisearch-pvc.yaml

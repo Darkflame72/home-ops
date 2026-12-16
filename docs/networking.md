@@ -101,6 +101,11 @@ cluster DNS, the Kubernetes API, and same-cluster PostgreSQL replication on TCP 
 capture remains disabled for CNPG because it breaks its TLS replication path; host probes and
 inbound application connections are unaffected by this egress-only rule.
 
+Silo PostgreSQL has the same unmeshed CNPG replication paths, plus TCP 8000 between CNPG peers for
+instance-manager failsafe checks. It also permits configured Barman WAL archives and scheduled
+backups to Garage at `10.0.60.15:30188`. Host probes and inbound database, monitoring, and replication
+connections remain unchanged.
+
 The observability baseline now limits DNS to cluster-local names; public lookups are allowed only
 by the Gatus, Grafana, Kiali and Grafana Operator workload policies that need them. Recent Hubble
 flows show the central OpenTelemetry collector scraping endpoints across many namespaces and ports,
