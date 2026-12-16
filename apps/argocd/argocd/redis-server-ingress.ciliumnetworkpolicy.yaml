@@ -1,0 +1,45 @@
+---
+# Hubble observed HAProxy and Redis peer traffic on 6379/26379. Node-host
+# traffic to port 6379 is also present and is retained for health checks.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-redis-server-ingress
+  namespace: argocd
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app: redis-ha
+      k8s:release: argocd
+  enableDefaultDeny:
+    ingress: true
+    egress: false
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            k8s:app: redis-ha-haproxy
+            k8s:release: argocd
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+            - port: "26379"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            k8s:app: redis-ha
+            k8s:release: argocd
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+            - port: "26379"
+              protocol: TCP
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
