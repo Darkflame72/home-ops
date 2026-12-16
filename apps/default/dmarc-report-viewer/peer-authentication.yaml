@@ -1,0 +1,12 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: dmarc-report-viewer-strict-mtls
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: dmarc-report-viewer
+      app.kubernetes.io/name: dmarc-report-viewer
+  mtls:
+    mode: STRICT

@@ -1,0 +1,60 @@
+# The viewer polls its off-cluster IMAP mailbox over TLS and serves its UI
+# through the internal Envoy gateway. Kubelet probes use the shared exception.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: dmarc-report-viewer-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: dmarc-report-viewer
+      k8s:app.kubernetes.io/name: dmarc-report-viewer
+  enableDefaultDeny:
+    egress: true
+    ingress: true
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchName: mail.darkflame.dev
+              - matchName: mail.darkflame.dev.default.svc.cluster.local
+              - matchName: mail.darkflame.dev.svc.cluster.local
+              - matchName: mail.darkflame.dev.cluster.local
+    - toFQDNs:
+        - matchName: mail.darkflame.dev
+        - matchName: mail.darkflame.dev.default.svc.cluster.local
+        - matchName: mail.darkflame.dev.svc.cluster.local
+        - matchName: mail.darkflame.dev.cluster.local
+      toPorts:
+        - ports:
+            - port: "993"
+              protocol: TCP
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP

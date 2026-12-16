@@ -1,0 +1,19 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: dmarc-report-viewer-allowed-callers
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: dmarc-report-viewer
+      app.kubernetes.io/name: dmarc-report-viewer
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/network/sa/envoy-internal
+      to:
+        - operation:
+            ports:
+              - "8080"
