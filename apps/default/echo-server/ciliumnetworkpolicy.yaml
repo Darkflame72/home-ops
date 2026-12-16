@@ -1,0 +1,16 @@
+# The echo server only accepts HTTP and exposes scrape metrics. It has no
+# runtime egress dependency; keep the public route and inbound telemetry path.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: echo-server-egress-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: echo-server
+      k8s:app.kubernetes.io/name: echo-server
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress: []
