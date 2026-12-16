@@ -22,3 +22,4 @@ spec:
     key: client-secret
   secret:
     enabled: false
+  tokenSigningAlg: ML-DSA-87
