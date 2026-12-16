@@ -16,6 +16,9 @@ spec:
     - oc://android.opencloud.eu
     - oc://ios.opencloud.eu
   launchUrl: https://opencloud.darkflame.dev
+  logo:
+    logoUrl: https://raw.githubusercontent.com/opencloud-eu/opencloud/main/services/web/assets/themes/opencloud/assets/logo-petrol.svg
+    darkLogoUrl: https://raw.githubusercontent.com/opencloud-eu/opencloud/main/services/web/assets/themes/opencloud/assets/logo-lilac.svg
   isPublic: true
   pkceEnabled: true
   accessTokenDurationMinutes: 5

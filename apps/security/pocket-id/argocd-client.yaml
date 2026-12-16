@@ -10,6 +10,9 @@ spec:
   callbackUrls:
     - https://cd.darkflame.dev/auth/callback
   launchUrl: https://cd.darkflame.dev
+  logo:
+    logoUrl: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/argo-cd.svg
+    darkLogoUrl: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/argo-cd.svg
   isPublic: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5

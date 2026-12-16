@@ -10,6 +10,9 @@ spec:
   callbackUrls:
     - https://silo.darkflame.dev/api/v2/auth/oauth/callback
   launchUrl: https://silo.darkflame.dev
+  logo:
+    logoUrl: https://raw.githubusercontent.com/Silo-Server/silo-server/main/web/public/silo-icon-1024.png
+    darkLogoUrl: https://raw.githubusercontent.com/Silo-Server/silo-server/main/web/public/silo-icon-1024.png
   isPublic: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5

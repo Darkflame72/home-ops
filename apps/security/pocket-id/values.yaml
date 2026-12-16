@@ -5,9 +5,11 @@ operator:
     repository: ghcr.io/aclerici38/pocket-id-operator
     tag: v1.1.0@sha256:f5e5634b61b92bd43ee924d680a2a6c3abbfb3917c27aec5008f991fd972b96a
   resyncInterval: 10m
-  autoGenerateLogos: false
-  defaultLogoUrl: ""
-  defaultDarkLogoUrl: ""
+  # Give OIDC clients a default icon from the Homarr dashboard-icons catalog.
+  # The operator substitutes each client's resolved name in these URLs.
+  autoGenerateLogos: true
+  defaultLogoUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/{{name}}.svg"
+  defaultDarkLogoUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/{{name}}.svg"
 
 metrics:
   enabled: true

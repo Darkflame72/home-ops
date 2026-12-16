@@ -10,6 +10,9 @@ spec:
   callbackUrls:
     - https://kiali.darkflame.dev/kiali
   launchUrl: https://kiali.darkflame.dev/kiali
+  logo:
+    logoUrl: https://raw.githubusercontent.com/kiali/kiali/master/frontend/src/assets/img/kiali/logo-lightbkg.svg
+    darkLogoUrl: https://raw.githubusercontent.com/kiali/kiali/master/frontend/src/assets/img/kiali/logo-darkbkg.svg
   isPublic: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5
