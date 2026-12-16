@@ -1,0 +1,25 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: echo-server-allowed-callers
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: echo-server
+      app.kubernetes.io/name: echo-server
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports: ["80"]
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector
+      to:
+        - operation:
+            ports: ["80"]

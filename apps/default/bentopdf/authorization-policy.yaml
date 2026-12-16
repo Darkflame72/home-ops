@@ -1,0 +1,18 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: bentopdf-allowed-callers
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: bentopdf
+      app.kubernetes.io/name: bentopdf
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports: ["8080"]

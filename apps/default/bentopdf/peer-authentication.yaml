@@ -1,0 +1,12 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: bentopdf-strict-mtls
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: bentopdf
+      app.kubernetes.io/name: bentopdf
+  mtls:
+    mode: STRICT

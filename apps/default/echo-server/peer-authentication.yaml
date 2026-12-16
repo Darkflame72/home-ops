@@ -1,0 +1,12 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: echo-server-strict-mtls
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: echo-server
+      app.kubernetes.io/name: echo-server
+  mtls:
+    mode: STRICT

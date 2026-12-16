@@ -1,0 +1,12 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: excalidraw-strict-mtls
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: excalidraw
+      app.kubernetes.io/name: excalidraw
+  mtls:
+    mode: STRICT
