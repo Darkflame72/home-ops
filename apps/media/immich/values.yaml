@@ -16,10 +16,6 @@ controllers:
         image:
           # renovate: datasource=github-releases depName=immich-app/immich
           tag: v3.4.3
-        securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
         env:
           REDIS_HOSTNAME: immich-redis.media.svc.cluster.local
           REDIS_PORT: "6379"
