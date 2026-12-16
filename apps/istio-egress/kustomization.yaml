@@ -8,6 +8,7 @@ resources:
   - ./discord.yaml
   - ./redbot-pypi.yaml
   - ./redbot-docs.yaml
+  - ./redbot-github.yaml
   - ./minecraft-downloads.yaml
   - ./silo-external.yaml
   - ./authentik.yaml

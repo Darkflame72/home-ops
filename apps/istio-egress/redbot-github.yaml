@@ -1,0 +1,40 @@
+---
+# Redbot updates its configured cog repository from GitHub during startup.
+# Keep the host on the egress waypoint and grant it only to Redbot.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: redbot-github
+  namespace: istio-egress
+spec:
+  hosts:
+    - github.com
+  exportTo:
+    - comms
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-redbot-github
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: redbot-github
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/comms/sa/redbot
+      to:
+        - operation:
+            ports:
+              - "443"
