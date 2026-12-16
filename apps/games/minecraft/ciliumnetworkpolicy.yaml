@@ -49,6 +49,8 @@ spec:
               - matchName: sessionserver.mojang.com.games.svc.cluster.local
               - matchName: discovery.minecraftservices.com
               - matchName: discovery.minecraftservices.com.games.svc.cluster.local
+              - matchName: bstats.org
+              - matchName: bstats.org.games.svc.cluster.local
     # Ambient traffic goes through the namespace waypoint before reaching the
     # dedicated external waypoint, where the Discord ServiceEntry is enforced.
     - toEndpoints:

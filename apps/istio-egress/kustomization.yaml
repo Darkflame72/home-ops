@@ -10,6 +10,7 @@ resources:
   - ./redbot-docs.yaml
   - ./redbot-github.yaml
   - ./minecraft-downloads.yaml
+  - ./minecraft-bstats.yaml
   - ./silo-external.yaml
   - ./authentik.yaml
   - ./ciliumnetworkpolicy.yaml

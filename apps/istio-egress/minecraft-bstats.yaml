@@ -1,0 +1,40 @@
+---
+# Minecraft's configured plugins report metrics to bStats. Route that traffic
+# through the shared egress waypoint and authorize only Minecraft's identity.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: minecraft-bstats
+  namespace: istio-egress
+spec:
+  hosts:
+    - bstats.org
+  exportTo:
+    - games
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-minecraft-bstats
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: minecraft-bstats
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/games/sa/default
+      to:
+        - operation:
+            ports:
+              - "443"
