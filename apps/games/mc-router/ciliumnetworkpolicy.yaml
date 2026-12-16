@@ -48,3 +48,14 @@ spec:
         - ports:
             - port: "15008"
               protocol: TCP
+    # The router watches Services through the default namespace waypoint,
+    # which fronts the Kubernetes API Service in the ambient mesh.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+            k8s:gateway.networking.k8s.io/gateway-class-name: istio-waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
