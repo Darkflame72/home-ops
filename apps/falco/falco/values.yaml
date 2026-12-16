@@ -277,6 +277,10 @@ serviceMonitor:
 
 falcosidekick:
   enabled: true
+  # Keep the privileged Falco workloads outside ambient; only the alert forwarder
+  # needs an Istio identity for its scoped Loki and Alertmanager permissions.
+  podLabels:
+    istio.io/dataplane-mode: ambient
   # Explicit non-root, so the policy does not depend on the default user.
   podSecurityContext:
     runAsNonRoot: true

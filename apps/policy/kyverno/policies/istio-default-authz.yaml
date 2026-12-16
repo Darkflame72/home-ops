@@ -484,6 +484,86 @@ spec:
 apiVersion: policies.kyverno.io/v1
 kind: GeneratingPolicy
 metadata:
+  name: istio-authz-observability-allow-falcosidekick
+  annotations:
+    policies.kyverno.io/title: Istio Ambient AuthorizationPolicy — Falcosidekick outputs
+    policies.kyverno.io/category: Istio
+    policies.kyverno.io/description: >-
+      Allow the ambient Falcosidekick identity to deliver events only to the
+      Loki gateway and Mimir Alertmanager on their HTTP service ports.
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+        resourceNames: ["observability"]
+  evaluation:
+    generateExisting:
+      enabled: true
+    synchronize:
+      enabled: false
+  variables:
+    - name: downstream
+      expression: >-
+        [
+          {
+            "apiVersion": dyn("security.istio.io/v1"),
+            "kind": dyn("AuthorizationPolicy"),
+            "metadata": dyn({
+              "name": "allow-falcosidekick-loki-gateway",
+              "namespace": "observability"
+            }),
+            "spec": dyn({
+              "selector": dyn({
+                "matchLabels": {
+                  "app.kubernetes.io/name": "loki",
+                  "app.kubernetes.io/component": "gateway"
+                }
+              }),
+              "rules": dyn([dyn({
+                "from": [
+                  {"source": {"principals": ["cluster.local/ns/falco/sa/falco-falcosidekick"]}}
+                ],
+                "to": [
+                  {"operation": {"ports": ["8080"]}}
+                ]
+              })])
+            })
+          },
+          {
+            "apiVersion": dyn("security.istio.io/v1"),
+            "kind": dyn("AuthorizationPolicy"),
+            "metadata": dyn({
+              "name": "allow-falcosidekick-mimir-alertmanager",
+              "namespace": "observability"
+            }),
+            "spec": dyn({
+              "selector": dyn({
+                "matchLabels": {
+                  "app.kubernetes.io/name": "mimir",
+                  "app.kubernetes.io/component": "alertmanager"
+                }
+              }),
+              "rules": dyn([dyn({
+                "from": [
+                  {"source": {"principals": ["cluster.local/ns/falco/sa/falco-falcosidekick"]}}
+                ],
+                "to": [
+                  {"operation": {"ports": ["8080"]}}
+                ]
+              })])
+            })
+          }
+        ]
+  generate:
+    - expression: "generator.Apply('observability', variables.downstream)"
+
+---
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
+metadata:
   name: istio-authz-observability-allow-mimir-gateway-scaledobjects
   annotations:
     policies.kyverno.io/title: Istio Ambient AuthorizationPolicy — mimir-gateway/KEDA exception
