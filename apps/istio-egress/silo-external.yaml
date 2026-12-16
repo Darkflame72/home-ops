@@ -113,6 +113,7 @@ spec:
     - id.darkflame.dev
   exportTo:
     - media
+    - default
   location: MESH_EXTERNAL
   ports:
     - number: 443
@@ -136,6 +137,7 @@ spec:
         - source:
             principals:
               - cluster.local/ns/media/sa/silo
+              - cluster.local/ns/default/sa/default
       to:
         - operation:
             ports:
