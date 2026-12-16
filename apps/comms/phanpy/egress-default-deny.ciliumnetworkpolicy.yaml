@@ -1,6 +1,6 @@
 # Phanpy serves a browser application; Mastodon API requests originate in
 # users' browsers, not this pod. It has no configured server-side dependency.
-# Preserve cluster DNS and leave ingress unchanged.
+# Preserve cluster DNS and admit inbound HBONE only from the external gateway.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -14,8 +14,7 @@ spec:
       k8s:app.kubernetes.io/name: phanpy
   enableDefaultDeny:
     egress: true
-    ingress: false
-  ingress: []
+    ingress: true
   egress:
     - toEndpoints:
         - matchLabels:
@@ -39,3 +38,12 @@ spec:
               - matchPattern: "*.*.*.*.cluster.local"
               - matchPattern: "*.*.*.*.*.cluster.local"
               - matchPattern: "*.*.*.*.*.*.cluster.local"
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
