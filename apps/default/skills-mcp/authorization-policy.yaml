@@ -17,3 +17,28 @@ spec:
         - operation:
             ports:
               - "8080"
+
+---
+# The namespace default ALLOW admits callers beyond the internal gateway.
+# Enforce the Skills MCP caller identity at its bound waypoint on the Service
+# port; the workload's container port is 8080 behind this Service.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: skills-mcp-deny-unapproved-callers
+  namespace: default
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: skills-mcp
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-internal
+      to:
+        - operation:
+            ports:
+              - "80"
