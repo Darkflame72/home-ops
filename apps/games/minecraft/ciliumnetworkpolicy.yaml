@@ -1,0 +1,66 @@
+# Minecraft needs DiscordSRV through the Istio egress waypoint and Mojang's
+# session service for online-mode player authentication. Deny other direct
+# workload egress while leaving inbound game and map traffic unchanged.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: minecraft-egress-default-deny
+  namespace: games
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: minecraft
+      k8s:app.kubernetes.io/instance: minecraft
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchName: discord.com
+              - matchName: discord.com.games.svc.cluster.local
+              - matchName: gateway.discord.gg
+              - matchName: gateway.discord.gg.games.svc.cluster.local
+              - matchName: sessionserver.mojang.com
+              - matchName: sessionserver.mojang.com.games.svc.cluster.local
+    # Ambient traffic goes through the namespace waypoint before reaching the
+    # dedicated external waypoint, where the Discord ServiceEntry is enforced.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: games
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-egress
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    # Online mode validates joining players against Mojang's session service.
+    - toFQDNs:
+        - matchName: sessionserver.mojang.com
+        - matchName: sessionserver.mojang.com.games.svc.cluster.local
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
