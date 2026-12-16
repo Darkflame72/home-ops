@@ -9,10 +9,10 @@ metadata:
     policies.kyverno.io/category: Pod Security Standards (Restricted)
     policies.kyverno.io/severity: low
     policies.kyverno.io/description: >-
-      Pods must use the RuntimeDefault or Localhost seccomp profile at pod level or on every container. Violations are denied at admission.
+      Pods must use the RuntimeDefault or Localhost seccomp profile at pod level or on every container. Audit until both Pods and their controller templates comply.
 spec:
   validationActions:
-    - Deny
+    - Audit
   evaluation:
     background:
       enabled: true
