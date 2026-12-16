@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./encryption-key.yaml
   - ./ciliumnetworkpolicy-cimd.yaml
+  - ./pocket-id-api.yaml
   - ./skills-mcp-api.yaml
   - ./skills-mcp-client.yaml
   - ./miniflux-group.yaml

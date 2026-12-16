@@ -1,0 +1,70 @@
+---
+# Adopt Pocket ID's built-in API so editable MCP permissions are managed in Git.
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDAPI
+metadata:
+  name: pocket-id
+  namespace: security
+spec:
+  name: Pocket ID
+  resource: https://id.darkflame.dev/api
+  cimdAccess: true
+  permissions:
+    - key: account:api-keys
+      name: account:api-keys
+    - key: account:apps
+      name: account:apps
+    - key: account:audit-logs
+      name: account:audit-logs
+    - key: account:passkeys
+      name: account:passkeys
+    - key: account:read
+      name: account:read
+      cimdAccess: true
+    - key: account:write
+      name: account:write
+    - key: admin-access:write
+      name: admin-access:write
+    - key: apis:read
+      name: apis:read
+      cimdAccess: true
+    - key: apis:write
+      name: apis:write
+      cimdAccess: true
+    - key: audit-logs:read
+      name: audit-logs:read
+      cimdAccess: true
+    - key: claim-mapping-policies:read
+      name: claim-mapping-policies:read
+      cimdAccess: true
+    - key: claim-mapping-policies:write
+      name: claim-mapping-policies:write
+      cimdAccess: true
+    - key: clients:read
+      name: clients:read
+      cimdAccess: true
+    - key: clients:write
+      name: clients:write
+      cimdAccess: true
+    - key: config:read
+      name: config:read
+      cimdAccess: true
+    - key: config:write
+      name: config:write
+      cimdAccess: true
+    - key: groups:read
+      name: groups:read
+      cimdAccess: true
+    - key: groups:write
+      name: groups:write
+      cimdAccess: true
+    - key: users:invite
+      name: users:invite
+    - key: users:login-codes
+      name: users:login-codes
+    - key: users:read
+      name: users:read
+      cimdAccess: true
+    - key: users:write
+      name: users:write
+      cimdAccess: true
