@@ -1,0 +1,57 @@
+# Immich Server uses the media waypoint for its database and machine-learning
+# Services. Redis is explicitly outside ambient and is reached directly.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: immich-server-egress-default-deny
+  namespace: media
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/controller: main
+      k8s:app.kubernetes.io/instance: immich
+      k8s:app.kubernetes.io/name: server
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:app: immich-redis
+            k8s:app.kubernetes.io/name: dragonfly
+            k8s:io.kubernetes.pod.namespace: media
+            k8s:role: master
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP

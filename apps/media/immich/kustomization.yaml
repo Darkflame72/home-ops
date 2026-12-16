@@ -3,6 +3,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./server-egress.ciliumnetworkpolicy.yaml
   - ./redis-egress.ciliumnetworkpolicy.yaml
   - ./server-authorization-policy.yaml
   - ./pvc.yaml
