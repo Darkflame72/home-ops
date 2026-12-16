@@ -18,6 +18,7 @@ spec:
             notPrincipals:
               - cluster.local/ns/network/sa/envoy-external
               - cluster.local/ns/network/sa/envoy-internal
+              - cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector
       to:
         - operation:
             ports:
