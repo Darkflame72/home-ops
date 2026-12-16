@@ -1,0 +1,30 @@
+# Pi-hole's provider endpoint is configured as a literal LAN IP. ExternalDNS
+# needs only that HTTPS API and the Kubernetes API for Gateway discovery.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pihole-dns-egress-default-deny
+  namespace: network
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: pihole-dns
+      k8s:app.kubernetes.io/name: external-dns
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
+    - toCIDR:
+        - 192.168.1.2/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

@@ -61,6 +61,8 @@ Two external-dns instances keep records up to date:
 - **cloudflare-dns**: Public records in Cloudflare. Targets the Cloudflare Tunnel hostname for
   `external.darkflame.dev`.
 - **pihole-dns**: Internal records in Pi-hole, so LAN clients resolve services to `envoy-internal`.
+  Its egress is limited to the Kubernetes API and the configured Pi-hole API at `192.168.1.2:443`;
+  the provider address is a literal IP, so it has no observed DNS dependency.
 
 Records are created from `HTTPRoute` and `Gateway` annotations. Manual `DNSEndpoint` objects are used
 only for fixed records such as the tunnel CNAME.
