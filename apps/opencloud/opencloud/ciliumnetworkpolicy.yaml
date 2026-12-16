@@ -13,7 +13,7 @@ spec:
       k8s:app.kubernetes.io/instance: opencloud
   enableDefaultDeny:
     egress: true
-    ingress: false
+    ingress: true
   egress:
     - toEndpoints:
         - matchLabels:
@@ -65,4 +65,15 @@ spec:
       toPorts:
         - ports:
             - port: "443"
+              protocol: TCP
+  ingress:
+    # The only application path observed to OpenCloud is the public Envoy
+    # Gateway; internal and external callers must use that controlled route.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "9200"
               protocol: TCP
