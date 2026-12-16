@@ -38,6 +38,11 @@ encrypted backup tool.
 
 Some volumes still use VolSync-style PVC definitions while they are migrated to Kopiur.
 
+The Distribution registry at `cr.darkflame.dev` stores OCI content on the `distribution-data` block PVC;
+Kopiur snapshots it hourly and retains 24 hourly and 7 daily snapshots. Harbor remains separately
+backed up during the registry migration window. Do not remove Harbor's PVC or backup policy until the
+artifact copy has been verified against the source inventory and the new registry has passed cutover.
+
 Volumes on NFS storage are not Kopiur-managed. The NAS protects them with its own snapshots and offsite sync. Block volumes that hold configuration or secrets should always have a Kopiur policy.
 
 ## Database Backups: CloudNativePG

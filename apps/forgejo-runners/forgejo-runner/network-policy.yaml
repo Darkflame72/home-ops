@@ -41,7 +41,7 @@ spec:
     - toEntities:
         - world
     - toEndpoints:
-        # harbor.darkflame.dev resolves to the envoy-internal Gateway's LB IP
+        # harbor.darkflame.dev and cr.darkflame.dev resolve to Envoy Gateway LB IPs
         # (10.0.60.12), which is same-/24 as the cluster nodes so Cilium
         # doesn't classify it as `world`. A toCIDR rule on that IP looks like
         # the fix, but Cilium's kube-proxy-replacement DNATs Service traffic
@@ -54,7 +54,7 @@ spec:
         # envoy-internal is a shared Gateway backend for every
         # internal.darkflame.dev route (Grafana, ArgoCD, etc.), not just
         # Harbor, so an L3/L4-only rule here would open all of them to the
-        # runner. serverNames pins this to the Harbor SNI specifically —
+        # runner. serverNames pins this to the registry hostnames —
         # Cilium's embedded L7 proxy checks the TLS ClientHello without
         # terminating it.
         - matchLabels:
@@ -66,3 +66,4 @@ spec:
               protocol: TCP
           serverNames:
             - harbor.darkflame.dev
+            - cr.darkflame.dev
