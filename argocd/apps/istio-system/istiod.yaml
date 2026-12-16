@@ -18,7 +18,7 @@ spec:
       ref: repo
     - repoURL: ghcr.io/istio/release/charts
       chart: istiod
-      targetRevision: 1.30.9
+      targetRevision: 1.32.1
       helm:
         releaseName: istiod
         valueFiles:
