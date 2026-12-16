@@ -47,6 +47,8 @@ extraConfig:
   enable-gateway-api: "false"
 hubble:
   enabled: true
+  ui:
+    enabled: true
   relay:
     enabled: true
     prometheus:

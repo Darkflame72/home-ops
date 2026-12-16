@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./networks.yaml
   - ./allow-ambient-hostprobes.yaml
+  - ./hubble-httproute.yaml
