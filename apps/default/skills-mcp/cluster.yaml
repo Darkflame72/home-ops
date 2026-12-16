@@ -8,6 +8,15 @@ spec:
   instances: 2
   imageName: ghcr.io/cloudnative-pg/postgresql:18.6
   primaryUpdateStrategy: unsupervised
+  managed:
+    roles:
+      - name: otel_monitor
+        ensure: present
+        login: true
+        inRoles:
+          - pg_monitor
+        passwordSecret:
+          name: pg-monitor-secret
   # Opt out of Istio ambient capture: the mesh breaks CNPG's TLS and streaming
   # replication on 5432 (see apps/default/nextcloud/cluster.yaml).
   inheritedMetadata:
@@ -23,6 +32,10 @@ spec:
   storage:
     size: 10Gi
     storageClass: openebs-hostpath
+  postgresql:
+    parameters:
+      pg_stat_statements.max: "10000"
+      pg_stat_statements.track: all
   resources:
     requests:
       memory: "256Mi"

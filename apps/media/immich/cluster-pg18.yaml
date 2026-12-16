@@ -51,6 +51,9 @@ spec:
       owner: immich
 
   postgresql:
+    parameters:
+      pg_stat_statements.max: "10000"
+      pg_stat_statements.track: all
     shared_preload_libraries:
     - vchord.so
 

@@ -256,6 +256,18 @@ collectors:
                 username: otel_monitor
                 password: ${env:PG_MONITOR_PASSWORD}
                 collection_interval: 30s
+                connect_database: postgres
+                exclude_users: [otel_monitor]
+                events:
+                  db.server.top_query:
+                    enabled: true
+                top_query_collection:
+                  max_rows_per_query: 1000
+                  top_n_query: 50
+                  # Collect query statistics without running EXPLAIN against
+                  # application tables as the read-only monitoring role.
+                  max_explain_each_interval: 0
+                  collection_interval: 5m
                 tls:
                   insecure_skip_verify: true
         # Pocket ID's CNPG cluster revokes CONNECT on the postgres database.
@@ -272,6 +284,16 @@ collectors:
                 collection_interval: 30s
                 connect_database: pocket_id
                 databases: [pocket_id]
+                exclude_users: [otel_monitor]
+                events:
+                  db.server.top_query:
+                    enabled: true
+                top_query_collection:
+                  max_rows_per_query: 1000
+                  top_n_query: 50
+                  # Do not run EXPLAIN as the read-only monitoring role.
+                  max_explain_each_interval: 0
+                  collection_interval: 5m
                 tls:
                   insecure_skip_verify: true
         prometheus:
@@ -337,11 +359,20 @@ collectors:
             - context: datapoint
               statements:
                 - set(attributes["cluster"], "home")
+          log_statements:
+            - context: log
+              statements:
+                - set(attributes["cluster"], "home")
         # Copies the CNPG cluster name out of the -rw host (server.address) onto each datapoint or log,
         # since resource attributes are not promoted to labels in Mimir. Only the postgres pipelines use these.
         transform/pg_cluster:
           metric_statements:
             - context: datapoint
+              statements:
+                - set(attributes["cnpg_cluster"], resource.attributes["server.address"])
+                - 'replace_pattern(attributes["cnpg_cluster"], "-rw\\..*", "")'
+          log_statements:
+            - context: log
               statements:
                 - set(attributes["cnpg_cluster"], resource.attributes["server.address"])
                 - 'replace_pattern(attributes["cnpg_cluster"], "-rw\\..*", "")'
@@ -380,6 +411,12 @@ collectors:
           # listed too, or the collector fails to start.
           logs:
             processors: [memory_limiter]
+            exporters: [otlp/gateway]
+          # Query summaries are OTel log events from pg_stat_statements.
+          # Keep them on a dedicated pipeline while sharing the same gateway.
+          logs/postgres:
+            receivers: [receiver_creator/cnpg, receiver_creator/pocket_id_postgres]
+            processors: [memory_limiter, transform/pg_cluster, transform/cluster_label]
             exporters: [otlp/gateway]
           # CNPG PostgreSQL metrics, all clusters. Same cluster-level label as the rest.
           metrics/postgres:

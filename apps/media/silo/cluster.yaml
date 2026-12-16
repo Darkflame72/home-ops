@@ -34,6 +34,9 @@ spec:
   imageName: ghcr.io/cloudnative-pg/postgresql:18.6
 
   postgresql:
+    parameters:
+      pg_stat_statements.max: "10000"
+      pg_stat_statements.track: all
     # Silo's migrations need the vector extension (pgvector). It is not in the
     # base image, so it comes from CNPG's extension image volume.
     extensions:

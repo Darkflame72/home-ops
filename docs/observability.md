@@ -23,7 +23,7 @@ flowchart LR
     LLM["LLM apps (OTLP)"]
     AUDIT["Talos kube-apiserver audit logs"]
     NAS["TrueNAS"]
-    PG["CNPG PostgreSQL<br/>11 clusters, otel_monitor role"]
+    PG["CNPG PostgreSQL<br/>12 clusters, otel_monitor role"]
     ETCD["etcd (loopback on control-plane nodes)"]
     REMOTE["Remote senders<br/>otlp.darkflame.dev, bearer token"]
 
@@ -42,7 +42,7 @@ flowchart LR
     K8S -->|metrics, events| CC
     K8S -->|node + pod metrics| DC
     NAS -->|scrape| CC
-    PG -->|postgresql receiver: metrics, top queries| CC
+    PG -->|postgresql receiver: metrics and ranked query summaries| CC
     APPS -->|OTLP| DC
     LLM -->|OTLP| DC
     AUDIT -->|filelog| DC
@@ -103,10 +103,20 @@ Nothing here is per cluster. Three pieces make every CNPG cluster monitored auto
 
 - **Metrics** (`postgresql.*`, `metrics/postgres` pipeline): every CNPG cluster, every 30s. The `cnpg_cluster`
   label holds the cluster name, taken from the `server.address` resource attribute.
-- **Top queries are not collected.** The receiver's `top_query` event runs EXPLAIN on each captured query,
-  which needs grants that cannot be declared in Git: CONNECT on the `app` database and EXECUTE on some
-  privileged functions. Its `max_explain_each_interval` setting does not turn EXPLAIN off. Per-query data
-  would need a different source.
+- **Ranked query summaries** (`db.server.top_query`, `logs/postgres` pipeline): each receiver reads
+  `pg_stat_statements` every 5 minutes and emits up to 50 of the most executed normalized statements per
+  cluster. The event includes per-interval deltas such as execution time, calls, rows and block activity.
+  In Grafana Explore, filter logs by `event_name = db.server.top_query`, then sort the table by
+  `postgresql.total_exec_time` descending to find the queries consuming the most database time in that
+  interval. `cnpg_cluster` identifies the source cluster. Query text is sent to Loki under its existing
+  30-day retention; treat it as operationally sensitive even though `pg_stat_statements` normalizes
+  most literal values. The `otel_monitor` role has `pg_monitor`;
+  CNPG enables `pg_stat_statements` on every cluster, including new clusters through the Kyverno
+  defaults policy. The receiver excludes its own monitoring user.
+- **Query plans are disabled.** `max_explain_each_interval: 0` prevents the receiver from running
+  `EXPLAIN` against application tables. Query statistics do not require application-table `SELECT`
+  grants. The receiver's top-query event is separate from its optional `db.server.query_sample` event;
+  query samples remain disabled because live SQL can contain sensitive values.
 - **Traces**: the receiver does not emit traces. Query traces come from the applications' own OTLP
   instrumentation. Postgres has no tracing of its own.
 - **Query samples** (`db.server.query_sample`) are not collected. They carry literal parameter values from
