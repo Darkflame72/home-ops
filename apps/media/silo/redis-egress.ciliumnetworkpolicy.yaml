@@ -1,0 +1,19 @@
+# Silo Redis has a single Dragonfly replica, with no replication peer,
+# external upstream, or pod-initiated service dependency.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: silo-redis-egress-default-deny
+  namespace: media
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app: silo-redis
+      k8s:app.kubernetes.io/name: dragonfly
+      k8s:role: master
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egressDeny:
+    - toEntities:
+        - world
