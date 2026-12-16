@@ -26,10 +26,10 @@ flowchart TB
   is active in selected namespaces and application policies; most namespaces do not yet have a general
   default-deny policy, and existing rules still permit broad cluster-internal traffic. OpenCloud now
   has a workload-scoped default-deny policy for DNS and its observed Pocket ID and update service paths.
-  Argo Rollouts has an egress-only default-deny allowing cluster DNS and the Kubernetes API. Grafana
-  is excluded from the observability namespace's broad cluster egress allowance and permits only
-  observed DNS, telemetry backends, its collector, and the Envoy external gateway; Pocket ID retains
-  its scoped FQDN rule.
+  Argo Rollouts has default-deny ingress and egress with observed DNS, Kubernetes API, probe, metrics,
+  and internal dashboard paths. Grafana is excluded from the observability namespace's broad cluster
+  egress allowance and permits only observed DNS, telemetry backends, its collector, and the Envoy
+  external gateway; Pocket ID retains its scoped FQDN rule.
 - Public traffic only enters through the Cloudflare Tunnel to `envoy-external`. The router exposes no
   inbound ports.
 - See [Networking](networking.md) for the full path.
