@@ -84,7 +84,7 @@ Cilium is the network reachability boundary. Its L3/L4 policy applies whether or
 ambient mesh, and it is the control that blocks a workload's direct socket to an external destination.
 Current namespace-wide default-deny egress baselines cover `agents`, `observability` and `security`;
 other namespaces are not implicitly default-deny. Workload-scoped default-deny policies currently
-cover OpenCloud, Minecraft, mc-router, the echo server, Bar Assistant, Harbor's portal, exporter, core, jobservice, registry and Trivy, the SMTP relay and Argo Rollouts as well. OpenCloud allows DNS and only its observed Pocket ID,
+cover OpenCloud, Minecraft, mc-router, the echo server, Bar Assistant, Harbor's portal, exporter, core, jobservice, registry and Trivy, the SMTP relay, Silo's Meilisearch, and Argo Rollouts as well. Silo's Meilisearch has no outbound dependency: analytics are disabled, its index is local, and requests arrive from Silo. OpenCloud allows DNS and only its observed Pocket ID,
 app-catalog and update endpoints; Argo Rollouts allows DNS and Kubernetes API access, with ingress
 limited to host probes, controller metrics scrapes, and the internal dashboard gateway. The `agents`
 baseline now permits only the observed MCP, xDS, tracing, Istiod and Kubernetes API paths. The

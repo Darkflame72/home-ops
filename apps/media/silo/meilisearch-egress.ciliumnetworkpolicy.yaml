@@ -1,0 +1,18 @@
+# Meilisearch only serves the Silo application and has no outbound dependencies.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: silo-meilisearch-egress-default-deny
+  namespace: media
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/controller: meilisearch
+      k8s:app.kubernetes.io/instance: silo
+      k8s:app.kubernetes.io/name: silo
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egressDeny:
+    - toEntities:
+        - world
