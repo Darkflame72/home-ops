@@ -19,6 +19,7 @@ spec:
         runAsNonRoot: true
         runAsUser: 65534
         runAsGroup: 65534
+        fsGroup: 65534
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -55,6 +56,8 @@ spec:
             - name: auth
               mountPath: /etc/registry-auth
               readOnly: true
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: auth
           secret:
@@ -66,6 +69,9 @@ spec:
                 path: token.crt
               - key: token.key
                 path: token.key
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
 ---
 apiVersion: v1
 kind: Service
