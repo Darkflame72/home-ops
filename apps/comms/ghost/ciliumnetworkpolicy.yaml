@@ -1,0 +1,25 @@
+# Ghost's website and ActivityPub endpoints share the app pod; public traffic
+# arrives through Envoy. Database and SMTP egress remain unaffected.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ghost-ingress-default-deny
+  namespace: comms
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/controller: ghost
+      k8s:app.kubernetes.io/instance: ghost
+      k8s:app.kubernetes.io/name: ghost
+  enableDefaultDeny:
+    egress: false
+    ingress: true
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP

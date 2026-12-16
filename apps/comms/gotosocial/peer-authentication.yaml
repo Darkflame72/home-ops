@@ -1,0 +1,13 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: gotosocial-strict-mtls
+  namespace: comms
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: gotosocial
+      app.kubernetes.io/instance: gotosocial
+      app.kubernetes.io/name: gotosocial
+  mtls:
+    mode: STRICT

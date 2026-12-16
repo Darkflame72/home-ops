@@ -1,0 +1,13 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: ghost-strict-mtls
+  namespace: comms
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: ghost
+      app.kubernetes.io/instance: ghost
+      app.kubernetes.io/name: ghost
+  mtls:
+    mode: STRICT

@@ -1,0 +1,23 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: gotosocial-deny-unapproved-callers
+  namespace: comms
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: gotosocial
+      app.kubernetes.io/instance: gotosocial
+      app.kubernetes.io/name: gotosocial
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-external
+              - cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector
+      to:
+        - operation:
+            ports:
+              - "8080"
+              - "9464"
