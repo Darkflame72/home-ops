@@ -49,6 +49,7 @@ resources:
   - ./immich-client-secret.yaml
   - ./immich-client.yaml
   - ./cluster.yaml
+  - ./peer-authentication.yaml
   - ./database-monitor-permissions.yaml
   - ./objectstore.yaml
   - ./scheduled-backup.yaml

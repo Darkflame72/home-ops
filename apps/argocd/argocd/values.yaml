@@ -130,6 +130,13 @@ configs:
         - '.spec.volumeClaimTemplates[]?.status'
 
 server:
+  extensions:
+    enabled: true
+    extensionList:
+      - name: rollout-extension
+        env:
+          - name: EXTENSION_URL
+            value: https://github.com/argoproj-labs/rollout-extension/releases/download/v0.4.2/extension.tar
   podLabels:
     # Enrolls argocd-server pods in the Istio ambient mesh (HBONE mTLS from Envoy).
     # Pod-level, so the argocd namespace is not labeled. The retry policy in

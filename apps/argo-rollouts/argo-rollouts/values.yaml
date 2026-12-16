@@ -13,20 +13,4 @@ controller:
       enabled: true
 
 dashboard:
-  enabled: true
-  resources:
-    requests:
-      cpu: 10m
-      memory: 48Mi
-    limits:
-      memory: 192Mi
-  httproute:
-    enabled: true
-    annotations:
-      gatus.home-operations.com/enabled: "false"
-    parentRefs:
-      - name: envoy-internal
-        namespace: network
-        sectionName: https
-    hostnames:
-      - rollouts.darkflame.dev
+  enabled: false

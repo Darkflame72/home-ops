@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/security.istio.io/peerauthentication_v1.json
+# Require authenticated ambient mTLS on the Pocket ID server. Hubble shows
+# the Envoy external gateway and security waypoint as its mesh callers.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: pocket-id-strict-mtls
+  namespace: security
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: pocket-id
+      app.kubernetes.io/name: pocket-id
+  mtls:
+    mode: STRICT
