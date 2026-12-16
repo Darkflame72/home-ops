@@ -1,0 +1,30 @@
+# Restrict the web application pod while leaving its scheduled CLI jobs
+# untouched. User traffic enters through Envoy and Prometheus scrapes it from
+# the central collector; runtime egress remains covered by the namespace
+# policy until its external dependencies are inventoried separately.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: nextcloud-app-ingress-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/component: app
+      k8s:app.kubernetes.io/instance: nextcloud
+      k8s:app.kubernetes.io/name: nextcloud
+  enableDefaultDeny:
+    egress: false
+    ingress: true
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-external
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP

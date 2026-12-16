@@ -45,7 +45,8 @@ flowchart TB
   feeds; its HTTP endpoint requires the internal gateway or metrics collector identity. Vaultwarden
   is excluded from the security namespace's broad cluster egress allowance, with only DNS and its
   waypoint permitted directly; strict mTLS and an explicit caller deny leave the external gateway
-  as the only inbound application identity.
+  as the only inbound application identity. Nextcloud's web application has strict mTLS and a
+  workload-specific caller restriction while its scheduled CLI jobs retain their existing paths.
 - Public traffic only enters through the Cloudflare Tunnel to `envoy-external`. The router exposes no
   inbound ports.
 - See [Networking](networking.md) for the full path.

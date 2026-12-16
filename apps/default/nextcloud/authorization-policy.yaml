@@ -1,0 +1,25 @@
+# The generated default namespace policy remains for other workloads; this
+# deny rule narrows Nextcloud's caller set to its public gateway and metrics
+# collector.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: nextcloud-app-deny-unapproved-callers
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: app
+      app.kubernetes.io/instance: nextcloud
+      app.kubernetes.io/name: nextcloud
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-external
+              - cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector
+      to:
+        - operation:
+            ports:
+              - "80"
