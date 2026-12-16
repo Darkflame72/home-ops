@@ -36,8 +36,9 @@ flowchart TB
   the Minecraft backend, and the default waypoint used for its read-only Kubernetes Service watch.
   Minecraft ingress is also default-denied, its backend requires strict ambient mTLS, and its public
   map route is authorized to the external Envoy gateway identity. The echo server, BentoPDF and
-  Excalidraw have workload-scoped egress and ingress default-deny with only their external routes,
-  the echo scrape, and shared host probes allowed.
+  Excalidraw require strict ambient mTLS and workload-specific caller identities. Their Cilium
+  ingress and egress default-deny policies allow only the external routes, the echo scrape, and
+  shared host probes.
 - Public traffic only enters through the Cloudflare Tunnel to `envoy-external`. The router exposes no
   inbound ports.
 - See [Networking](networking.md) for the full path.
