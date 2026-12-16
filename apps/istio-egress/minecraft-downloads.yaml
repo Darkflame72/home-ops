@@ -13,6 +13,7 @@ spec:
     - api.modrinth.com
     - cdn.modrinth.com
     - vanillatweaks.net
+    - raw.githubusercontent.com
   exportTo:
     - games
   location: MESH_EXTERNAL

@@ -48,6 +48,7 @@ spec:
               - matchName: "api.modrinth.com"
               - matchName: "cdn.modrinth.com"
               - matchName: "vanillatweaks.net"
+              - matchName: "raw.githubusercontent.com"
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: istio-system
@@ -80,6 +81,8 @@ spec:
         - matchName: "cdn.modrinth.com.istio-egress.svc.cluster.local"
         - matchName: "vanillatweaks.net"
         - matchName: "vanillatweaks.net.istio-egress.svc.cluster.local"
+        - matchName: "raw.githubusercontent.com"
+        - matchName: "raw.githubusercontent.com.istio-egress.svc.cluster.local"
       toPorts:
         - ports:
             - port: "443"
