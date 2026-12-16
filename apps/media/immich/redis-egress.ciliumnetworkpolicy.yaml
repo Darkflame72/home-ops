@@ -1,0 +1,19 @@
+# Immich Redis is a single Dragonfly instance with no replication peer or
+# external upstream; connections originate from Immich through the waypoint.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: immich-redis-egress-default-deny
+  namespace: media
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app: immich-redis
+      k8s:app.kubernetes.io/name: dragonfly
+      k8s:role: master
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egressDeny:
+    - toEntities:
+        - world
