@@ -30,21 +30,11 @@ nextcloud:
     # fsGroup 33 lets www-data write its config and data volumes. Overriding this block drops it,
     # so it is set explicitly here.
     fsGroup: 33
-    runAsUser: 33
-    runAsGroup: 33
-    runAsNonRoot: true
     seccompProfile:
       type: RuntimeDefault
-    # Apache listens on container port 80; allow the non-root www-data UID
-    # to bind it without adding NET_BIND_SERVICE to the container.
-    sysctls:
-      - name: net.ipv4.ip_unprivileged_port_start
-        value: "0"
   # Container-level key of the nextcloud chart. Verified to change the render.
   securityContext:
     allowPrivilegeEscalation: false
-    capabilities:
-      drop: ["ALL"]
   host: cloud.darkflame.dev
   existingSecret:
     enabled: true
