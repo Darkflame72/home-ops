@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+# OpenCloud is a single-pod workload. Its server-side external dependencies
+# are the Pocket ID issuer and the upstream update/app-catalog endpoints.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: opencloud-egress-default-deny
+  namespace: opencloud
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: opencloud
+      k8s:app.kubernetes.io/instance: opencloud
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchName: id.darkflame.dev
+              - matchName: id.darkflame.dev.opencloud.svc.cluster.local
+              - matchName: id.darkflame.dev.svc.cluster.local
+              - matchName: id.darkflame.dev.cluster.local
+              - matchName: raw.githubusercontent.com
+              - matchName: raw.githubusercontent.com.opencloud.svc.cluster.local
+              - matchName: raw.githubusercontent.com.svc.cluster.local
+              - matchName: raw.githubusercontent.com.cluster.local
+              - matchName: update.opencloud.eu
+              - matchName: update.opencloud.eu.opencloud.svc.cluster.local
+              - matchName: update.opencloud.eu.svc.cluster.local
+              - matchName: update.opencloud.eu.cluster.local
+    - toFQDNs:
+        - matchName: id.darkflame.dev
+        - matchName: raw.githubusercontent.com
+        - matchName: update.opencloud.eu
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
