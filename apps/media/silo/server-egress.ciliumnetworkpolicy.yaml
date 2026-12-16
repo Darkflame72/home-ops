@@ -40,6 +40,8 @@ spec:
               - matchPattern: "*.*.*.*.*.*.cluster.local"
               - matchName: "id.darkflame.dev"
               - matchName: "raw.githubusercontent.com"
+              - matchName: "api.themoviedb.org"
+              - matchName: "api4.thetvdb.com"
     - toEndpoints:
         - matchLabels:
             k8s:gateway.networking.k8s.io/gateway-name: waypoint

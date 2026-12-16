@@ -1,0 +1,142 @@
+---
+# Silo's official catalog, Pocket ID issuer, and metadata APIs are stable TLS
+# destinations observed in the running workload.
+# Keep each host on the egress waypoint and bind access to Silo's workload SA.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-silo-plugin-catalog
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: minecraft-downloads
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/media/sa/silo
+      to:
+        - operation:
+            ports:
+              - "443"
+      when:
+        - key: connection.sni
+          values:
+            - raw.githubusercontent.com
+---
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: silo-tmdb
+  namespace: istio-egress
+spec:
+  hosts:
+    - api.themoviedb.org
+  exportTo:
+    - media
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-silo-tmdb
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: silo-tmdb
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/media/sa/silo
+      to:
+        - operation:
+            ports:
+              - "443"
+---
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: silo-tvdb
+  namespace: istio-egress
+spec:
+  hosts:
+    - api4.thetvdb.com
+  exportTo:
+    - media
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-silo-tvdb
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: silo-tvdb
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/media/sa/silo
+      to:
+        - operation:
+            ports:
+              - "443"
+---
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: silo-pocket-id
+  namespace: istio-egress
+spec:
+  hosts:
+    - id.darkflame.dev
+  exportTo:
+    - media
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-silo-pocket-id
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: silo-pocket-id
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/media/sa/silo
+      to:
+        - operation:
+            ports:
+              - "443"
