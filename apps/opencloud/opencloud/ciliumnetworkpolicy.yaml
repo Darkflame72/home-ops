@@ -51,8 +51,11 @@ spec:
               - matchName: update.opencloud.eu.cluster.local
     - toFQDNs:
         - matchName: id.darkflame.dev
+        - matchName: id.darkflame.dev.opencloud.svc.cluster.local
         - matchName: raw.githubusercontent.com
+        - matchName: raw.githubusercontent.com.opencloud.svc.cluster.local
         - matchName: update.opencloud.eu
+        - matchName: update.opencloud.eu.opencloud.svc.cluster.local
       toPorts:
         - ports:
             - port: "443"
