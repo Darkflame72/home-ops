@@ -1,0 +1,41 @@
+# Maddy relays queued mail to its configured Mailcow host over implicit TLS on
+# port 465. Both replicas use the same exact FQDN; inbound callers continue to
+# use the existing SMTP LoadBalancer while their paths are mapped.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: smtp-relay-egress-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/controller: smtp-relay
+      k8s:app.kubernetes.io/instance: smtp-relay
+      k8s:app.kubernetes.io/name: smtp-relay
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: mail.darkflame.dev
+              - matchName: mail.darkflame.dev.default.svc.cluster.local
+              - matchName: mail.darkflame.dev.svc.cluster.local
+              - matchName: mail.darkflame.dev.cluster.local
+    - toFQDNs:
+        - matchName: mail.darkflame.dev
+        - matchName: mail.darkflame.dev.default.svc.cluster.local
+        - matchName: mail.darkflame.dev.svc.cluster.local
+        - matchName: mail.darkflame.dev.cluster.local
+      toPorts:
+        - ports:
+            - port: "465"
+              protocol: TCP
