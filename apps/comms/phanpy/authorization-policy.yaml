@@ -1,0 +1,23 @@
+# The Phanpy Service is bound to the comms waypoint. Only the external gateway
+# reaches this public browser application; API calls to ActivityPub instances
+# are made by users' browsers and do not require pod egress.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: phanpy-allow-external-gateway
+  namespace: comms
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: phanpy
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports:
+              - "80"
