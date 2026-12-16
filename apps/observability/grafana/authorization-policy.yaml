@@ -1,0 +1,25 @@
+---
+# Limit Grafana's HTTP API to its published gateway, operator, telemetry
+# scraper, and configured Grafana MCP client.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: grafana-deny-unapproved-callers
+  namespace: observability
+spec:
+  selector:
+    matchLabels:
+      app: grafana
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-external
+              - cluster.local/ns/observability/sa/grafana-operator
+              - cluster.local/ns/observability/sa/opentelemetry-kube-stack-daemon-collector
+              - cluster.local/ns/observability/sa/grafana-mcp
+      to:
+        - operation:
+            ports:
+              - "3000"

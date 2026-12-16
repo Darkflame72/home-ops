@@ -6,6 +6,8 @@ resources:
   - ./external-secret.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./egress-default-deny.ciliumnetworkpolicy.yaml
+  - ./peer-authentication.yaml
+  - ./authorization-policy.yaml
   - ./folders.yaml
   - ./apm-dashboard.yaml
   - ./tempo-dashboards.yaml

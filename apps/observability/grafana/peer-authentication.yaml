@@ -1,0 +1,14 @@
+---
+# Grafana accepts requests from identified gateways and internal service
+# callers; require ambient mTLS on its workload endpoint.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: grafana-strict-mtls
+  namespace: observability
+spec:
+  selector:
+    matchLabels:
+      app: grafana
+  mtls:
+    mode: STRICT

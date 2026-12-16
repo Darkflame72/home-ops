@@ -87,11 +87,11 @@ other namespaces are not implicitly default-deny. Workload-scoped default-deny p
 cover OpenCloud, Minecraft, mc-router, the echo server and Argo Rollouts as well. OpenCloud allows DNS and only its observed Pocket ID,
 app-catalog and update endpoints; Argo Rollouts allows DNS and Kubernetes API access, with ingress
 limited to host probes, controller metrics scrapes, and the internal dashboard gateway. The `agents`
-baseline now permits only the observed MCP, xDS, tracing, Istiod and Kubernetes API paths; the
-`observability` and `security` baselines still allow broad cluster-internal traffic while external
-exceptions are attached to workload selectors. Ingress remains selective rather than default-deny
-cluster-wide. The cluster-wide ambient host-probe policy preserves kubelet probes when default-deny
-policies apply.
+baseline now permits only the observed MCP, xDS, tracing, Istiod and Kubernetes API paths. The
+`security` baseline allows same-namespace service traffic and explicit cross-namespace
+dependencies; `observability` retains its broad cluster-internal allowance while scrape targets are
+mapped. Ingress remains selective rather than default-deny cluster-wide. The cluster-wide ambient
+host-probe policy preserves kubelet probes when default-deny policies apply.
 
 The observability baseline now limits DNS to cluster-local names; public lookups are allowed only
 by the Gatus, Grafana, Kiali and Grafana Operator workload policies that need them. Recent Hubble
@@ -109,6 +109,7 @@ which endpoints can open the external connection. A `ServiceEntry` alone is not 
 |---|---|---|
 | Discord notifications and bot connections from Gatus, Mimir, Redbot, and Minecraft | `ServiceEntry` routes Discord API and Gateway traffic through the egress waypoint; `AuthorizationPolicy` limits callers to those four service accounts and port 443. Minecraft uses strict ambient mTLS; its map route authorizes only `envoy-external`, while the game backend accepts the `games` namespace identity. | Namespace policies block direct egress for Gatus and Mimir. Redbot and Minecraft workload policies permit Discord only through ambient waypoints, so direct Internet sockets are dropped. Minecraft also has a direct HTTPS exception for `sessionserver.mojang.com` to support online-mode player authentication. Its Cilium ingress default-deny permits only ambient connections from `mc-router` and `envoy-external`. `mc-router` egress allows DNS, the Minecraft backend, and the default waypoint used for its Kubernetes Service watch. The egress waypoint allows only DNS and Discord HTTPS. |
 | Agentgateway to Grafana MCP | An `AuthorizationPolicy` on Grafana MCP allows only the `agentgateway-proxy` service account on port 8000. | The agents baseline allows the observed Grafana HBONE path on 15008 and the Argo CD MCP service on 3001; no general cluster entity is permitted. |
+| Grafana | Public dashboard using Pocket ID OIDC, with Loki, Mimir, Tempo, Grafana MCP, and operator integrations. | Ingress is default-denied to the external gateway, Grafana operator, daemon collector, and Grafana MCP over HBONE. Strict ambient mTLS and a workload-scoped caller deny policy require those service identities. Existing egress remains default-denied with explicit Loki/Mimir/Tempo, telemetry, gateway, and Pocket ID paths. |
 | Agentgateway to Argo CD MCP | Argo CD MCP is enrolled in ambient; an `AuthorizationPolicy` allows only the `agentgateway-proxy` service account on port 3001. | The agents baseline allows this MCP service path. The MCP's own Cilium egress policy allows DNS and only the Argo CD server endpoint. |
 | Gatus external checks | No egress waypoint; internal `darkflame.dev` checks use a `ServiceEntry` to reach `envoy-internal`. | Gatus's workload policy allows the monitored HTTPS names and explicit ICMP targets. |
 | Agentgateway LLM providers | The controller's xDS Service is excluded from waypoint routing because the raw gRPC+TLS stream fails through L7 protocol handling. Provider calls do not use the shared external egress waypoint. | The `agents` namespace default-deny allows provider HTTPS only from the agentgateway proxy, with DNS limited to internal services and configured provider names. |
