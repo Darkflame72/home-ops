@@ -1,0 +1,46 @@
+---
+# Both Services are routed through the default ambient waypoint. Cilium also
+# limits direct pod ingress to envoy-internal; enforce the same caller identity
+# at the waypoint for the API, Meilisearch, and frontend Services.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: bar-assistant-backend-deny-unapproved-callers
+  namespace: default
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: bar-assistant-backend
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-internal
+      to:
+        - operation:
+            ports:
+              - "8080"
+              - "7700"
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: bar-assistant-frontend-deny-unapproved-callers
+  namespace: default
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: bar-assistant-frontend
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-internal
+      to:
+        - operation:
+            ports:
+              - "8080"

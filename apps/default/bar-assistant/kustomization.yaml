@@ -8,4 +8,6 @@ resources:
   - ./pvc.yaml
   - ./redis.yaml
   - ./redis-egress.ciliumnetworkpolicy.yaml
+  - ./peer-authentication.yaml
+  - ./authorization-policy.yaml
   - ./kopiur.yaml
