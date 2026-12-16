@@ -35,9 +35,9 @@ flowchart TB
   Mojang session-service exception for online-mode authentication. `mc-router` can reach only DNS,
   the Minecraft backend, and the default waypoint used for its read-only Kubernetes Service watch.
   Minecraft ingress is also default-denied, its backend requires strict ambient mTLS, and its public
-  map route is authorized to the external Envoy gateway identity. The echo server and BentoPDF have
-  workload-scoped egress and ingress default-deny with only their external routes, the echo scrape,
-  and shared host probes allowed.
+  map route is authorized to the external Envoy gateway identity. The echo server, BentoPDF and
+  Excalidraw have workload-scoped egress and ingress default-deny with only their external routes,
+  the echo scrape, and shared host probes allowed.
 - Public traffic only enters through the Cloudflare Tunnel to `envoy-external`. The router exposes no
   inbound ports.
 - See [Networking](networking.md) for the full path.
