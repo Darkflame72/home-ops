@@ -1,0 +1,19 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: skills-mcp-allowed-callers
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: skills-mcp
+      app.kubernetes.io/name: skills-mcp
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/network/sa/envoy-internal
+      to:
+        - operation:
+            ports:
+              - "8080"

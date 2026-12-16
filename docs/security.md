@@ -38,7 +38,9 @@ flowchart TB
   map route is authorized to the external Envoy gateway identity. The echo server, BentoPDF and
   Excalidraw require strict ambient mTLS and workload-specific caller identities. Their Cilium
   ingress and egress default-deny policies allow only the external routes, the echo scrape, and
-  shared host probes.
+  shared host probes. Skills MCP and the DMARC viewer now have workload-scoped default-deny
+  boundaries and strict ambient mTLS; Skills MCP admits only the internal gateway identity, and
+  the DMARC viewer permits only the off-cluster IMAP TLS endpoint.
 - Public traffic only enters through the Cloudflare Tunnel to `envoy-external`. The router exposes no
   inbound ports.
 - See [Networking](networking.md) for the full path.

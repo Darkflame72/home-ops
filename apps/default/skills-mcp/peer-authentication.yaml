@@ -1,0 +1,12 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: skills-mcp-strict-mtls
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: skills-mcp
+      app.kubernetes.io/name: skills-mcp
+  mtls:
+    mode: STRICT

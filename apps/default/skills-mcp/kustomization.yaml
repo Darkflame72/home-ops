@@ -5,6 +5,9 @@ resources:
   - ./cluster.yaml
   - ./external-secret.yaml
   - ./instrumentation.yaml
+  - ./ciliumnetworkpolicy.yaml
+  - ./authorization-policy.yaml
+  - ./peer-authentication.yaml
 configMapGenerator:
   - name: skills-mcp-rook-ceph-upgrade
     files:
