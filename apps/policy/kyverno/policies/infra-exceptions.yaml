@@ -23,8 +23,8 @@ spec:
   matchConditions:
     - name: cnpg-barman-plugin-sidecar
       expression: >-
-        object.metadata.labels['app.kubernetes.io/managed-by'].orValue('') == 'cloudnative-pg' &&
-        object.metadata.labels['cnpg.io/cluster'].orValue('') != '' &&
+        object.metadata.?labels['app.kubernetes.io/managed-by'].orValue('') == 'cloudnative-pg' &&
+        object.metadata.?labels['cnpg.io/cluster'].orValue('') != '' &&
         object.spec.?initContainers.orValue([]).exists(c, c.name == 'plugin-barman-cloud')
 
 ---
@@ -91,7 +91,7 @@ spec:
     - name: exact-app-template-instances
       expression: >-
         object.metadata.namespace == 'comms' &&
-        object.metadata.labels['app.kubernetes.io/instance'].orValue('') in ['phanpy', 'redbot']
+        object.metadata.?labels['app.kubernetes.io/instance'].orValue('') in ['phanpy', 'redbot']
 
 ---
 apiVersion: policies.kyverno.io/v1
