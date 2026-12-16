@@ -11,6 +11,8 @@ resources:
   - ./kopiur.yaml
   - ./serviceentry.yaml
   - ./ciliumnetworkpolicy.yaml
+  - ./peer-authentication.yaml
+  - ./authorization-policy.yaml
 configMapGenerator:
   - name: gatus-configmap
     files:

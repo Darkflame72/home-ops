@@ -113,7 +113,6 @@ spec:
         - fields:
             - type: EchoRequest
               family: IPv4
-
 ---
 # Gatus checks use the ambient waypoint for external notifications, the
 # internal Envoy Gateway for cluster routes, its PostgreSQL primary for history,
@@ -132,7 +131,7 @@ spec:
       k8s:app.kubernetes.io/name: gatus
   enableDefaultDeny:
     egress: true
-    ingress: false
+    ingress: true
   egress:
     - toEndpoints:
         - matchLabels:
@@ -209,6 +208,18 @@ spec:
         - fields:
             - type: EchoRequest
               family: IPv4
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-external
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
 
 ---
 # Grafana Operator downloads dashboards referenced by GrafanaDashboard CRs.

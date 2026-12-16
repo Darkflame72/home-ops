@@ -1,0 +1,24 @@
+---
+# Route browser access through the external Envoy gateway's service identity.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: gatus-deny-unapproved-callers
+  namespace: observability
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: gatus
+      app.kubernetes.io/instance: gatus
+      app.kubernetes.io/name: gatus
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-external
+              - cluster.local/ns/network/sa/envoy-internal
+      to:
+        - operation:
+            ports:
+              - "80"

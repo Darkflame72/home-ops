@@ -1,0 +1,16 @@
+---
+# Gatus accepts browser traffic only through the external Envoy gateway.
+# Require ambient mTLS so callers carry an authenticated workload identity.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: gatus-strict-mtls
+  namespace: observability
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: gatus
+      app.kubernetes.io/instance: gatus
+      app.kubernetes.io/name: gatus
+  mtls:
+    mode: STRICT
