@@ -10,6 +10,7 @@ resources:
   - ./authorization-policy.yaml
   - ./folders.yaml
   - ./apm-dashboard.yaml
+  - ./distribution-dashboard.yaml
   - ./tempo-dashboards.yaml
   - ./grafana.yaml
   - ./httproute.yaml

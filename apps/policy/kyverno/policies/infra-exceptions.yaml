@@ -8,50 +8,6 @@
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
-  name: cnpg-barman-plugin-resources
-  namespace: policy
-  annotations:
-    policies.kyverno.io/description: >-
-      CloudNativePG's Barman Cloud plugin injects plugin-barman-cloud as a
-      sidecar, but the installed Cluster CRD has no plugin resources field.
-      The other containers in these Pods meet the resource policy; this
-      exception is limited to CNPG Pods that contain that sidecar.
-spec:
-  policyRefs:
-    - name: require-requests-limits
-      kind: ValidatingPolicy
-  matchConditions:
-    - name: cnpg-barman-plugin-sidecar
-      expression: >-
-        object.metadata.namespace in
-          ['comms', 'default', 'media', 'observability', 'security'] &&
-        object.spec.containers.exists(c, c.name == 'plugin-barman-cloud')
-
----
-apiVersion: policies.kyverno.io/v1
-kind: PolicyException
-metadata:
-  name: authentik-plaintext-check-resources
-  namespace: policy
-  annotations:
-    policies.kyverno.io/description: >-
-      This completed one-off plaintext probe Pod is a standalone leftover
-      with no controller manifest to update. Scope the resource exception to
-      that exact Pod name only.
-spec:
-  policyRefs:
-    - name: require-requests-limits
-      kind: ValidatingPolicy
-  matchConditions:
-    - name: exact-probe-pod
-      expression: >-
-        object.metadata.namespace == 'arc-systems' &&
-        object.metadata.name == 'authentik-plaintext-check'
-
----
-apiVersion: policies.kyverno.io/v1
-kind: PolicyException
-metadata:
   name: rook-ceph-run-as-root
   namespace: policy
   annotations:

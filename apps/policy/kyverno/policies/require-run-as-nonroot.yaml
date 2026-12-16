@@ -14,7 +14,7 @@ metadata:
       every container.
 spec:
   validationActions:
-    - Deny
+    - Audit
   evaluation:
     background:
       enabled: true

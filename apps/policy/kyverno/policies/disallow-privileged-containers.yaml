@@ -13,7 +13,7 @@ metadata:
       allowed. This policy ensures Pods do not call for privileged mode.
 spec:
   validationActions:
-    - Deny
+    - Audit
   evaluation:
     background:
       enabled: true

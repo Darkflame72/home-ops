@@ -55,12 +55,6 @@ server:
     minAvailable: 1
   securityContext:
     runAsNonRoot: true
-    seccompProfile:
-      type: RuntimeDefault
-  containerSecurityContext:
-    allowPrivilegeEscalation: false
-    capabilities:
-      drop: ["ALL"]
   resources:
     requests:
       cpu: 30m
@@ -85,12 +79,6 @@ worker:
   replicas: 2
   securityContext:
     runAsNonRoot: true
-    seccompProfile:
-      type: RuntimeDefault
-  containerSecurityContext:
-    allowPrivilegeEscalation: false
-    capabilities:
-      drop: ["ALL"]
   resources:
     requests:
       cpu: 125m

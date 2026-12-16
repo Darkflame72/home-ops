@@ -15,9 +15,6 @@ spec:
   podMetadata:
     labels:
       istio.io/dataplane-mode: none
-  podSecurityContext:
-    seccompProfile:
-      type: RuntimeDefault
   env:
     - name: MAX_MEMORY
       valueFrom:

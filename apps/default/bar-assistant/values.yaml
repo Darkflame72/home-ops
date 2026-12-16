@@ -34,9 +34,6 @@ controllers:
           # refuses to start with CreateContainerConfigError.
           runAsNonRoot: true
           runAsUser: 33
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
         resources:
           requests:
             cpu: 10m
@@ -56,10 +53,6 @@ controllers:
                 key: meili-master-key
           MEILI_NO_ANALYTICS: true
           MEILI_UPGRADE_DB: true
-        securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
         resources:
           requests:
             cpu: 10m
@@ -81,9 +74,6 @@ controllers:
           # refuses to start with CreateContainerConfigError.
           runAsNonRoot: true
           runAsUser: 33
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
         resources:
           requests:
             cpu: 10m

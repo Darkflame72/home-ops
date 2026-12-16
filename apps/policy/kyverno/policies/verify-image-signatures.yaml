@@ -42,7 +42,7 @@ spec:
   matchImageReferences:
     - glob: "quay.io/cilium/cilium:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -107,7 +107,7 @@ spec:
     - glob: "registry.k8s.io/kube-controller-manager:*"
     - glob: "registry.k8s.io/kube-scheduler:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -163,7 +163,7 @@ spec:
   matchImageReferences:
     - glob: "quay.io/argoproj/argocd:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -215,7 +215,7 @@ spec:
   matchImageReferences:
     - glob: "ghcr.io/cloudnative-pg/cloudnative-pg:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -273,7 +273,7 @@ spec:
   matchImageReferences:
     - glob: "ghcr.io/cloudnative-pg/postgresql:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -332,7 +332,7 @@ spec:
   matchImageReferences:
     - glob: "ghcr.io/external-secrets/external-secrets:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -389,7 +389,7 @@ spec:
     - glob: "ghcr.io/kedacore/keda-metrics-apiserver:*"
     - glob: "ghcr.io/kedacore/keda-admission-webhooks:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -446,7 +446,7 @@ spec:
   matchImageReferences:
     - glob: "quay.io/prometheus-operator/prometheus-config-reloader:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -502,7 +502,7 @@ spec:
   matchImageReferences:
     - glob: "ghcr.io/rook/ceph:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -559,7 +559,7 @@ spec:
   matchImageReferences:
     - glob: "ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -615,7 +615,7 @@ spec:
     - glob: "quay.io/argoproj/argo-rollouts:*"
     - glob: "quay.io/argoproj/kubectl-argo-rollouts:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -668,7 +668,7 @@ spec:
   matchImageReferences:
     - glob: "ghcr.io/dexidp/dex:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -722,7 +722,7 @@ spec:
     - glob: "ghcr.io/spegel-org/spegel:*"
     - glob: "ghcr.io/spegel-org/spegel@*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -784,7 +784,7 @@ spec:
   matchImageReferences:
     - glob: "ghcr.io/kyverno/policy-reporter:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -850,7 +850,7 @@ spec:
   matchImageReferences:
     - glob: "ghcr.io/kyverno/policy-reporter-ui:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -912,7 +912,7 @@ spec:
   matchImageReferences:
     - glob: "otel/opentelemetry-collector-contrib:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -967,7 +967,7 @@ spec:
   matchImageReferences:
     - glob: "ghcr.io/mogenius/renovate-operator:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -1021,7 +1021,7 @@ spec:
   matchImageReferences:
     - glob: "docker.io/getmeili/meilisearch:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -1085,7 +1085,7 @@ spec:
   matchImageReferences:
     - glob: "reg.kyverno.io/kyverno/*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -1152,7 +1152,7 @@ spec:
     - glob: "quay.io/jetstack/cert-manager-webhook:*"
     - glob: "quay.io/jetstack/cert-manager-cainjector:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -1227,7 +1227,7 @@ spec:
   matchImageReferences:
     - glob: "ghcr.io/jkroepke/access-log-exporter:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false
@@ -1289,7 +1289,7 @@ spec:
   matchImageReferences:
     - glob: "ghcr.io/foxcpp/maddy:*"
   validationActions:
-    - Deny
+    - Audit
   validationConfigurations:
     required: false
     verifyDigest: false

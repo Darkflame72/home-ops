@@ -182,13 +182,6 @@ provider are retired. Harbor is verified with Pocket ID and its Authentik applic
 retired. Infisical still retains old client secrets for rollback; the unused secrets are no longer
 synchronized into the Authentik or app workloads.
 
-The replacement registry at `cr.darkflame.dev` uses CNCF Distribution's bearer-token authentication
-flow. The `distribution-auth` ExternalSecret supplies the signing certificate and bcrypt hashes for
-two robot accounts: `ci-push` can push and pull, and `kube-pull` can only pull. The auth service denies
-access by default. Workloads use a namespace-local `distribution-kube-pull` image pull secret. CI
-uses the `ci-push` credential from Infisical in its own secret store. See [Secrets](secrets.md) for
-the required Infisical entries.
-
 ## Service Mesh: Istio Ambient
 
 Istio runs in ambient mode, with the control plane in `istio-system` (istiod, ztunnel and istio-cni).

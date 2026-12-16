@@ -14,11 +14,6 @@ controllers:
         envFrom:
           - secretRef:
               name: redbot-secret
-        securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
-            add: ["SETUID", "SETGID"]
         resources:
           requests:
             cpu: 10m

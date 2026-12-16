@@ -1,27 +1,5 @@
 # Secrets Management
 
-## Distribution Registry
-
-`cr.darkflame.dev` reads its registry and robot credentials from the Infisical `/distribution`
-folder. Provision these entries before syncing the Distribution Argo CD Application:
-
-| Secret | Value |
-|---|---|
-| `ci-push-password` | Strong CI robot password. |
-| `ci-push-password-hash` | BCrypt hash for the same CI robot password (the hash portion of `htpasswd -nB ci-push`). |
-| `kube-pull-password` | Strong pull-only robot password. |
-| `kube-pull-password-hash` | BCrypt hash for that password (the hash portion of `htpasswd -nB kube-pull`). |
-| `token-signing-certificate` | PEM certificate corresponding to the signing private key. |
-| `token-signing-private-key` | PEM private key for bearer tokens. |
-| `http-secret` | Random, stable secret for Distribution's upload state. |
-
-The values must be generated and saved through Infisical; no credentials or key material belong in
-Git. The `distribution-kube-pull` ExternalSecret creates a Docker config secret in `default`. Copy
-the same ExternalSecret into any other namespace that needs to pull private images, or configure that
-namespace's own `imagePullSecrets` secret from the pull-only credential. Use `ci-push-password` in
-the CI system's own secret store for pushes; Kubernetes Secrets are not readable across namespaces
-or automatically exposed to CI jobs.
-
 Secrets never go into Git in plain text. There are two mechanisms:
 
 - **Infisical + External Secrets Operator** for application secrets inside the cluster.

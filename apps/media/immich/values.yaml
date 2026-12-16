@@ -16,10 +16,6 @@ controllers:
         image:
           # renovate: datasource=github-releases depName=immich-app/immich
           tag: v3.4.2
-        securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
         env:
           REDIS_HOSTNAME: immich-redis.media.svc.cluster.local
           REDIS_PORT: "6379"
@@ -38,10 +34,6 @@ machine-learning:
       strategy: Recreate
       containers:
         main:
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: ["ALL"]
           resources:
             requests:
               cpu: 100m
@@ -64,10 +56,6 @@ server:
       strategy: Recreate
       containers:
         main:
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: ["ALL"]
           resources:
             requests:
               cpu: 250m
@@ -89,7 +77,3 @@ server:
         - name: envoy-external
           namespace: network
           sectionName: https
-defaultPodOptions:
-  securityContext:
-    seccompProfile:
-      type: RuntimeDefault
