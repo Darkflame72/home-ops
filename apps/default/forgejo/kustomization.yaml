@@ -10,6 +10,7 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./egress-default-deny.ciliumnetworkpolicy.yaml
   - ./redis-egress.ciliumnetworkpolicy.yaml
+  - ./postgres-egress.ciliumnetworkpolicy.yaml
   - ./anubis-authorization-policy.yaml
   - ./anubis-peer-authentication.yaml
   - ./redis.yaml
