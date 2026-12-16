@@ -436,6 +436,7 @@ collectors:
                 enforcement_policy:
                   min_time: 10s
                   permit_without_stream: true
+            http: {}
         # Keep the standard annotation-based pod scrape, excluding the
         # Target Allocator whose advertised :8888 port has no listener.
         prometheus/pod_annotations:
