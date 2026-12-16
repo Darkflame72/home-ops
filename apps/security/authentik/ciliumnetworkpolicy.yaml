@@ -38,6 +38,12 @@ spec:
               - matchPattern: "*.*.*.*.*.*.cluster.local"
               - matchName: "chatgpt.com"
               - matchName: "chatgpt.com.security.svc.cluster.local"
+              # Pocket ID logo downloads use these public sources. The resolver
+              # tries the security namespace search suffix before the bare name.
+              - matchName: "cdn.jsdelivr.net"
+              - matchName: "cdn.jsdelivr.net.security.svc.cluster.local"
+              - matchName: "raw.githubusercontent.com"
+              - matchName: "raw.githubusercontent.com.security.svc.cluster.local"
     - toEntities:
         - cluster
         - kube-apiserver

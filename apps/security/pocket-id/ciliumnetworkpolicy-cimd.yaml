@@ -19,7 +19,9 @@ spec:
         - matchName: chatgpt.com.security.svc.cluster.local
         # Public client-logo assets used by the Pocket ID clients.
         - matchName: cdn.jsdelivr.net
+        - matchName: cdn.jsdelivr.net.security.svc.cluster.local
         - matchName: raw.githubusercontent.com
+        - matchName: raw.githubusercontent.com.security.svc.cluster.local
       toPorts:
         - ports:
             - port: "443"
