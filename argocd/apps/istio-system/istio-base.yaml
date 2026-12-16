@@ -12,7 +12,7 @@ metadata:
 spec:
   project: home-ops
   sources:
-    - repoURL: gcr.io/istio-release/charts
+    - repoURL: ghcr.io/istio/release/charts
       chart: base
       targetRevision: 1.30.9
       helm:

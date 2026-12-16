@@ -15,7 +15,7 @@ spec:
   sourceRepos:
     - code.forgejo.org/forgejo-helm
     - cr.agentgateway.dev/charts
-    - gcr.io/istio-release/charts
+    - ghcr.io/istio/release/charts
     - ghcr.io/actions/actions-runner-controller-charts
     - ghcr.io/aclerici38/charts
     - ghcr.io/argoproj/argo-helm

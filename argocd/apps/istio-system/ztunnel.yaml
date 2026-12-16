@@ -16,7 +16,7 @@ spec:
       path: apps/istio-system/ztunnel
       targetRevision: main
       ref: repo
-    - repoURL: gcr.io/istio-release/charts
+    - repoURL: ghcr.io/istio/release/charts
       chart: ztunnel
       targetRevision: 1.30.9
       helm:
