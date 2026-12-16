@@ -21,6 +21,7 @@ spec:
         name: skills-mcp-local
       delegatedPermissions:
         - skills:read
+        - skills:write
   secret:
     enabled: false
   tokenSigningAlg: ES384
