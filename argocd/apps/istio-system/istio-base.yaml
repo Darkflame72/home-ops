@@ -14,7 +14,7 @@ spec:
   sources:
     - repoURL: ghcr.io/istio/release/charts
       chart: base
-      targetRevision: 1.30.9
+      targetRevision: 1.32.1
       helm:
         releaseName: istio-base
   destination:
