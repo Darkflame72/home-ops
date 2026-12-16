@@ -14,6 +14,7 @@ spec:
     - cdn.modrinth.com
     - vanillatweaks.net
     - raw.githubusercontent.com
+    - discovery.minecraftservices.com
   exportTo:
     - games
     - media
