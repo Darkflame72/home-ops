@@ -36,6 +36,8 @@ pocket-id-instance:
       env:
         - name: HOME_PAGE_URL
           value: /settings/apps
+        - name: EMAILS_VERIFIED
+          value: "true"
       # CIMD is limited to Codex's issuer-bound, stable client metadata document.
       enabledFeatures:
         - apiKeys

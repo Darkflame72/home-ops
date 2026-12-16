@@ -99,6 +99,8 @@ resources. The operator is community-maintained and must be version-pinned and r
   have been checked.
 - Pocket ID v3.1.0 and operator chart 1.1.0 are pinned in Git. Pocket ID uses the existing CNPG and
   Barman backup path; its database, uploads and stable encryption key must be recoverable together.
+- Pocket ID treats new email addresses as verified (`EMAILS_VERIFIED=true`); SMTP remains available
+  for other messages, but sign-in does not depend on email verification.
 - The encryption key is sourced from Infisical at `/pocket-id/encryption-key`. Provision that value
   before the first Argo CD sync and preserve it across restores.
 - The initial Pocket ID operator configuration intentionally contains no managed users, groups or
