@@ -84,7 +84,7 @@ Cilium is the network reachability boundary. Its L3/L4 policy applies whether or
 ambient mesh, and it is the control that blocks a workload's direct socket to an external destination.
 Current namespace-wide default-deny egress baselines cover `agents`, `observability` and `security`;
 other namespaces are not implicitly default-deny. Workload-scoped default-deny policies currently
-cover OpenCloud and Argo Rollouts as well. OpenCloud allows DNS and only its observed Pocket ID,
+cover OpenCloud, Minecraft and Argo Rollouts as well. OpenCloud allows DNS and only its observed Pocket ID,
 app-catalog and update endpoints; Argo Rollouts allows DNS and Kubernetes API access, with ingress
 limited to host probes, controller metrics scrapes, and the internal dashboard gateway. The `agents`
 baseline now permits only the observed MCP, xDS, tracing, Istiod and Kubernetes API paths; the
@@ -107,7 +107,7 @@ which endpoints can open the external connection. A `ServiceEntry` alone is not 
 
 | Egress path | Istio responsibility | Cilium responsibility |
 |---|---|---|
-| Discord notifications and bot connections from Gatus, Mimir, Redbot, and Minecraft | `ServiceEntry` routes Discord API and Gateway traffic through the egress waypoint; `AuthorizationPolicy` limits callers to those four service accounts and port 443. | Namespace policies block direct egress for Gatus and Mimir. Redbot’s workload policy permits DNS and HBONE to ambient waypoints only, so direct Internet sockets are dropped. Minecraft is not default-denied yet; its direct egress still needs a dependency review. The egress waypoint allows only DNS and Discord HTTPS. |
+| Discord notifications and bot connections from Gatus, Mimir, Redbot, and Minecraft | `ServiceEntry` routes Discord API and Gateway traffic through the egress waypoint; `AuthorizationPolicy` limits callers to those four service accounts and port 443. | Namespace policies block direct egress for Gatus and Mimir. Redbot and Minecraft workload policies permit Discord only through ambient waypoints, so direct Internet sockets are dropped. Minecraft also has a direct HTTPS exception for `sessionserver.mojang.com` to support online-mode player authentication. The egress waypoint allows only DNS and Discord HTTPS. |
 | Agentgateway to Grafana MCP | An `AuthorizationPolicy` on Grafana MCP allows only the `agentgateway-proxy` service account on port 8000. | The agents baseline allows the observed Grafana HBONE path on 15008 and the Argo CD MCP service on 3001; no general cluster entity is permitted. |
 | Agentgateway to Argo CD MCP | Argo CD MCP is enrolled in ambient; an `AuthorizationPolicy` allows only the `agentgateway-proxy` service account on port 3001. | The agents baseline allows this MCP service path. The MCP's own Cilium egress policy allows DNS and only the Argo CD server endpoint. |
 | Gatus external checks | No egress waypoint; internal `darkflame.dev` checks use a `ServiceEntry` to reach `envoy-internal`. | Gatus's workload policy allows the monitored HTTPS names and explicit ICMP targets. |
