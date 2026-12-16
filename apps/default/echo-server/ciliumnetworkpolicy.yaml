@@ -12,5 +12,21 @@ spec:
       k8s:app.kubernetes.io/name: echo-server
   enableDefaultDeny:
     egress: true
-    ingress: false
-  egress: []
+    ingress: true
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
