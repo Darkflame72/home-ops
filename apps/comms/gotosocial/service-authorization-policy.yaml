@@ -1,0 +1,23 @@
+# Browser and federation requests traverse the GoToSocial Service waypoint.
+# The metrics listener is scraped directly from the pod, so its workload
+# selector policy remains in place separately.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: gotosocial-service-deny-unapproved-callers
+  namespace: comms
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: gotosocial
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports:
+              - "8080"
