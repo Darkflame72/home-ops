@@ -4,9 +4,10 @@ metadata:
   name: anubis-forgejo-deny-unapproved-callers
   namespace: default
 spec:
-  selector:
-    matchLabels:
-      app: anubis-forgejo
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: anubis-forgejo
   action: DENY
   rules:
     - from:
