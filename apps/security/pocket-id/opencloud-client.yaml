@@ -17,8 +17,9 @@ spec:
     - oc://ios.opencloud.eu
   launchUrl: https://opencloud.darkflame.dev
   logo:
-    logoUrl: https://raw.githubusercontent.com/opencloud-eu/opencloud/main/services/web/assets/themes/opencloud/assets/logo-petrol.svg
-    darkLogoUrl: https://raw.githubusercontent.com/opencloud-eu/opencloud/main/services/web/assets/themes/opencloud/assets/logo-lilac.svg
+    # Icon-only variants from selfh.st/icons (CC BY 4.0).
+    logoUrl: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/opencloud-dark.svg
+    darkLogoUrl: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/opencloud-light.svg
   isPublic: true
   pkceEnabled: true
   accessTokenDurationMinutes: 5

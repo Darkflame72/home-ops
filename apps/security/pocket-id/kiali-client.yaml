@@ -11,8 +11,8 @@ spec:
     - https://kiali.darkflame.dev/kiali
   launchUrl: https://kiali.darkflame.dev/kiali
   logo:
-    logoUrl: https://raw.githubusercontent.com/kiali/kiali/master/frontend/src/assets/img/kiali/logo-lightbkg.svg
-    darkLogoUrl: https://raw.githubusercontent.com/kiali/kiali/master/frontend/src/assets/img/kiali/logo-darkbkg.svg
+    logoUrl: https://raw.githubusercontent.com/Darkflame72/home-ops/main/apps/security/pocket-id/assets/kiali-icon-light.svg
+    darkLogoUrl: https://raw.githubusercontent.com/Darkflame72/home-ops/main/apps/security/pocket-id/assets/kiali-icon-dark.svg
   isPublic: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5
