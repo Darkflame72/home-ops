@@ -6,8 +6,9 @@ metadata:
   name: security-egress-default-deny
   namespace: security
 spec:
-  # Vaultwarden and Authentik have workload-specific observed egress
-  # boundaries. Exclude them from this namespace-wide cluster allowance.
+  # Workload egress for the identity servers is isolated in dedicated
+  # policies. This baseline covers the remaining CNPG, operator, and waypoint
+  # pods with same-namespace access and explicit cross-namespace paths.
   endpointSelector:
     matchExpressions:
       - key: k8s:app.kubernetes.io/name
@@ -53,9 +54,41 @@ spec:
               - matchName: "cdn.jsdelivr.net.security.svc.cluster.local"
               - matchName: "raw.githubusercontent.com"
               - matchName: "raw.githubusercontent.com.security.svc.cluster.local"
+    # Database replication and ambient service backends remain within the
+    # security namespace. Cross-namespace egress is granted below by purpose.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
     - toEntities:
-        - cluster
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
+    # Pocket ID's operator uses the default namespace waypoint and daemon
+    # collector for observed service and telemetry paths.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    # Ambient waypoints require Istiod's xDS control channel.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-system
+            k8s:app: istiod
+      toPorts:
+        - ports:
+            - port: "15012"
+              protocol: TCP
     # CNPG instance pods reach the Barman Cloud plugin (gRPC/mTLS, database ns) for WAL archiving + backups.
     - toEndpoints:
         - matchLabels:
