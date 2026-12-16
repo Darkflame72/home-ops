@@ -40,7 +40,9 @@ flowchart TB
   ingress and egress default-deny policies allow only the external routes, the echo scrape, and
   shared host probes. Skills MCP and the DMARC viewer now have workload-scoped default-deny
   boundaries and strict ambient mTLS; Skills MCP admits only the internal gateway identity, and
-  the DMARC viewer permits only the off-cluster IMAP TLS endpoint.
+  the DMARC viewer permits only the off-cluster IMAP TLS endpoint. Miniflux is default-denied
+  except for its internal waypoint, DNS, and web-only Internet egress required for user-configured
+  feeds; its HTTP endpoint requires the internal gateway or metrics collector identity.
 - Public traffic only enters through the Cloudflare Tunnel to `envoy-external`. The router exposes no
   inbound ports.
 - See [Networking](networking.md) for the full path.
