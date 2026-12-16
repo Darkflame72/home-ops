@@ -32,9 +32,10 @@ flowchart TB
   egress allowance and permits only observed DNS, telemetry backends, its collector, and the Envoy
   external gateway; Pocket ID retains its scoped FQDN rule. Redbot and Minecraft have workload-scoped
   egress default-deny policies; Discord uses the ambient egress waypoint, and Minecraft has a narrow
-  Mojang session-service exception for online-mode authentication. Minecraft ingress is also
-  default-denied, its backend requires strict ambient mTLS, and its public map route is authorized to
-  the external Envoy gateway identity.
+  Mojang session-service exception for online-mode authentication. `mc-router` can reach only DNS,
+  the Minecraft backend, and the default waypoint used for its read-only Kubernetes Service watch.
+  Minecraft ingress is also default-denied, its backend requires strict ambient mTLS, and its public
+  map route is authorized to the external Envoy gateway identity.
 - Public traffic only enters through the Cloudflare Tunnel to `envoy-external`. The router exposes no
   inbound ports.
 - See [Networking](networking.md) for the full path.
