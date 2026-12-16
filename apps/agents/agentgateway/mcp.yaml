@@ -31,6 +31,10 @@ spec:
         metadata:
           annotations:
             prometheus.io/scrape: "false"
+        spec:
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
   resources:
     requests:
       cpu: 10m

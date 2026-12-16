@@ -56,6 +56,11 @@ spec:
         expression: >-
           Object{
             spec: Object.spec{
+              securityContext: Object.spec.securityContext{
+                seccompProfile: Object.spec.securityContext.seccompProfile{
+                  type: "RuntimeDefault"
+                }
+              },
               containers: [
                 Object.spec.containers{
                   name: "istio-proxy",
