@@ -6,10 +6,10 @@ metadata:
   name: atuin-deny-unapproved-callers
   namespace: default
 spec:
-  selector:
-    matchLabels:
-      app.kubernetes.io/instance: atuin
-      app.kubernetes.io/name: atuin
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: atuin
   action: DENY
   rules:
     - from:
