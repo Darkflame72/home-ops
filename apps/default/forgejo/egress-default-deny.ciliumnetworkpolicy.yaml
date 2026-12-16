@@ -1,0 +1,74 @@
+# Forgejo mirrors and user-managed integrations can target arbitrary hosts.
+# Keep that external exception limited to web ports; its internal database and
+# Redis endpoints are unmeshed and must be allowed directly.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: forgejo-egress-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: forgejo
+      k8s:app.kubernetes.io/name: forgejo
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:cnpg.io/cluster: forgejo-postgres
+            k8s:cnpg.io/instanceRole: primary
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:app: forgejo-redis
+            k8s:app.kubernetes.io/name: dragonfly
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP

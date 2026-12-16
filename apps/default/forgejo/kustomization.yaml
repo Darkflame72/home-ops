@@ -8,6 +8,7 @@ resources:
   - ./admin-secret.yaml
   - ./cluster.yaml
   - ./ciliumnetworkpolicy.yaml
+  - ./egress-default-deny.ciliumnetworkpolicy.yaml
   - ./anubis-authorization-policy.yaml
   - ./anubis-peer-authentication.yaml
   - ./redis.yaml
