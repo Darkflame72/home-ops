@@ -1,0 +1,24 @@
+# Excalidraw serves a browser application and has no observed server-side
+# network dependency. Keep only the public gateway and shared host probes.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: excalidraw-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: excalidraw
+      k8s:app.kubernetes.io/name: excalidraw
+  enableDefaultDeny:
+    egress: true
+    ingress: true
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
