@@ -53,19 +53,27 @@ content:
     storageClass: openebs-hostpath
     size: 10Gi
 
-# Keep the Rook-Ceph operating skill in Git and publish it into the service after each chart upgrade.
+# Keep skills in Git and publish them into the service after each chart upgrade.
 # Pruning stays disabled so the sync job cannot remove skills created through the UI/API.
 skills:
   sync:
     enabled: true
     prefix: ""
     prune: false
-    revision: "dea2271ef6a246a82b1bf5e8a777dc271e3ce009c1ec9ea29dc8f2331a0d56e2"
+    revision: "a29d9f4884b1e136ddbe6585dce243a87f207e59a861f76e0e2956d047c1b5a5"
     sources:
       - configMap: skills-mcp-rook-ceph-upgrade
         items:
           - key: SKILL.md
             path: rook-ceph-upgrade/SKILL.md
+      - configMap: skills-mcp-conventional-commit
+        items:
+          - key: SKILL.md
+            path: conventional-commit/SKILL.md
+      - configMap: skills-mcp-raise-pr
+        items:
+          - key: SKILL.md
+            path: raise-pr/SKILL.md
 
 httpRoute:
   enabled: true
