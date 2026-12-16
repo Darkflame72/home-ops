@@ -1,0 +1,132 @@
+# Bar Assistant uses same-pod Meilisearch, Dragonfly Redis through the ambient
+# waypoint, and Pocket ID at id.darkflame.dev. The frontend calls the API via
+# bar.darkflame.dev through envoy-internal. Keep the API's direct OIDC path
+# bounded to its exact FQDN and HTTPS port.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: bar-assistant-api-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/controller: bar-assistant
+      k8s:app.kubernetes.io/instance: bar-assistant
+      k8s:app.kubernetes.io/name: bar-assistant
+  enableDefaultDeny:
+    egress: true
+    ingress: true
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchName: id.darkflame.dev
+              - matchName: id.darkflame.dev.default.svc.cluster.local
+              - matchName: id.darkflame.dev.svc.cluster.local
+              - matchName: id.darkflame.dev.cluster.local
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: id.darkflame.dev
+        - matchName: id.darkflame.dev.default.svc.cluster.local
+        - matchName: id.darkflame.dev.svc.cluster.local
+        - matchName: id.darkflame.dev.cluster.local
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+---
+# The frontend serves the browser UI and calls the API via bar.darkflame.dev,
+# which Hubble shows traversing the default waypoint and internal gateway.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: bar-assistant-frontend-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/controller: frontend
+      k8s:app.kubernetes.io/instance: bar-assistant
+      k8s:app.kubernetes.io/name: bar-assistant
+  enableDefaultDeny:
+    egress: true
+    ingress: true
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchName: bar.darkflame.dev
+              - matchName: bar.darkflame.dev.default.svc.cluster.local
+              - matchName: bar.darkflame.dev.svc.cluster.local
+              - matchName: bar.darkflame.dev.cluster.local
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
