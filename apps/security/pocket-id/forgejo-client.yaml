@@ -11,6 +11,7 @@ spec:
     - https://git.darkflame.dev/user/oauth2/pocket-id/callback
   launchUrl: https://git.darkflame.dev
   isPublic: false
+  deviceCodeEnabled: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5
   refreshTokenDurationMinutes: 43200

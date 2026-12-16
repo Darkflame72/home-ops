@@ -13,6 +13,7 @@ spec:
     - app.immich:///oauth-callback
   launchUrl: https://photos.darkflame.dev
   isPublic: false
+  deviceCodeEnabled: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5
   refreshTokenDurationMinutes: 43200

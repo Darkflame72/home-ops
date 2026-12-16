@@ -11,6 +11,9 @@ spec:
     - https://bar.darkflame.dev/oauth/callback
   launchUrl: https://bar.darkflame.dev
   isPublic: false
+  deviceCodeEnabled: false
+  # PKCE support is not confirmed for the pinned Bar Assistant OIDC provider.
+  pkceEnabled: false
   accessTokenDurationMinutes: 5
   refreshTokenDurationMinutes: 43200
   allowedUserGroups:

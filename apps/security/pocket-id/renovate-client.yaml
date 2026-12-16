@@ -11,6 +11,7 @@ spec:
     - https://renovate.darkflame.dev/auth/callback
   launchUrl: https://renovate.darkflame.dev
   isPublic: false
+  deviceCodeEnabled: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5
   refreshTokenDurationMinutes: 43200

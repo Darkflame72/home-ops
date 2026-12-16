@@ -14,6 +14,7 @@ spec:
     logoUrl: https://raw.githubusercontent.com/Silo-Server/silo-server/main/web/public/silo-icon-1024.png
     darkLogoUrl: https://raw.githubusercontent.com/Silo-Server/silo-server/main/web/public/silo-icon-1024.png
   isPublic: false
+  deviceCodeEnabled: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5
   refreshTokenDurationMinutes: 43200

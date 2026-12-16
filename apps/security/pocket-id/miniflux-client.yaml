@@ -11,6 +11,7 @@ spec:
     - https://miniflux.darkflame.dev/oauth2/oidc/callback
   launchUrl: https://miniflux.darkflame.dev
   isPublic: false
+  deviceCodeEnabled: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5
   refreshTokenDurationMinutes: 43200

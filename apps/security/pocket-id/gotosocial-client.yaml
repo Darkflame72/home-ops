@@ -11,6 +11,7 @@ spec:
     - https://social.darkflame.dev/auth/callback
   launchUrl: https://social.darkflame.dev
   isPublic: false
+  deviceCodeEnabled: false
   # GoToSocial's current OIDC client does not support sending a PKCE challenge.
   pkceEnabled: false
   accessTokenDurationMinutes: 5

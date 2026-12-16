@@ -14,6 +14,7 @@ spec:
     logoUrl: https://raw.githubusercontent.com/Darkflame72/home-ops/main/apps/security/pocket-id/assets/kiali-icon-light.svg
     darkLogoUrl: https://raw.githubusercontent.com/Darkflame72/home-ops/main/apps/security/pocket-id/assets/kiali-icon-dark.svg
   isPublic: false
+  deviceCodeEnabled: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5
   refreshTokenDurationMinutes: 43200

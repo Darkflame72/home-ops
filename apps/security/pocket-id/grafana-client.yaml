@@ -11,6 +11,7 @@ spec:
     - https://grafana.darkflame.dev/login/generic_oauth
   launchUrl: https://grafana.darkflame.dev
   isPublic: false
+  deviceCodeEnabled: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5
   refreshTokenDurationMinutes: 43200

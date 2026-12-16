@@ -21,6 +21,7 @@ spec:
     logoUrl: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/opencloud-dark.svg
     darkLogoUrl: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/opencloud-light.svg
   isPublic: true
+  deviceCodeEnabled: false
   pkceEnabled: true
   accessTokenDurationMinutes: 5
   refreshTokenDurationMinutes: 43200

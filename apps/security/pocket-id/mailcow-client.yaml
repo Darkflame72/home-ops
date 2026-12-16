@@ -11,6 +11,7 @@ spec:
     - https://mail.darkflame.dev
   launchUrl: https://mail.darkflame.dev
   isPublic: false
+  deviceCodeEnabled: false
   # Mailcow's Generic-OIDC flow uses authorization code without PKCE.
   pkceEnabled: false
   accessTokenDurationMinutes: 5
