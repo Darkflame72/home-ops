@@ -13,7 +13,7 @@ spec:
       k8s:app.kubernetes.io/instance: minecraft
   enableDefaultDeny:
     egress: true
-    ingress: false
+    ingress: true
   egress:
     - toEndpoints:
         - matchLabels:
@@ -63,4 +63,18 @@ spec:
       toPorts:
         - ports:
             - port: "443"
+              protocol: TCP
+  ingress:
+    # mc-router forwards game protocol traffic over ambient HBONE. The public
+    # map route reaches the map port through the ambient external gateway.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: games
+            k8s:app.kubernetes.io/name: mc-router
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "15008"
               protocol: TCP

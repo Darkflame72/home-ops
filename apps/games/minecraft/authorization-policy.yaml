@@ -1,0 +1,19 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-envoy-external-minecraft-map
+  namespace: games
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: minecraft
+      app.kubernetes.io/name: minecraft
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports:
+              - "8080"

@@ -8,3 +8,5 @@ resources:
   - ./httproute.yaml
   - ./external-secret.yaml
   - ./ciliumnetworkpolicy.yaml
+  - ./authorization-policy.yaml
+  - ./peer-authentication.yaml

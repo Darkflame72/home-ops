@@ -1,0 +1,12 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: minecraft-strict-mtls
+  namespace: games
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: minecraft
+      app.kubernetes.io/name: minecraft
+  mtls:
+    mode: STRICT
