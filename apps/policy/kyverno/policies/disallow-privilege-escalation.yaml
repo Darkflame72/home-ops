@@ -9,10 +9,10 @@ metadata:
     policies.kyverno.io/category: Pod Security Standards (Restricted)
     policies.kyverno.io/severity: low
     policies.kyverno.io/description: >-
-      Containers must set allowPrivilegeEscalation to false. Audit only: violations are reported in Policy Reporter and nothing is blocked.
+      Containers must set allowPrivilegeEscalation to false.
 spec:
   validationActions:
-    - Audit
+    - Deny
   evaluation:
     background:
       enabled: true
