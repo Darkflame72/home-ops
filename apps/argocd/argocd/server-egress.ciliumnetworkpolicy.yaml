@@ -48,6 +48,12 @@ spec:
     # its HTTPS route on the external Envoy Gateway.
     - toFQDNs:
         - matchName: id.darkflame.dev
+        # Go's resolver tries Kubernetes search suffixes before the absolute
+        # name (ndots:5); allow those exact expanded names as well.
+        - matchName: id.darkflame.dev.argocd.svc.cluster.local
+        - matchName: id.darkflame.dev.svc.cluster.local
+        - matchName: id.darkflame.dev.cluster.local
+        - matchName: external.darkflame.dev
       toPorts:
         - ports:
             - port: "443"
