@@ -122,6 +122,9 @@ exporter:
 # Chart default (200m cpu / 512Mi memory) is far above actual usage (~9Mi) -
 # trivy's vulnerability DB cache sits mostly idle between scheduled scans.
 trivy:
+  # A dedicated identity lets Istio authorize only Trivy to its external DB
+  # registry ServiceEntry.
+  serviceAccountName: harbor-trivy
   resources:
     requests:
       cpu: 10m

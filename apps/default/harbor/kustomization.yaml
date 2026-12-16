@@ -8,6 +8,8 @@ resources:
   - ./core-egress.ciliumnetworkpolicy.yaml
   - ./jobservice-egress.ciliumnetworkpolicy.yaml
   - ./registry-egress.ciliumnetworkpolicy.yaml
+  - ./trivy-serviceaccount.yaml
+  - ./trivy-egress.yaml
   - ./external-secret.yaml
   - ./external-secret-keys.yaml
   - ./cluster.yaml
