@@ -8,3 +8,4 @@ resources:
   - ./renovate-job.yaml
   - ./peer-authentication.yaml
   - ./authorization-policy.yaml
+  - ./ingress.ciliumnetworkpolicy.yaml
