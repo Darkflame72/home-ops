@@ -59,6 +59,12 @@ spec:
         - ports:
             - port: "15008"
               protocol: TCP
+    - toFQDNs:
+        - matchName: auth.darkflame.dev
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
   ingress:
     - fromEndpoints:
         - matchLabels:

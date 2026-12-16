@@ -60,9 +60,9 @@ nextcloud:
     allow-local-remote-servers.config.php: |-
       <?php
       $CONFIG = array (
-        // auth.darkflame.dev resolves to an internal (private) IP via
-        // pi-hole split-horizon DNS; without this, Nextcloud's SSRF guard
-        // blocks user_oidc's outgoing discovery/token requests to Authentik.
+        // Cluster DNS currently resolves auth.darkflame.dev to its public
+        // Cloudflare address. Cilium permits HTTPS only to that exact host;
+        // without this, Nextcloud's SSRF guard rejects the OIDC callbacks.
         'allow_local_remote_servers' => true,
       );
 

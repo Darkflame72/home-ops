@@ -114,6 +114,9 @@ spec:
   exportTo:
     - media
     - default
+    - observability
+    - comms
+    - renovate
   location: MESH_EXTERNAL
   ports:
     - number: 443
@@ -138,6 +141,13 @@ spec:
             principals:
               - cluster.local/ns/media/sa/silo
               - cluster.local/ns/default/sa/default
+              - cluster.local/ns/default/sa/bar-assistant
+              - cluster.local/ns/default/sa/miniflux
+              - cluster.local/ns/default/sa/skills-mcp
+              - cluster.local/ns/observability/sa/grafana-sa
+              - cluster.local/ns/observability/sa/kiali
+              - cluster.local/ns/comms/sa/gotosocial
+              - cluster.local/ns/renovate/sa/renovate-operator-renovate-operator
       to:
         - operation:
             ports:
