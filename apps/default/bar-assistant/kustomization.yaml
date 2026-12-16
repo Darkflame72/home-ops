@@ -7,4 +7,5 @@ resources:
   - ./external-secret.yaml
   - ./pvc.yaml
   - ./redis.yaml
+  - ./redis-egress.ciliumnetworkpolicy.yaml
   - ./kopiur.yaml
