@@ -4,6 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./external-secret.yaml
+  - ./github-token.external-secret.yaml
   - ./pocket-id-client-secret.yaml
   - ./renovate-job.yaml
   - ./peer-authentication.yaml
