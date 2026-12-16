@@ -1,7 +1,7 @@
 # Restrict the web application pod while leaving its scheduled CLI jobs
-# untouched. User traffic enters through Envoy and Prometheus scrapes it from
-# the central collector; runtime egress remains covered by the namespace
-# policy until its external dependencies are inventoried separately.
+# untouched. User traffic enters through Envoy; database, Redis, and Authentik
+# connections use the ambient waypoint. Prometheus scrapes it from the
+# central collector.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -14,8 +14,51 @@ spec:
       k8s:app.kubernetes.io/instance: nextcloud
       k8s:app.kubernetes.io/name: nextcloud
   enableDefaultDeny:
-    egress: false
+    egress: true
     ingress: true
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchName: auth.darkflame.dev
+              - matchName: auth.darkflame.dev.default.svc.cluster.local
+              - matchName: auth.darkflame.dev.svc.cluster.local
+              - matchName: auth.darkflame.dev.cluster.local
+              - matchName: nextcloud-postgres-rw.default.svc.cluster.local
+              - matchName: nextcloud-postgres-rw.default.svc.cluster.local.default.svc.cluster.local
+              - matchName: nextcloud-postgres-rw.default.svc.cluster.local.svc.cluster.local
+              - matchName: nextcloud-postgres-rw.default.svc.cluster.local.cluster.local
+              - matchName: nextcloud-redis.default.svc.cluster.local
+              - matchName: nextcloud-redis.default.svc.cluster.local.default.svc.cluster.local
+              - matchName: nextcloud-redis.default.svc.cluster.local.svc.cluster.local
+              - matchName: nextcloud-redis.default.svc.cluster.local.cluster.local
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
   ingress:
     - fromEndpoints:
         - matchLabels:
