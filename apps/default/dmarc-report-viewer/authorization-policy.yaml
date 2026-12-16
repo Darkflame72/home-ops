@@ -17,3 +17,27 @@ spec:
         - operation:
             ports:
               - "8080"
+
+---
+# The namespace default ALLOW admits multiple caller namespaces. Enforce the
+# internal Envoy gateway identity on the Service at its bound waypoint.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: dmarc-report-viewer-deny-unapproved-callers
+  namespace: default
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: dmarc-report-viewer
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-internal
+      to:
+        - operation:
+            ports:
+              - "8080"
