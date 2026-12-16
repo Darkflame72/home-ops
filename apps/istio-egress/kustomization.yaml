@@ -7,4 +7,5 @@ resources:
   - ./waypoint.yaml
   - ./discord.yaml
   - ./minecraft-downloads.yaml
+  - ./silo-pocket-id.yaml
   - ./ciliumnetworkpolicy.yaml

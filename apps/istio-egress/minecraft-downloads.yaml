@@ -16,6 +16,7 @@ spec:
     - raw.githubusercontent.com
   exportTo:
     - games
+    - media
   location: MESH_EXTERNAL
   ports:
     - number: 443

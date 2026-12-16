@@ -1,0 +1,53 @@
+# Silo uses its media waypoint for the database, search, and cache Services.
+# Stable external OIDC and plugin catalog traffic goes through the dedicated
+# egress waypoint and its host-specific Istio authorization policies.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: silo-server-egress-default-deny
+  namespace: media
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/controller: silo
+      k8s:app.kubernetes.io/instance: silo
+      k8s:app.kubernetes.io/name: silo
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchName: "id.darkflame.dev"
+              - matchName: "raw.githubusercontent.com"
+    - toEndpoints:
+        - matchLabels:
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+            k8s:io.kubernetes.pod.namespace: media
+        - matchLabels:
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+            k8s:io.kubernetes.pod.namespace: istio-egress
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP

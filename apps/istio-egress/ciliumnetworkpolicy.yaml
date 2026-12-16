@@ -49,6 +49,7 @@ spec:
               - matchName: "cdn.modrinth.com"
               - matchName: "vanillatweaks.net"
               - matchName: "raw.githubusercontent.com"
+              - matchName: "id.darkflame.dev"
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: istio-system
@@ -83,6 +84,8 @@ spec:
         - matchName: "vanillatweaks.net.istio-egress.svc.cluster.local"
         - matchName: "raw.githubusercontent.com"
         - matchName: "raw.githubusercontent.com.istio-egress.svc.cluster.local"
+        - matchName: "id.darkflame.dev"
+        - matchName: "id.darkflame.dev.istio-egress.svc.cluster.local"
       toPorts:
         - ports:
             - port: "443"
