@@ -12,6 +12,7 @@ controllers:
           allowPrivilegeEscalation: false
           capabilities:
             drop: ["ALL"]
+            add: ["CHOWN"]
         probes:
           liveness:
             enabled: true

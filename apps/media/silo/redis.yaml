@@ -23,10 +23,6 @@ spec:
   podSecurityContext:
     seccompProfile:
       type: RuntimeDefault
-  containerSecurityContext:
-    allowPrivilegeEscalation: false
-    capabilities:
-      drop: ["ALL"]
   env:
     - name: MAX_MEMORY
       valueFrom:
