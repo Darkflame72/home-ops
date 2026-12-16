@@ -1,0 +1,22 @@
+# The namespace's generated ALLOW policy remains for other services; this
+# workload-specific deny rule leaves only the internal Envoy gateway identity.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: thelounge-deny-unapproved-callers
+  namespace: comms
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: thelounge
+      app.kubernetes.io/name: thelounge
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-internal
+      to:
+        - operation:
+            ports:
+              - "9000"

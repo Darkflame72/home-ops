@@ -10,7 +10,7 @@ spec:
       k8s:app.kubernetes.io/name: thelounge
   enableDefaultDeny:
     egress: true
-    ingress: false
+    ingress: true
   egress:
     - toEndpoints:
         - matchLabels:
@@ -31,4 +31,13 @@ spec:
       toPorts:
         - ports:
             - port: "6697"
+              protocol: TCP
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "15008"
               protocol: TCP

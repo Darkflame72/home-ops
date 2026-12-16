@@ -6,3 +6,5 @@ resources:
   - ./volsync
   - ./kopiur.yaml
   - ./egress.ciliumnetworkpolicy.yaml
+  - ./authorization-policy.yaml
+  - ./peer-authentication.yaml
