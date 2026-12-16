@@ -521,7 +521,7 @@ collectors:
             processors: [memory_limiter, k8s_attributes]
             exporters: [otlp/gateway]
           metrics:
-            receivers: [prometheus/pod_annotations]
+            receivers: [otlp, prometheus/pod_annotations]
             processors: [memory_limiter, transform/cluster_label, k8s_attributes, resource_detection/env, resource/hostname]
             exporters: [otlp/gateway]
           logs:
