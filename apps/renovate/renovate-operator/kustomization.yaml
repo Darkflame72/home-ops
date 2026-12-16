@@ -9,3 +9,4 @@ resources:
   - ./peer-authentication.yaml
   - ./authorization-policy.yaml
   - ./ingress.ciliumnetworkpolicy.yaml
+  - ./egress.ciliumnetworkpolicy.yaml
