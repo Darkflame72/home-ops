@@ -1,0 +1,41 @@
+# Ghost MySQL is a single in-cluster database. Ghost connects inbound on
+# TCP 3306; backups use volume snapshots, so the database has no external
+# network dependency. Keep cluster-local DNS and leave ingress unchanged.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ghost-mysql-egress-default-deny
+  namespace: comms
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/controller: mysql
+      k8s:app.kubernetes.io/instance: ghost
+      k8s:app.kubernetes.io/name: ghost
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  ingress: []
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
