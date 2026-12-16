@@ -1,0 +1,30 @@
+---
+# Hubble observed telemetry scrapes and host health checks on TCP 8082.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-application-controller-ingress
+  namespace: argocd
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: argocd
+      k8s:app.kubernetes.io/name: argocd-application-controller
+  enableDefaultDeny:
+    ingress: true
+    egress: false
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+      toPorts:
+        - ports:
+            - port: "8082"
+              protocol: TCP
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "8082"
+              protocol: TCP
