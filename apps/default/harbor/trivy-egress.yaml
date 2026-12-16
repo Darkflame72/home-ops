@@ -202,7 +202,9 @@ spec:
               protocol: TCP
     - toFQDNs:
         - matchName: mirror.gcr.io
+        - matchName: mirror.gcr.io.default.svc.cluster.local
         - matchName: ghcr.io
+        - matchName: ghcr.io.default.svc.cluster.local
       toPorts:
         - ports:
             - port: "443"
