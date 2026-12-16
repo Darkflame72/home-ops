@@ -1,0 +1,19 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: anubis-forgejo-deny-unapproved-callers
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: anubis-forgejo
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports:
+              - "80"

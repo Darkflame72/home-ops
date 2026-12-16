@@ -1,0 +1,11 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: anubis-forgejo-strict-mtls
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: anubis-forgejo
+  mtls:
+    mode: STRICT

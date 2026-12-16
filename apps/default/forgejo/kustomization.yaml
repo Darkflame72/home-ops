@@ -7,6 +7,9 @@ resources:
   - ./pocket-id-external-secret.yaml
   - ./admin-secret.yaml
   - ./cluster.yaml
+  - ./ciliumnetworkpolicy.yaml
+  - ./anubis-authorization-policy.yaml
+  - ./anubis-peer-authentication.yaml
   - ./redis.yaml
   - ./scheduled-backup.yaml
   - ./objectstore.yaml
