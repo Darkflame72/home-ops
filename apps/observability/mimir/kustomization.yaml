@@ -8,6 +8,7 @@ resources:
   - ./grafanadatasource.yaml
   - ./prometheus-rules.yaml
   - ./rules-sync.yaml
+  - ./gateway-ingress.ciliumnetworkpolicy.yaml
 configMapGenerator:
   - name: prometheus-rules-sync-script
     files:

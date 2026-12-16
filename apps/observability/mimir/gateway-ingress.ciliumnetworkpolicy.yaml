@@ -1,0 +1,37 @@
+# Mimir's ambient clients reach the workload through HBONE on 15008. KEDA
+# polls the gateway directly on 8080; kubelet probes use the host path.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mimir-gateway-ingress
+  namespace: observability
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/component: gateway
+      k8s:app.kubernetes.io/name: mimir
+  enableDefaultDeny:
+    ingress: true
+    egress: false
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:app.kubernetes.io/name: keda-operator
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
