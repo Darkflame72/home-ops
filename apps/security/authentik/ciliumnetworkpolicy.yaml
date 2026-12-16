@@ -6,14 +6,14 @@ metadata:
   name: security-egress-default-deny
   namespace: security
 spec:
-  # Vaultwarden has its own observed workload egress boundary. Exclude it
-  # from this namespace-wide cluster allowance so its direct egress stays
-  # limited to DNS and the security waypoint.
+  # Vaultwarden and Authentik have workload-specific observed egress
+  # boundaries. Exclude them from this namespace-wide cluster allowance.
   endpointSelector:
     matchExpressions:
       - key: k8s:app.kubernetes.io/name
         operator: NotIn
         values:
+          - authentik
           - vaultwarden
   enableDefaultDeny:
     egress: true

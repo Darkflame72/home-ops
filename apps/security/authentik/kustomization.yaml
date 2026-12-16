@@ -11,6 +11,7 @@ resources:
   - ./podmonitor.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./peer-authentication.yaml
+  - ./workload-egress.ciliumnetworkpolicy.yaml
   - ./httproute-oauth2-trailing-slash-fix.yaml
 configMapGenerator:
   - name: authentik-blueprints
