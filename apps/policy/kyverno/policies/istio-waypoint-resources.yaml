@@ -32,8 +32,8 @@ metadata:
       (100m/128Mi request, 2/1Gi limit), which Istio provides no supported
       override for on Gateway-API-provisioned proxies.
 spec:
-  # Pods only. An empty controllers list stops Kyverno generating the same rule for Deployments, ReplicaSets
-  # and DaemonSets, where these pod paths do not exist (reviewed 2026-10-25).
+  # Pod mutations target the actual waypoint Pods. A separate policy below
+  # patches ReplicaSet templates so background scans also see the profile.
   autogen:
     podControllers:
       controllers: []
@@ -70,5 +70,49 @@ spec:
                   }
                 }
               ]
+            }
+          }
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/policies.kyverno.io/mutatingpolicy_v1.json
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: istio-waypoint-replicaset-seccomp
+  annotations:
+    policies.kyverno.io/title: Istio Waypoint ReplicaSet Seccomp
+    policies.kyverno.io/category: Pod Security Standards (Restricted)
+    policies.kyverno.io/description: >-
+      Istio's gateway controller creates waypoint ReplicaSets without a
+      seccomp profile. Set RuntimeDefault on the pod template so the
+      controller-level policy report and every replacement Pod comply.
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [replicasets]
+  matchConditions:
+    - name: is-istio-waypoint-replicaset
+      expression: >-
+        object.metadata.?labels["gateway.networking.k8s.io/gateway-class-name"].orValue("") == "istio-waypoint"
+  evaluation:
+    mutateExisting:
+      enabled: false
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            spec: Object.spec{
+              template: Object.spec.template{
+                spec: Object.spec.template.spec{
+                  securityContext: Object.spec.template.spec.securityContext{
+                    seccompProfile: Object.spec.template.spec.securityContext.seccompProfile{
+                      type: "RuntimeDefault"
+                    }
+                  }
+                }
+              }
             }
           }

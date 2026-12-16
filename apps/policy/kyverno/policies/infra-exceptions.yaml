@@ -68,8 +68,8 @@ spec:
   matchConditions:
     - name: dragonfly-operator-pods
       expression: >-
-        object.metadata.labels['app.kubernetes.io/name'].orValue('') == 'dragonfly' &&
-        object.metadata.labels['app.kubernetes.io/part-of'].orValue('') == 'dragonfly'
+        object.metadata.?labels['app.kubernetes.io/name'].orValue('') == 'dragonfly' &&
+        object.metadata.?labels['app.kubernetes.io/part-of'].orValue('') == 'dragonfly'
 
 ---
 apiVersion: policies.kyverno.io/v1
@@ -592,7 +592,7 @@ spec:
     - name: forgejo-runner-pod
       expression: >-
         object.metadata.namespace == 'forgejo-runners' &&
-        object.metadata.labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner'
+        object.metadata.?labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner'
 
 ---
 apiVersion: policies.kyverno.io/v1
