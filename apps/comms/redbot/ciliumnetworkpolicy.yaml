@@ -42,6 +42,8 @@ spec:
               - matchName: discord.com.comms.svc.cluster.local
               - matchName: gateway.discord.gg
               - matchName: gateway.discord.gg.comms.svc.cluster.local
+              - matchName: pypi.org
+              - matchName: pypi.org.comms.svc.cluster.local
     # Redbot's waypoint is the ambient egress hop; the dedicated egress
     # waypoint applies the external ServiceEntry authorization for Discord.
     - toEndpoints:

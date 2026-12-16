@@ -1,0 +1,40 @@
+---
+# Redbot checks the Python package index while starting. Keep that dependency
+# on the shared egress waypoint and grant it only to Redbot's workload identity.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: redbot-pypi
+  namespace: istio-egress
+spec:
+  hosts:
+    - pypi.org
+  exportTo:
+    - comms
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-redbot-pypi
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: redbot-pypi
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/comms/sa/redbot
+      to:
+        - operation:
+            ports:
+              - "443"

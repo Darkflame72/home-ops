@@ -152,6 +152,15 @@ spec:
         - ports:
             - port: "15021"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/instance: observability.opentelemetry-kube-stack-daemon
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+            k8s:io.kubernetes.pod.namespace: observability
+      toPorts:
+        - ports:
+            - port: "15020"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
