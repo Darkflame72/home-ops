@@ -116,7 +116,8 @@ spec:
     - name: istio-ztunnel-pods
       expression: >-
         object.metadata.namespace == 'istio-system' &&
-        object.metadata.name.startsWith('ztunnel-')
+        (object.metadata.name == 'ztunnel' ||
+         object.metadata.name.startsWith('ztunnel-'))
 
 ---
 apiVersion: policies.kyverno.io/v1
@@ -594,7 +595,8 @@ spec:
     - name: forgejo-runner-pod
       expression: >-
         object.metadata.namespace == 'forgejo-runners' &&
-        object.metadata.?labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner'
+        (object.metadata.?labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner' ||
+         object.spec.?template.?metadata.?labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner')
 
 ---
 apiVersion: policies.kyverno.io/v1
@@ -642,7 +644,8 @@ spec:
     - name: istio-cni-node-pods
       expression: >-
         object.metadata.namespace == 'istio-system' &&
-        object.metadata.name.startsWith('istio-cni-node-')
+        (object.metadata.name == 'istio-cni-node' ||
+         object.metadata.name.startsWith('istio-cni-node-'))
 
 ---
 apiVersion: policies.kyverno.io/v1
