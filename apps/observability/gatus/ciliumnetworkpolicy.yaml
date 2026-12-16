@@ -294,6 +294,29 @@ spec:
               protocol: TCP
 
 ---
+# Scheduled Kopiur backups for Gatus use the same Garage S3 endpoint as the
+# Gatus database archive. Scope the storage exception to this backup identity.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kopiur-gatus-storage-egress
+  namespace: observability
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:kopiur.home-operations.com/config: config-gatus-0
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toCIDR:
+        - "10.0.60.15/32"
+      toPorts:
+        - ports:
+            - port: "30188"
+              protocol: TCP
+
+---
 # The daemon collector scrapes TrueNAS exporters; the blackbox exporter
 # itself probes only the NFS port. Select the exact live collector/exporter labels.
 apiVersion: cilium.io/v2
