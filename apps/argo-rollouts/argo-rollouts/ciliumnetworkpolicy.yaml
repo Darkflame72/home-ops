@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
-# The controller reaches the Kubernetes API. Metrics are scraped inbound by
-# the central collector.
+# Recent Hubble flows show the controller and dashboard reaching the
+# Kubernetes API. Metrics are scraped inbound by the central collector.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -52,4 +52,13 @@ spec:
       toPorts:
         - ports:
             - port: "8090"
+              protocol: TCP
+    # The dashboard is published only through the internal gateway.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "3100"
               protocol: TCP
