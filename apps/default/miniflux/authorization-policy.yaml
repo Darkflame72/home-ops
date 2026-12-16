@@ -1,16 +1,16 @@
 # The namespace's generated ALLOW policy remains compatible with other
-# workloads. This workload-scoped DENY removes its broad caller set for
-# Miniflux itself, while preserving the internal gateway and metrics scraper.
+# workloads. This Service-targeted DENY removes its broad caller set at the
+# Miniflux waypoint while preserving the internal gateway and metrics scraper.
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
   name: miniflux-deny-unapproved-callers
   namespace: default
 spec:
-  selector:
-    matchLabels:
-      app.kubernetes.io/instance: miniflux
-      app.kubernetes.io/name: miniflux
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: miniflux
   action: DENY
   rules:
     - from:
