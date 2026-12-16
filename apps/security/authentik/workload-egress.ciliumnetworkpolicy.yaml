@@ -40,6 +40,11 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: security
             k8s:gateway.networking.k8s.io/gateway-name: waypoint
+        # Kubernetes API Service traffic is intercepted by the default
+        # namespace waypoint in this cluster's ambient routing setup.
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
       toPorts:
         - ports:
             - port: "15008"

@@ -1,6 +1,6 @@
 # Ghost's website and ActivityPub endpoints share the app pod; public traffic
 # arrives through Envoy. Federation requires arbitrary remote web hosts, while
-# internal dependencies use the comms waypoint.
+# internal dependencies use the ambient waypoint for their destination namespace.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -42,6 +42,9 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: comms
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
             k8s:gateway.networking.k8s.io/gateway-name: waypoint
       toPorts:
         - ports:
