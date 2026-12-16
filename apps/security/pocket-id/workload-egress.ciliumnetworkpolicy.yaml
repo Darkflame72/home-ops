@@ -57,4 +57,4 @@ spec:
       toPorts:
         - ports:
             - port: "1414"
-              protocol: TCP
+              protocol: UDP
