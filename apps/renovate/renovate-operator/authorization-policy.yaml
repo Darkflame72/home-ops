@@ -1,0 +1,39 @@
+# All three Service ports are routed through the Renovate waypoint. Keep the
+# internal UI, public webhook, and telemetry scrape limited to their observed
+# workload identities and ports.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: renovate-service-callers
+  namespace: renovate
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: renovate-operator-renovate-operator
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/network/sa/envoy-internal
+      to:
+        - operation:
+            ports:
+              - "8081"
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports:
+              - "8082"
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector
+      to:
+        - operation:
+            ports:
+              - "8080"
