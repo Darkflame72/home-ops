@@ -6,6 +6,7 @@ resources:
   - ./external-secret.yaml
   - ./instrumentation.yaml
   - ./ciliumnetworkpolicy.yaml
+  - ./postgresql-egress.ciliumnetworkpolicy.yaml
   - ./authorization-policy.yaml
   - ./peer-authentication.yaml
 configMapGenerator:

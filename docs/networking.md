@@ -96,6 +96,11 @@ host-probe policy preserves kubelet probes when default-deny policies apply.
 The comms waypoint applies a Service-targeted DENY policy to Phanpy, retaining only the external
 Envoy gateway identity on its public HTTP port.
 
+Skills PostgreSQL uses a workload-scoped egress default-deny for its unmeshed CNPG pods, allowing
+cluster DNS, the Kubernetes API, and same-cluster PostgreSQL replication on TCP 5432. Ambient
+capture remains disabled for CNPG because it breaks its TLS replication path; host probes and
+inbound application connections are unaffected by this egress-only rule.
+
 The observability baseline now limits DNS to cluster-local names; public lookups are allowed only
 by the Gatus, Grafana, Kiali and Grafana Operator workload policies that need them. Recent Hubble
 flows show the central OpenTelemetry collector scraping endpoints across many namespaces and ports,
