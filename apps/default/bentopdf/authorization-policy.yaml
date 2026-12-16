@@ -16,3 +16,29 @@ spec:
       to:
         - operation:
             ports: ["8080"]
+
+---
+# The namespace default ALLOW also admits several other namespaces. Enforce
+# this Service's caller identity at its bound waypoint. Kubelet TCP probes
+# target the pod directly and are kept outside this Service policy; Cilium
+# retains the explicit host-probe path.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: bentopdf-deny-unapproved-callers
+  namespace: default
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: bentopdf
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports:
+              - "8080"
