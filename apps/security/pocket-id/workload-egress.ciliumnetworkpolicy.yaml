@@ -1,0 +1,52 @@
+# Keep Pocket ID's app and database traffic on the namespace waypoint. The
+# existing pocket-id-cimd-egress policy supplies the precise external HTTPS
+# hosts used for client metadata discovery.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pocket-id-workload-egress-default-deny
+  namespace: security
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: pocket-id
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchName: chatgpt.com
+              - matchName: chatgpt.com.security.svc.cluster.local
+              - matchName: cdn.jsdelivr.net
+              - matchName: cdn.jsdelivr.net.security.svc.cluster.local
+              - matchName: raw.githubusercontent.com
+              - matchName: raw.githubusercontent.com.security.svc.cluster.local
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP

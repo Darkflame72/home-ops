@@ -13,6 +13,7 @@ resources:
   - ./forgejo-groups.yaml
   - ./forgejo-scope.yaml
   - ./forgejo-claims.yaml
+  - ./workload-egress.ciliumnetworkpolicy.yaml
   - ./forgejo-client-secret.yaml
   - ./forgejo-client.yaml
   - ./silo-group.yaml
