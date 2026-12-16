@@ -91,6 +91,14 @@ endpoints:
       - "[STATUS] == 200"
     alerts: *alerts
 
+  - name: hubble
+    group: internal
+    url: https://hubble.darkflame.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts: *alerts
+
   # Skills-mcp is single-homed to envoy-internal. Probe its public UI route
   # through the internal gateway; the route's auto-discovered guarded DNS
   # check is disabled in its values.

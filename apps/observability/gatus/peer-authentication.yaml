@@ -1,6 +1,7 @@
 ---
-# Gatus accepts browser traffic only through the external Envoy gateway.
-# Require ambient mTLS so callers carry an authenticated workload identity.
+# Gatus accepts browser traffic through Envoy and metrics scrapes through the
+# central collector. Require ambient mTLS so callers carry an authenticated
+# workload identity.
 apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:

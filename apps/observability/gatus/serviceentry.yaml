@@ -18,6 +18,7 @@ metadata:
   name: gatus-internal-checks
 spec:
   hosts:
+    - hubble.darkflame.dev
     - git.darkflame.dev
     - cd.darkflame.dev
     - thelounge.darkflame.dev

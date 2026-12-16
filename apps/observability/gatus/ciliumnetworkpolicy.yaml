@@ -216,6 +216,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
             k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+        - matchLabels:
+            k8s:app.kubernetes.io/instance: observability.opentelemetry-kube-stack-collector
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
       toPorts:
         - ports:
             - port: "15008"

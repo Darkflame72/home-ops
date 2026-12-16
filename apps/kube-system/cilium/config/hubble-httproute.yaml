@@ -4,6 +4,9 @@ kind: HTTPRoute
 metadata:
   name: hubble
   namespace: kube-system
+  annotations:
+    # Gatus probes this internal-only route through envoy-internal directly.
+    gatus.home-operations.com/enabled: "false"
 spec:
   hostnames:
     - hubble.darkflame.dev
