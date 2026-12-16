@@ -1,6 +1,6 @@
 ---
-# Redbot checks the Python package index while starting. Keep that dependency
-# on the shared egress waypoint and grant it only to Redbot's workload identity.
+# Redbot checks PyPI and fetches release metadata/files while starting. Keep
+# those dependencies on the shared waypoint and grant them only to Redbot.
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
@@ -9,6 +9,7 @@ metadata:
 spec:
   hosts:
     - pypi.org
+    - files.pythonhosted.org
   exportTo:
     - comms
   location: MESH_EXTERNAL
