@@ -1,0 +1,32 @@
+# The namespace-wide ALLOW includes network and observability callers. Enforce
+# the observed callers at the immich-server Service waypoint, keeping the
+# public gateway on the app port and the central collector on metrics ports.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: immich-server-deny-unapproved-callers
+  namespace: media
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: immich-server
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports:
+              - "2283"
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector
+      to:
+        - operation:
+            ports:
+              - "8081"
+              - "8082"
