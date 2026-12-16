@@ -43,6 +43,8 @@ defaultPodOptions:
     runAsUser: 60
     runAsGroup: 60
     runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
   nodeSelector:
     node-role.kubernetes.io/control-plane: ""
 persistence:

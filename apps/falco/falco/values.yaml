@@ -256,6 +256,10 @@ falcoctl:
         refs: [falco-rules:5.2.0]
   artifact:
     install:
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
       resources:
         requests:
           cpu: 10m

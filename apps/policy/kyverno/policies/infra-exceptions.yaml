@@ -130,11 +130,17 @@ metadata:
       plugins run as root by design (device ownership, chown of
       /var/lib/ceph, bind-mounting host paths). The osd-prepare Job runs the
       same provisioning code path (wipes/formats raw block devices) and
-      needs root for the same reason. require-run-as-nonroot can never be
-      satisfied here without breaking storage.
+      needs root for the same reason. The installed CephCluster CRD has no
+      generated-pod securityContext field for seccomp or privilege escalation.
+      These operator-managed workloads therefore cannot satisfy the non-root,
+      seccomp, or escalation checks from this repository.
 spec:
   policyRefs:
     - name: require-run-as-nonroot
+      kind: ValidatingPolicy
+    - name: require-seccomp-runtimedefault
+      kind: ValidatingPolicy
+    - name: disallow-privilege-escalation
       kind: ValidatingPolicy
   matchConditions:
     - name: rook-ceph-namespace
@@ -168,6 +174,28 @@ spec:
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
+  name: rook-ceph-daemon-capabilities
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      The Ceph mon/mgr/osd/rgw daemons require added capabilities for storage
+      orchestration and raw-device operations. Scope this drop-all exception
+      to the generated daemon workloads; CSI plugins and other Rook pods remain
+      subject to the capability policy.
+spec:
+  policyRefs:
+    - name: require-drop-all-capabilities
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: rook-ceph-daemon-pods
+      expression: >-
+        object.metadata.namespace == 'rook-ceph' &&
+        object.metadata.name.matches('^rook-ceph-(osd|mon|mgr|rgw)-.*')
+
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
   name: rook-ceph-log-collector-limits
   namespace: policy
   annotations:
@@ -196,7 +224,9 @@ metadata:
       networking (iptables/eBPF programs, network namespaces). cilium-operator
       is scratch-based with no USER directive (runs as root) and upstream
       non-root support is still unresolved (cilium/cilium#23217) — it isn't
-      privileged, just root, so it's excepted from require-run-as-nonroot only.
+      privileged, just root. Cilium agent/Envoy also retain upstream host
+      networking capabilities and the unconfined profile; the agent's BPF mount
+      init container is privileged. These fields are hardcoded in chart 1.20.5.
 spec:
   policyRefs:
     - name: require-run-as-nonroot
@@ -224,6 +254,10 @@ metadata:
 spec:
   policyRefs:
     - name: require-seccomp-runtimedefault
+      kind: ValidatingPolicy
+    - name: disallow-privilege-escalation
+      kind: ValidatingPolicy
+    - name: require-drop-all-capabilities
       kind: ValidatingPolicy
   matchConditions:
     - name: cilium-agent-and-envoy-workloads
@@ -553,6 +587,29 @@ spec:
       expression: >-
         object.metadata.namespace == 'kube-system' &&
         object.metadata.?labels['app.kubernetes.io/managed-by'].orValue('') == 'Talos'
+
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: istio-cni-root-capability-operations
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      Istio CNI 1.30.9 hardcodes allowPrivilegeEscalation by omitting the
+      field on its root install-cni container. The chart exposes no value for
+      this field; the container needs host-network namespace access to install
+      and repair ambient pod networking. Seccomp is RuntimeDefault and the
+      capability set is explicitly reduced in the chart.
+spec:
+  policyRefs:
+    - name: disallow-privilege-escalation
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: istio-cni-node-pods
+      expression: >-
+        object.metadata.namespace == 'istio-system' &&
+        object.metadata.name.startsWith('istio-cni-node-')
 
 ---
 apiVersion: policies.kyverno.io/v1
