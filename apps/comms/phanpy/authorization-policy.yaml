@@ -21,3 +21,27 @@ spec:
         - operation:
             ports:
               - "80"
+
+---
+# The namespace's generated ALLOW policy admits additional callers; this
+# service-targeted DENY leaves only the public gateway identity on port 80.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: phanpy-deny-unapproved-callers
+  namespace: comms
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: phanpy
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports:
+              - "80"

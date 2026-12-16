@@ -93,6 +93,9 @@ dependencies; `observability` retains its broad cluster-internal allowance while
 mapped. Ingress remains selective rather than default-deny cluster-wide. The cluster-wide ambient
 host-probe policy preserves kubelet probes when default-deny policies apply.
 
+The comms waypoint applies a Service-targeted DENY policy to Phanpy, retaining only the external
+Envoy gateway identity on its public HTTP port.
+
 The observability baseline now limits DNS to cluster-local names; public lookups are allowed only
 by the Gatus, Grafana, Kiali and Grafana Operator workload policies that need them. Recent Hubble
 flows show the central OpenTelemetry collector scraping endpoints across many namespaces and ports,
