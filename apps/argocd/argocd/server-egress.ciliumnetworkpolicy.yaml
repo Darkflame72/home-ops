@@ -44,3 +44,11 @@ spec:
         - ports:
             - port: "15008"
               protocol: TCP
+    # Argo CD performs OIDC discovery and token exchanges with Pocket ID via
+    # its HTTPS route on the external Envoy Gateway.
+    - toFQDNs:
+        - matchName: id.darkflame.dev
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
