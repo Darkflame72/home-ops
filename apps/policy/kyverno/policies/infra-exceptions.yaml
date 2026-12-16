@@ -510,6 +510,8 @@ spec:
       kind: ValidatingPolicy
     - name: disallow-privileged-containers
       kind: ValidatingPolicy
+    - name: disallow-privilege-escalation
+      kind: ValidatingPolicy
     - name: require-requests-limits
       kind: ValidatingPolicy
   matchConditions:
