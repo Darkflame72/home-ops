@@ -50,3 +50,11 @@ spec:
         - ports:
             - port: "15008"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
+            k8s:app.kubernetes.io/name: pocket-id
+      toPorts:
+        - ports:
+            - port: "1414"
+              protocol: TCP
