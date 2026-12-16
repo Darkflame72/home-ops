@@ -472,12 +472,15 @@ metadata:
   annotations:
     policies.kyverno.io/description: >-
       openebs/provisioner-localpv needs root to chown newly provisioned
-      hostPath volumes to the requesting pod's UID/GID; the chart's own
-      `localpv.privileged` defaults to true for this reason. Confirmed
-      running as UID 0 live.
+      hostPath volumes to the requesting pod's UID/GID. The pinned OpenEBS
+      4.6.2 chart does not render the subchart's localpv.securityContext value
+      onto the Deployment container, so allowPrivilegeEscalation cannot be
+      configured there. Confirmed running as UID 0 live.
 spec:
   policyRefs:
     - name: require-run-as-nonroot
+      kind: ValidatingPolicy
+    - name: disallow-privilege-escalation
       kind: ValidatingPolicy
   matchConditions:
     - name: openebs-provisioner-workloads
@@ -562,6 +565,34 @@ spec:
         (object.metadata.namespace == 'media' &&
          (object.metadata.name.startsWith('immich-redis') ||
           object.metadata.name.startsWith('silo-redis')))
+
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: forgejo-runner-dind-security
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      The Forgejo Runner Pod contains a privileged Docker-in-Docker sidecar.
+      Kubernetes forces privilege escalation on privileged containers, and
+      privileged containers receive capabilities outside their declared drop
+      list and run unconfined. Skip only the escalation, capability-drop and
+      seccomp checks for this runner Pod; the separate privileged-container
+      exception remains scoped to its privileged workload.
+spec:
+  policyRefs:
+    - name: disallow-privilege-escalation
+      kind: ValidatingPolicy
+    - name: require-drop-all-capabilities
+      kind: ValidatingPolicy
+    - name: require-seccomp-runtimedefault
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: forgejo-runner-pod
+      expression: >-
+        object.metadata.namespace == 'forgejo-runners' &&
+        object.metadata.labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner'
 
 ---
 apiVersion: policies.kyverno.io/v1

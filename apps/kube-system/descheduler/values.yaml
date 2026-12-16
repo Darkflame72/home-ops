@@ -1,6 +1,10 @@
 ---
 schedule: "*/20 * * * *"
 
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
 deschedulerPolicy:
   # Temporary for initial rollout of LowNodeUtilization; remove once
   # behavior is verified stable (see plan for the verification steps).

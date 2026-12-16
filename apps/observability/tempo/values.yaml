@@ -69,6 +69,10 @@ tempo:
       memory: 128Mi
     limits:
       memory: 2048Mi
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
 
 persistence:
   enabled: true

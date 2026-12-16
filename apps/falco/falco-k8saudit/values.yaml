@@ -34,6 +34,10 @@ certs:
 falcoctl:
   artifact:
     install:
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
       # Plugin and rules are installed by the init container at pinned versions.
       resources:
         requests:
