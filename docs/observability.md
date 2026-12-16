@@ -1,14 +1,19 @@
 # Observability
 
-Telemetry is collected by the [OpenTelemetry Operator](https://opentelemetry.io/docs/kubernetes/operator/)
-(installed via `opentelemetry-kube-stack`) and stored in three backends. Grafana queries all of them.
+The cluster collects metrics, logs, and traces with the OpenTelemetry Operator and stores them in
+Mimir, Loki, and Tempo. Grafana provides a single place to explore all three. Mimir evaluates alert
+rules and sends notifications to Discord; Gatus checks service health from outside the cluster and
+also alerts to Discord.
 
-Every collector sends its signals to one gateway collector. Only the gateway talks to storage. That
-keeps backend endpoints and retries in one place, and it lets tail sampling see whole traces. The
-gateway also derives request, error, and duration metrics from spans before tail sampling, so these
-metrics include spans whose traces are not stored in Tempo.
+Collectors receive telemetry from Kubernetes, applications, infrastructure, and approved remote
+senders. They forward it through a gateway collector. Keeping storage access at the gateway lets it
+apply consistent export handling and make trace sampling decisions with the complete trace. It also
+derives request, error, and duration metrics from spans before sampling, so those metrics include
+requests whose traces are not kept.
 
-OTelBin views for the collector configurations:
+## Collector topology
+
+OTelBin views of the collector configurations:
 
 - [Cluster collector](https://www.otelbin.io/s/80117899ca19aaf31786be37a3a081b23c152be9)
 - [Daemon collector](https://www.otelbin.io/s/5e3505c800e1cf5cfa24b5f9908e30099470a83d)
@@ -18,173 +23,97 @@ OTelBin views for the collector configurations:
 
 ```mermaid
 flowchart LR
-    K8S["Kubernetes: kube-state-metrics, kubelet/cAdvisor, node-exporter, events"]
-    APPS["Apps (OTLP)"]
-    LLM["LLM apps (OTLP)"]
-    AUDIT["Talos kube-apiserver audit logs"]
+    K8S["Kubernetes metrics and events"]
+    APPS["Apps and LLM apps (OTLP)"]
+    AUDIT["Talos Kubernetes audit logs"]
     NAS["TrueNAS"]
-    PG["CNPG PostgreSQL<br/>12 clusters, otel_monitor role"]
-    ETCD["etcd (loopback on control-plane nodes)"]
-    REMOTE["Remote senders<br/>otlp.darkflame.dev, bearer token"]
+    PG["CNPG PostgreSQL"]
+    ETCD["etcd"]
+    REMOTE["Approved remote senders"]
 
-    CC["Cluster collector<br/>StatefulSet, 1 replica"]
-    DC["Daemon collector<br/>DaemonSet, every node"]
-    CPC["Control-plane collector<br/>DaemonSet, control-plane nodes"]
-    IC["Ingress collector<br/>2 replicas"]
-    GC["Gateway collector<br/>tail sampling, 1 replica"]
+    CC["Cluster collector"]
+    DC["Daemon collector"]
+    CPC["Control-plane collector"]
+    IC["Ingress collector"]
+    GC["Gateway collector<br/>span metrics and tail sampling"]
 
-    MIMIR[(Mimir<br/>metrics, 2 ingesters, RF=2, OpenEBS WAL)]
-    LOKI[(Loki<br/>logs and events)]
-    TEMPO[(Tempo<br/>traces)]
+    MIMIR[("Mimir<br/>metrics and alerts")]
+    LOKI[("Loki<br/>logs and events")]
+    TEMPO[("Tempo<br/>traces")]
     GRAF["Grafana"]
     DISCORD["Discord"]
 
-    K8S -->|metrics, events| CC
-    K8S -->|node + pod metrics| DC
-    NAS -->|scrape| CC
-    PG -->|postgresql receiver: metrics and ranked query summaries| CC
-    APPS -->|OTLP| DC
-    LLM -->|OTLP| DC
-    AUDIT -->|filelog| DC
-    ETCD -->|scrape| CPC
-    REMOTE -->|OTLP/HTTP| IC
+    K8S -->|cluster metrics and events| CC
+    K8S -->|node and pod metrics| DC
+    NAS --> CC
+    PG -->|metrics and query activity| CC
+    APPS --> DC
+    AUDIT --> DC
+    ETCD --> CPC
+    REMOTE --> IC
 
-    CC -->|all signals| GC
-    DC -->|all signals| GC
+    CC --> GC
+    DC --> GC
     CPC -->|metrics| GC
-    IC -->|all signals| GC
-
-    GC -->|metrics, including pre-sampling span RED metrics| MIMIR
+    IC --> GC
+    GC -->|metrics| MIMIR
     GC --> LOKI
     GC --> TEMPO
-
-    MIMIR -->|alert rules, Alertmanager| DISCORD
+    MIMIR -->|alerts| DISCORD
     MIMIR --> GRAF
     LOKI --> GRAF
     TEMPO --> GRAF
 ```
 
-## Collectors
+The cluster collector handles cluster-wide sources, the daemon collector runs on each node for
+node/pod telemetry and application intake, and the control-plane collector gathers etcd metrics.
+The ingress collector accepts OTLP from approved external senders. All forward data to the gateway;
+the gateway is a shared dependency for telemetry delivery.
 
-| Collector     | Shape                       | Job                                                                 |
-|---------------|-----------------------------|---------------------------------------------------------------------|
-| Cluster       | StatefulSet, 1 replica      | Cluster-wide metrics and events, NAS scraping, CNPG PostgreSQL      |
-| Daemon        | DaemonSet, every node       | Node and pod metrics, container logs, audit logs, OTLP intake       |
-| Control-plane | DaemonSet, control nodes    | etcd metrics from loopback (host network)                           |
-| Ingress       | StatefulSet, 2 replicas     | OTLP/HTTP from outside the cluster, behind a bearer token           |
-| Gateway       | StatefulSet, 1 replica      | Pre-sampling span metrics, tail sampling, and the only path to storage |
+## Using the data
 
-Only the gateway holds the storage endpoints. Every other collector exports to
-`opentelemetry-kube-stack-gateway-collector` on port 4317.
+- **Metrics:** use PromQL in Grafana Explore with Mimir.
+- **Logs:** use LogQL with Loki. Start with namespace and application filters. Loki also contains
+  Kubernetes events and Talos audit logs.
+- **Traces:** search Tempo by service or trace ID. Application dashboards link to related traces and
+  logs where available.
+- **Dashboards:** Grafana groups views by platform area, including Kubernetes, networking, storage,
+  databases, security, apps, and observability. App-specific dashboards show service health and
+  telemetry where available.
+- **External health:** use the Gatus status page for endpoint checks. Blackbox probes cover HTTP and
+  TCP endpoints that do not expose application metrics.
+- **Service mesh:** Kiali shows service topology.
 
-The custom Collector image is pinned at `0.167.0`. Renovate updates its components and image pins
-together; the build workflow publishes the image after merge. The `filter` processor handles audit
-and AI-span rules.
+## What is collected
 
-Exporters use file-backed queues with retries and batching. The cluster, gateway and ingress collectors
-store queues on OpenEBS LocalPV PVCs. The daemon and control-plane collectors use `emptyDir`, so their
-queues and audit log checkpoints survive container restarts but not pod replacement. Watch
-`otelcol_exporter_queue_size` and `otelcol_exporter_queue_capacity` during backend outages. Mimir
-promotes `k8s.volume.name` so volume metrics remain distinct.
+The cluster collects Kubernetes and node health, application telemetry, container logs, Kubernetes
+events, Talos audit logs, infrastructure metrics, and telemetry from supported applications. This
+includes PostgreSQL metrics and ranked query activity summaries for CloudNativePG clusters. Query
+samples containing live SQL parameter values and automatic query plans are not collected. Query text
+in activity summaries can still be operationally sensitive.
 
-Collectors run non-root with read-only root filesystems and store queue data on mounted volumes.
+Each application that exposes metrics needs a scrape monitor selected by the collector. Applications
+that provide traces must export OTLP to the cluster collector. Check the app's deployment or its
+dashboard when a specific data source is missing.
 
-## PostgreSQL (CNPG)
+## Sampling and interpretation
 
-Nothing here is per cluster. Three pieces make every CNPG cluster monitored automatically:
+Applications head-sample traces. Envoy gateway traces are also collected. The gateway retains errors,
+requests slower than 500 ms, and a 10% baseline sample of other traces. Trace search therefore does
+not include every request. Span-derived request metrics are calculated before sampling and help with
+triage, but are not unbiased SLO measurements.
 
-- **Login:** a Kyverno MutatingPolicy (`apps/policy/kyverno/policies/cnpg-monitoring-defaults.yaml`) adds the
-  `otel_monitor` role, with `pg_monitor` membership, to every new CNPG Cluster on creation. Existing clusters
-  declare the same role in Git.
-- **Password:** `pg-monitor-secret` is synced by ESO from Infisical (`/cloudnative-pg/otel-monitor-password`) into
-  every namespace (`apps/database/cloudnative-pg/pg-monitor-cluster-external-secret.yaml`).
-- **Discovery:** the cluster collector's `receiver_creator` with the `k8s_observer` extension creates one `postgresql`
-  receiver for the primary pod of each cluster. It reads through the `-rw` service, which carries the cluster name.
+## Alerts and operator checks
 
-- **Metrics** (`postgresql.*`, `metrics/postgres` pipeline): every CNPG cluster, every 30s. The `cnpg_cluster`
-  label holds the cluster name, taken from the `server.address` resource attribute.
-- **Ranked query summaries** (`db.server.top_query`, `logs/postgres` pipeline): each receiver reads
-  `pg_stat_statements` every 5 minutes and emits up to 50 of the most executed normalized statements per
-  cluster. The event includes per-interval deltas such as execution time, calls, rows and block activity.
-  In Grafana Explore, filter logs by `event_name = db.server.top_query`, then sort the table by
-  `postgresql.total_exec_time` descending to find the queries consuming the most database time in that
-  interval. `cnpg_cluster` identifies the source cluster. Query text is sent to Loki under its existing
-  30-day retention; treat it as operationally sensitive even though `pg_stat_statements` normalizes
-  most literal values. The `otel_monitor` role has `pg_monitor`;
-  CNPG enables `pg_stat_statements` on every cluster, including new clusters through the Kyverno
-  defaults policy. The event stream can also contain the monitoring role's own statements.
-- **Query plans are disabled.** `max_explain_each_interval: 0` prevents the receiver from running
-  `EXPLAIN` against application tables. Query statistics do not require application-table `SELECT`
-  grants. The receiver's top-query event is separate from its optional `db.server.query_sample` event;
-  query samples remain disabled because live SQL can contain sensitive values.
-- **Traces**: the receiver does not emit traces. Query traces come from the applications' own OTLP
-  instrumentation. Postgres has no tracing of its own.
-- **Query samples** (`db.server.query_sample`) are not collected. They carry literal parameter values from
-  `pg_stat_activity`, which can contain personal data.
+Mimir alerts are routed to Discord. Gatus reports external check failures to Discord as well. The
+Watchdog rule is an always-firing heartbeat; it only detects alerting failure if an external monitor
+is configured to notice when the heartbeat stops.
 
-## Storage Backends
-
-- **Mimir** stores metrics and evaluates alert rules, which are sent to Discord.
-- **Loki** stores logs, Kubernetes events, and Talos audit logs.
-- **Tempo** stores traces. Only traces that matter are kept (see Sampling).
-
-## Dashboards and Alerts
-
-- **Grafana** is the front end for all backends. Dashboards are managed by `grafana-operator`, so they
-  are defined as `GrafanaDashboard` resources in Git.
-- **Dashboard folders** are nested under `Platform`: Kubernetes, Networking, Storage (including TrueNAS),
-  Databases, Security, Apps, and Observability. Loki, Mimir, and Tempo sit under Observability. Folder UIDs
-  remain stable so existing dashboards keep their destinations as the hierarchy changes.
-- **Self-hosted Apps APM** (`Observability`) summarizes span-derived request rate, errors, and latency by
-  service, with operation traffic/error rankings and a service dependency graph. It links the workflow to
-  Tempo trace search and Loki logs. Its pod resource section shows CPU and memory against requests,
-  readiness, and container restarts, filtered independently by Kubernetes namespace and pod. Argo CD
-  sync starts and terminal success/failure events are emitted as timestamped OTLP log events and shown as
-  Loki deployment annotations with the application and revision. The gateway tail-samples traces,
-  retaining errors, slow requests, and a 10% baseline; these span metrics are useful for triage but are
-  not full traffic or unbiased SLO measurements.
-- **OpenTelemetry Collector** is based on [Grafana.com dashboard 15983, revision 31](https://grafana.com/grafana/dashboards/15983-opentelemetry-collector/) and vendored in `apps/observability/opentelemetry-kube-stack/grafanadashboard.yaml` with Mimir, `otelcol-contrib`, all receivers, and a 30-second minimum step selected by default. It covers receiver, processor and exporter signal counts, runtime and RPC metrics, signal-flow views, and component-specific panels. Its variables account for OTel metric suffix and label variations; panels for components or signals not enabled in a particular collector will have no series.
-- Each app that exposes metrics ships a `PodMonitor`, `ServiceMonitor` or dashboard next to its values.
-- **Collector self-telemetry** is scraped from port 8888 on every collector. The internal endpoint must bind
-  to `0.0.0.0` so the daemon's pod-annotation scraper can reach the chart-managed collectors. The
-  host-networked control-plane collector keeps its endpoint on loopback and scrapes it locally. The
-  collectors emit detailed internal metrics so the full dashboard's component and RPC panels have their
-  source series. Live Mimir has active `otelcol_*` series; uptime, accepted and refused spans, exporter
-  queues, process memory, and RPC histogram queries all return data. The `OtelExporterSendFailing`
-  and `OtelReceiverRefusing` alerts use the Collector's default counter names (without `_total`) and fire when
-  a collector drops data. `MimirDiscardingSamples` covers samples that Mimir rejects with a partial success
-  (often out-of-order or duplicate timestamps), using `cortex_discarded_samples_total`. Queue pressure is
-  visible in `otelcol_exporter_queue_size` and `otelcol_exporter_queue_capacity`.
-- **Observability targets** are watched by `ObservabilityTargetDown`, which fires when a Mimir, Loki,
-  Tempo, or Kiali scrape target stays down for 5 minutes.
-- **Watchdog** is an always-firing heartbeat. An external monitor should alert when it stops arriving.
-  That external watcher is not yet configured, so the heartbeat currently has no consumer.
-- **Gatus** probes services from the outside and reports health on the status page. It alerts to Discord.
-- **Kromgo** publishes the cluster health badges shown in the repository README.
-- **Blackbox exporter** does HTTP and TCP probes that are not covered by the apps.
-- **Kiali** shows the service mesh topology.
-
-## Sampling
-
-Applications head-sample traces. The Envoy gateways send 100% of their traces to the daemon collector,
-which forwards them to the gateway collector. The gateway then keeps errors, requests slower than 500 ms,
-and a 10% random baseline of the rest, and drops the others.
-
-## Alert Routing
-
-Mimir Alertmanager routes alerts to Discord. Mimir's fallback configuration also sends to Discord, so
-alerts still arrive if the main Alertmanager configuration fails to load.
-
-## Querying
-
-- Metrics: PromQL in Grafana Explore against Mimir.
-- Logs: LogQL in Grafana Explore against Loki. Filter by namespace and app first.
-- Traces: search in Tempo by service or trace ID.
-
-## Troubleshooting Pointers
-
-- No metrics for a new app: check that its `PodMonitor` or `ServiceMonitor` has a matching label.
-- Missing traces: confirm the app exports OTLP to the daemon collector on port 4317.
-- Telemetry gaps across all signals: check the gateway collector first. It is a single replica and every
-  signal passes through it. Look at `OtelExporterSendFailing` and `OtelReceiverRefusing`, and at the
-  gateway's memory against its 2 GiB limit.
+- **An app has no metrics:** check whether its scrape monitor matches the app's Service or Pod and
+  whether the app exposes metrics.
+- **An app has no traces:** check its OTLP exporter and collector destination.
+- **Several signals have gaps:** check collector and backend health. Start with the gateway because
+  all collected signals pass through it; then check whether the affected backend is healthy.
+- **A collector is falling behind:** inspect collector health and exporter queue pressure in Grafana.
+- **A database query is slow:** inspect the ranked PostgreSQL query activity in Loki/Grafana, and use
+  the cluster label to identify the source database. Treat query text as operationally sensitive.
