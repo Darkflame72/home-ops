@@ -9,6 +9,7 @@ metadata:
 spec:
   hosts:
     - github.com
+    - gist.githubusercontent.com
   exportTo:
     - comms
   location: MESH_EXTERNAL

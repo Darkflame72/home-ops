@@ -50,6 +50,8 @@ spec:
               - matchName: docs.discord.red.comms.svc.cluster.local
               - matchName: github.com
               - matchName: github.com.comms.svc.cluster.local
+              - matchName: gist.githubusercontent.com
+              - matchName: gist.githubusercontent.com.comms.svc.cluster.local
     # Redbot's waypoint is the ambient egress hop; the dedicated egress
     # waypoint applies the external ServiceEntry authorization for Discord.
     - toEndpoints:
