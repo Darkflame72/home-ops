@@ -176,14 +176,6 @@ endpoints:
       - "[STATUS] == 404"
     alerts: *alerts
 
-  - name: argo-rollouts
-    group: internal
-    url: https://rollouts.darkflame.dev
-    interval: 1m
-    conditions:
-      - "[STATUS] == 200"
-    alerts: *alerts
-
   - name: policy-reporter
     group: internal
     url: https://policy-reporter.darkflame.dev
