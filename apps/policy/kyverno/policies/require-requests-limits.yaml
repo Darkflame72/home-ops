@@ -15,7 +15,7 @@ metadata:
       CPU requests and memory limits.
 spec:
   validationActions:
-    - Audit
+    - Deny
   evaluation:
     background:
       enabled: true
