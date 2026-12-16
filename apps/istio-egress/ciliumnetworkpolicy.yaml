@@ -52,6 +52,7 @@ spec:
               - matchName: "id.darkflame.dev"
               - matchName: "api.themoviedb.org"
               - matchName: "api4.thetvdb.com"
+              - matchName: "auth.darkflame.dev"
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: istio-system
@@ -88,6 +89,8 @@ spec:
         - matchName: "raw.githubusercontent.com.istio-egress.svc.cluster.local"
         - matchName: "id.darkflame.dev"
         - matchName: "id.darkflame.dev.istio-egress.svc.cluster.local"
+        - matchName: "auth.darkflame.dev"
+        - matchName: "auth.darkflame.dev.istio-egress.svc.cluster.local"
         - matchName: "api.themoviedb.org"
         - matchName: "api.themoviedb.org.istio-egress.svc.cluster.local"
         - matchName: "api4.thetvdb.com"

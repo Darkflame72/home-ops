@@ -60,9 +60,8 @@ nextcloud:
     allow-local-remote-servers.config.php: |-
       <?php
       $CONFIG = array (
-        // Cluster DNS currently resolves auth.darkflame.dev to its public
-        // Cloudflare address. Cilium permits HTTPS only to that exact host;
-        // without this, Nextcloud's SSRF guard rejects the OIDC callbacks.
+        // Authentik uses an external-looking hostname routed through the
+        // dedicated egress waypoint; allow its synthetic address for OIDC.
         'allow_local_remote_servers' => true,
       );
 

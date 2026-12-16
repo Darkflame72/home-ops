@@ -1,0 +1,39 @@
+# Forgejo and Nextcloud use Authentik through this exact HTTPS host. Route it
+# through the egress waypoint and limit callers by workload identity.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: authentik-oidc
+  namespace: istio-egress
+spec:
+  hosts:
+    - auth.darkflame.dev
+  exportTo:
+    - default
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-authentik-oidc-clients
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: authentik-oidc
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/default/sa/default
+      to:
+        - operation:
+            ports:
+              - "443"

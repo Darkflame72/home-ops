@@ -8,4 +8,5 @@ resources:
   - ./discord.yaml
   - ./minecraft-downloads.yaml
   - ./silo-external.yaml
+  - ./authentik.yaml
   - ./ciliumnetworkpolicy.yaml
