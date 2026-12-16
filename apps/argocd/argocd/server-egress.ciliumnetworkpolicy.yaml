@@ -54,6 +54,16 @@ spec:
         - matchName: id.darkflame.dev.svc.cluster.local
         - matchName: id.darkflame.dev.cluster.local
         - matchName: external.darkflame.dev
+        # The rollout UI extension installer downloads its archive from the
+        # configured GitHub release URL, which redirects to release-assets.
+        - matchName: github.com
+        - matchName: github.com.argocd.svc.cluster.local
+        - matchName: github.com.svc.cluster.local
+        - matchName: github.com.cluster.local
+        - matchName: release-assets.githubusercontent.com
+        - matchName: release-assets.githubusercontent.com.argocd.svc.cluster.local
+        - matchName: release-assets.githubusercontent.com.svc.cluster.local
+        - matchName: release-assets.githubusercontent.com.cluster.local
       toPorts:
         - ports:
             - port: "443"
