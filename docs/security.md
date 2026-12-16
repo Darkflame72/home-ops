@@ -42,7 +42,10 @@ flowchart TB
   boundaries and strict ambient mTLS; Skills MCP admits only the internal gateway identity, and
   the DMARC viewer permits only the off-cluster IMAP TLS endpoint. Miniflux is default-denied
   except for its internal waypoint, DNS, and web-only Internet egress required for user-configured
-  feeds; its HTTP endpoint requires the internal gateway or metrics collector identity.
+  feeds; its HTTP endpoint requires the internal gateway or metrics collector identity. Vaultwarden
+  is excluded from the security namespace's broad cluster egress allowance, with only DNS and its
+  waypoint permitted directly; strict mTLS and an explicit caller deny leave the external gateway
+  as the only inbound application identity.
 - Public traffic only enters through the Cloudflare Tunnel to `envoy-external`. The router exposes no
   inbound ports.
 - See [Networking](networking.md) for the full path.

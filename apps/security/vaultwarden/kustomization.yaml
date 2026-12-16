@@ -6,6 +6,9 @@ resources:
   - ./pvc.yaml
   - ./external-secret.yaml
   - ./cluster.yaml
+  - ./ciliumnetworkpolicy.yaml
+  - ./authorization-policy.yaml
+  - ./peer-authentication.yaml
   - ./scheduled-backup.yaml
   - ./objectstore.yaml
   - ./podmonitor.yaml
