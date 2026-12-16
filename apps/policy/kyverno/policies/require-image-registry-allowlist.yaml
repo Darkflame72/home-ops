@@ -33,7 +33,7 @@ spec:
         operations: ["CREATE", "UPDATE"]
         resources: ["pods"]
   validationActions:
-    - Audit
+    - Deny
   variables:
     - name: allowedRegistry
       expression: >-
