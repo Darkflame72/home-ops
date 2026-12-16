@@ -112,7 +112,7 @@ Nothing here is per cluster. Three pieces make every CNPG cluster monitored auto
   30-day retention; treat it as operationally sensitive even though `pg_stat_statements` normalizes
   most literal values. The `otel_monitor` role has `pg_monitor`;
   CNPG enables `pg_stat_statements` on every cluster, including new clusters through the Kyverno
-  defaults policy. The receiver excludes its own monitoring user.
+  defaults policy. The event stream can also contain the monitoring role's own statements.
 - **Query plans are disabled.** `max_explain_each_interval: 0` prevents the receiver from running
   `EXPLAIN` against application tables. Query statistics do not require application-table `SELECT`
   grants. The receiver's top-query event is separate from its optional `db.server.query_sample` event;

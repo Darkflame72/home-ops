@@ -257,7 +257,6 @@ collectors:
                 password: ${env:PG_MONITOR_PASSWORD}
                 collection_interval: 30s
                 connect_database: postgres
-                exclude_users: [otel_monitor]
                 events:
                   db.server.top_query:
                     enabled: true
@@ -284,7 +283,6 @@ collectors:
                 collection_interval: 30s
                 connect_database: pocket_id
                 databases: [pocket_id]
-                exclude_users: [otel_monitor]
                 events:
                   db.server.top_query:
                     enabled: true
