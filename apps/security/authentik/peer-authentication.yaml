@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/security.istio.io/peerauthentication_v1.json
+# Require authenticated ambient mTLS for the exposed Authentik server. The
+# server's observed callers are the meshed Envoy gateway and security waypoint.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: authentik-server-strict-mtls
+  namespace: security
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: server
+      app.kubernetes.io/instance: authentik
+      app.kubernetes.io/name: authentik
+  mtls:
+    mode: STRICT
