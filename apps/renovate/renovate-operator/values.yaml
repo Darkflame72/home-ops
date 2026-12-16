@@ -43,6 +43,7 @@ metrics:
     enabled: true
     grafanaDashboard:
       allowCrossNamespaceImport: true
+      folderUID: apps
 authorization:
   # Only Pocket ID Renovate admins can see/manage RenovateJobs in the UI.
   defaults:

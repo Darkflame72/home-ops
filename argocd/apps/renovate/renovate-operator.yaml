@@ -42,9 +42,3 @@ spec:
       - ServerSideApply=true
       - PruneLast=true
       - RespectIgnoreDifferences=true
-  ignoreDifferences:
-    - group: grafana.integreatly.org
-      kind: GrafanaDashboard
-      name: renovate-operator-dashboard
-      jqPathExpressions:
-        - .spec.folderUID
