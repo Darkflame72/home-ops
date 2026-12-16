@@ -70,9 +70,13 @@ spec:
         - matchName: "gateway.discord.gg"
         - matchName: "gateway.discord.gg.istio-egress.svc.cluster.local"
         - matchName: "fill.papermc.io"
+        - matchName: "fill.papermc.io.istio-egress.svc.cluster.local"
         - matchName: "fill-data.papermc.io"
+        - matchName: "fill-data.papermc.io.istio-egress.svc.cluster.local"
         - matchName: "api.modrinth.com"
+        - matchName: "api.modrinth.com.istio-egress.svc.cluster.local"
         - matchName: "cdn.modrinth.com"
+        - matchName: "cdn.modrinth.com.istio-egress.svc.cluster.local"
       toPorts:
         - ports:
             - port: "443"
