@@ -41,6 +41,10 @@ spec:
               - matchName: discord.com.games.svc.cluster.local
               - matchName: gateway.discord.gg
               - matchName: gateway.discord.gg.games.svc.cluster.local
+              - matchName: fill.papermc.io
+              - matchName: fill-data.papermc.io
+              - matchName: api.modrinth.com
+              - matchName: cdn.modrinth.com
               - matchName: sessionserver.mojang.com
               - matchName: sessionserver.mojang.com.games.svc.cluster.local
     # Ambient traffic goes through the namespace waypoint before reaching the
@@ -58,6 +62,10 @@ spec:
               protocol: TCP
     # Online mode validates joining players against Mojang's session service.
     - toFQDNs:
+        - matchName: fill.papermc.io
+        - matchName: fill-data.papermc.io
+        - matchName: api.modrinth.com
+        - matchName: cdn.modrinth.com
         - matchName: sessionserver.mojang.com
         - matchName: sessionserver.mojang.com.games.svc.cluster.local
       toPorts:
