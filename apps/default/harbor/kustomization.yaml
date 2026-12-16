@@ -6,6 +6,7 @@ resources:
   - ./portal-egress.ciliumnetworkpolicy.yaml
   - ./exporter-egress.ciliumnetworkpolicy.yaml
   - ./core-egress.ciliumnetworkpolicy.yaml
+  - ./jobservice-egress.ciliumnetworkpolicy.yaml
   - ./external-secret.yaml
   - ./external-secret-keys.yaml
   - ./cluster.yaml
