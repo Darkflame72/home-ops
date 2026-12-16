@@ -48,15 +48,19 @@ spec:
         - ports:
             - port: "15008"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
     - toFQDNs:
         - matchName: id.darkflame.dev
         - matchName: id.darkflame.dev.renovate.svc.cluster.local
         - matchName: id.darkflame.dev.svc.cluster.local
         - matchName: id.darkflame.dev.cluster.local
-        - matchName: git.darkflame.dev
-        - matchName: git.darkflame.dev.renovate.svc.cluster.local
-        - matchName: git.darkflame.dev.svc.cluster.local
-        - matchName: git.darkflame.dev.cluster.local
       toPorts:
         - ports:
             - port: "443"
