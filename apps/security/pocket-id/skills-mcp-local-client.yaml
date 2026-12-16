@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: skills-mcp-local
+  namespace: security
+spec:
+  name: skills-mcp local
+  clientID: skills-mcp-local
+  callbackUrls:
+    - http://localhost:8080/api/v1/auth/callback
+  launchUrl: http://localhost:8080
+  isPublic: true
+  deviceCodeEnabled: false
+  pkceEnabled: true
+  accessTokenDurationMinutes: 5
+  refreshTokenDurationMinutes: 43200
+  apiAccess:
+    - apiRef:
+        name: skills-mcp-local
+      delegatedPermissions:
+        - skills:read
+  secret:
+    enabled: false
+  tokenSigningAlg: ES384

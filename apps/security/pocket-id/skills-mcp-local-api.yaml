@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidapi_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDAPI
+metadata:
+  name: skills-mcp-local
+  namespace: security
+spec:
+  name: skills-mcp local
+  resource: http://localhost:8080/mcp
+  permissions:
+    - key: skills:read
+      name: Read skills (local)
+      description: List and fetch skills from a local skills-mcp instance.
+    - key: skills:write
+      name: Write skills (local)
+      description: Create and edit skills in a local skills-mcp instance.
+    - key: skills:admin
+      name: Manage skills-mcp API keys (local)
+      description: Manage API keys for a local skills-mcp instance.
