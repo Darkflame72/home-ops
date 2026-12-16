@@ -1,0 +1,41 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: ghost-app-authorized-callers
+  namespace: comms
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: ghost-app
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports:
+              - "2368"
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: ghost-activitypub-authorized-callers
+  namespace: comms
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: ghost-activitypub
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-external
+      to:
+        - operation:
+            ports:
+              - "8080"

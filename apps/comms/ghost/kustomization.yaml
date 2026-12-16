@@ -8,5 +8,5 @@ resources:
   - ./kopiur.yaml
   - ./mysql-egress.ciliumnetworkpolicy.yaml
   - ./ciliumnetworkpolicy.yaml
-  - ./authorization-policy.yaml
+  - ./service-authorization-policies.yaml
   - ./peer-authentication.yaml
