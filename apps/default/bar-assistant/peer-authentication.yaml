@@ -11,3 +11,17 @@ spec:
       app.kubernetes.io/name: bar-assistant
   mtls:
     mode: STRICT
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: bar-assistant-frontend-strict-mtls
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: frontend
+      app.kubernetes.io/instance: bar-assistant
+      app.kubernetes.io/name: bar-assistant
+  mtls:
+    mode: STRICT
