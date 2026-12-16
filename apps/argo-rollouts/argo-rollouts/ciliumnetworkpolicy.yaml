@@ -10,7 +10,7 @@ spec:
   endpointSelector: {}
   enableDefaultDeny:
     egress: true
-    ingress: false
+    ingress: true
   egress:
     - toEndpoints:
         - matchLabels:
@@ -36,3 +36,29 @@ spec:
               - matchPattern: "*.*.*.*.*.*.cluster.local"
     - toEntities:
         - kube-apiserver
+  ingress:
+    # Kubelet health checks reach the controller from the host namespace.
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # The central collector scrapes the controller metrics Service.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+      toPorts:
+        - ports:
+            - port: "8090"
+              protocol: TCP
+    # The dashboard is published only through the internal gateway.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "3100"
+              protocol: TCP
