@@ -41,6 +41,7 @@ spec:
               - matchPattern: "*.*.*.*.*.*.cluster.local"
               - matchName: "discord.com"
               - matchName: "discord.com.istio-egress.svc.cluster.local"
+              - matchName: "gateway.discord.gg"
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: istio-system
@@ -61,6 +62,7 @@ spec:
     - toFQDNs:
         - matchName: "discord.com"
         - matchName: "discord.com.istio-egress.svc.cluster.local"
+        - matchName: "gateway.discord.gg"
       toPorts:
         - ports:
             - port: "443"

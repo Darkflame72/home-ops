@@ -8,8 +8,11 @@ metadata:
 spec:
   hosts:
     - discord.com
+    - gateway.discord.gg
   exportTo:
     - observability
+    - comms
+    - games
   location: MESH_EXTERNAL
   ports:
     - number: 443
@@ -17,9 +20,9 @@ spec:
       protocol: TLS
   resolution: DNS
 ---
-# Restrict the ServiceEntry to the two live observability identities that
-# send Discord notifications. HTTPS remains end-to-end TLS; this policy
-# authorizes the service identity and destination port at the waypoint.
+# Restrict the ServiceEntry to the known Discord clients. HTTPS remains
+# end-to-end TLS; this policy authorizes the service identity and port at the
+# waypoint for REST API and Gateway WebSocket traffic.
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -37,6 +40,8 @@ spec:
             principals:
               - cluster.local/ns/observability/sa/gatus
               - cluster.local/ns/observability/sa/mimir
+              - cluster.local/ns/comms/sa/redbot
+              - cluster.local/ns/games/sa/default
       to:
         - operation:
             ports:
