@@ -73,3 +73,23 @@ spec:
               protocol: TCP
             - port: "6443"
               protocol: TCP
+
+---
+# The webhook uses its mounted certificate and has no observed outbound
+# dependency. Admission requests and health probes are inbound connections.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: external-secrets-webhook-egress-default-deny
+  namespace: external-secrets
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: external-secrets
+      k8s:app.kubernetes.io/name: external-secrets-webhook
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egressDeny:
+    - toEntities:
+        - world
