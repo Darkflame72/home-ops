@@ -17,6 +17,9 @@ spec:
         # Pocket ID's resolver tries the security namespace search suffix first;
         # Cilium matches the queried FQDN exactly.
         - matchName: chatgpt.com.security.svc.cluster.local
+        # Public client-logo assets used by the Pocket ID clients.
+        - matchName: cdn.jsdelivr.net
+        - matchName: raw.githubusercontent.com
       toPorts:
         - ports:
             - port: "443"
