@@ -108,6 +108,9 @@ cronjob:
       runAsUser: 33
       runAsGroup: 33
       runAsNonRoot: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
     resources:
       requests:
         cpu: 10m

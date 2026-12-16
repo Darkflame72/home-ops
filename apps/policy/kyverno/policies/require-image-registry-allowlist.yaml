@@ -18,7 +18,7 @@ metadata:
       docker.io, registry.k8s.io, reg.kyverno.io,
       registry.istio.io, mirror.gcr.io, ecr-public.aws.com,
       cr.agentgateway.dev, cr.fluentbit.io, code.forgejo.org, and our own
-      harbor.darkflame.dev. Bare-name Docker Hub shorthand
+      cr.darkflame.dev. Bare-name Docker Hub shorthand
       (e.g. "renovate/renovate:43", no explicit registry host) is allowed —
       it's already implicitly docker.io, which is already trusted; this
       cluster has 5 such images live (docker, grafana/mcp-grafana,
@@ -33,11 +33,11 @@ spec:
         operations: ["CREATE", "UPDATE"]
         resources: ["pods"]
   validationActions:
-    - Audit
+    - Deny
   variables:
     - name: allowedRegistry
       expression: >-
-        '^(ghcr\\.io|quay\\.io|docker\\.io|registry\\.k8s\\.io|reg\\.kyverno\\.io|registry\\.istio\\.io|mirror\\.gcr\\.io|ecr-public\\.aws\\.com|cr\\.agentgateway\\.dev|cr\\.fluentbit\\.io|code\\.forgejo\\.org|harbor\\.darkflame\\.dev)/'
+        '^(ghcr\\.io|quay\\.io|docker\\.io|registry\\.k8s\\.io|reg\\.kyverno\\.io|registry\\.istio\\.io|mirror\\.gcr\\.io|ecr-public\\.aws\\.com|cr\\.agentgateway\\.dev|cr\\.fluentbit\\.io|code\\.forgejo\\.org|cr\\.darkflame\\.dev)/'
     - name: hasExplicitRegistry
       expression: "'^[^/]+[.:][^/]*/'"
     - name: allContainers
@@ -52,5 +52,5 @@ spec:
         Container image must come from an allowlisted registry (ghcr.io,
         quay.io, docker.io, registry.k8s.io, reg.kyverno.io,
         registry.istio.io, mirror.gcr.io, ecr-public.aws.com,
-        cr.agentgateway.dev, cr.fluentbit.io, code.forgejo.org, harbor.darkflame.dev) or be an unprefixed Docker Hub
+        cr.agentgateway.dev, cr.fluentbit.io, code.forgejo.org, cr.darkflame.dev) or be an unprefixed Docker Hub
         shorthand image. Adding a new registry requires a PR.

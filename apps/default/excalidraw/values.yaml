@@ -8,6 +8,11 @@ controllers:
         image:
           repository: docker.io/excalidraw/excalidraw
           tag: latest@sha256:4542f30bea392b833822d0e7db4fa2220e6706ca962c082add2665159fa91758
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+            add: ["CHOWN"]
         probes:
           liveness:
             enabled: true
@@ -19,6 +24,10 @@ controllers:
             memory: 10Mi
           limits:
             memory: 50Mi
+defaultPodOptions:
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
 service:
   app:
     ports:
