@@ -84,7 +84,7 @@ Cilium is the network reachability boundary. Its L3/L4 policy applies whether or
 ambient mesh, and it is the control that blocks a workload's direct socket to an external destination.
 Current namespace-wide default-deny egress baselines cover `agents`, `observability` and `security`;
 other namespaces are not implicitly default-deny. Workload-scoped default-deny policies currently
-cover OpenCloud, Minecraft and Argo Rollouts as well. OpenCloud allows DNS and only its observed Pocket ID,
+cover OpenCloud, Minecraft, mc-router, the echo server and Argo Rollouts as well. OpenCloud allows DNS and only its observed Pocket ID,
 app-catalog and update endpoints; Argo Rollouts allows DNS and Kubernetes API access, with ingress
 limited to host probes, controller metrics scrapes, and the internal dashboard gateway. The `agents`
 baseline now permits only the observed MCP, xDS, tracing, Istiod and Kubernetes API paths; the
@@ -116,6 +116,7 @@ which endpoints can open the external connection. A `ServiceEntry` alone is not 
 | OpenCloud | OpenCloud uses Pocket ID for OIDC. | A workload-scoped default-deny allows DNS and the observed Pocket ID, app-catalog and update redirect hosts; arbitrary external egress is blocked. |
 | Argo Rollouts | The controller uses the Kubernetes API and exposes metrics for inbound scraping. The dashboard is disabled. The Argo CD UI extension runs in argocd-server. | Namespace-scoped egress default-deny allows cluster DNS and the Kubernetes API. Ingress default-deny allows host probes to 8080 and the observability collector to controller metrics on 8090. |
 | Argo CD server | Uses Pocket ID for OIDC and downloads the pinned rollout UI extension from its GitHub release. | Its workload egress default-deny allows DNS, Redis, the Istio waypoint, Pocket ID, and only `github.com` plus `release-assets.githubusercontent.com` on HTTPS. |
+| Echo server | Serves HTTP and scrape metrics; it has no runtime egress dependency. | Egress is default-denied. Ingress default-deny permits only `envoy-external`, the OTel collector, and the shared kubelet host-probe exception. |
 | Other workload egress | Ambient identity and waypoints apply only where configured. | Workload Cilium policies provide restrictions where present. Unrestricted namespaces can still have direct external egress. |
 
 When adding a restriction, first scope it to the workload. Keep DNS, Kubernetes API and required
