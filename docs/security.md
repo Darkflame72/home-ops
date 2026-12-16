@@ -30,7 +30,8 @@ flowchart TB
   metrics paths; its dashboard is disabled. Argo CD server egress permits only the Pocket ID issuer
   and pinned rollout extension release hosts in addition to cluster dependencies. Grafana is excluded from the observability namespace's broad cluster
   egress allowance and permits only observed DNS, telemetry backends, its collector, and the Envoy
-  external gateway; Pocket ID retains its scoped FQDN rule.
+  external gateway; Pocket ID retains its scoped FQDN rule. Redbot now has a workload-scoped egress
+  default-deny that permits Discord only through ambient waypoints.
 - Public traffic only enters through the Cloudflare Tunnel to `envoy-external`. The router exposes no
   inbound ports.
 - See [Networking](networking.md) for the full path.
@@ -173,9 +174,9 @@ and `istio-egress`. Their labels come from the Kyverno `istio-ambient-namespace-
 `argocd-server` and the Argo CD MCP service. Namespaces with a namespace-wide waypoint add L7 policy on
 top of mTLS. Mesh-wide telemetry is set in istiod. Ambient mTLS remains permissive by default; no
 mesh-wide strict-mTLS policy is applied because known unmeshed callers and protocol exceptions still need
-flow review. Strict mTLS is enabled on the exposed Authentik server and the previously selected Argo CD,
-Grafana MCP and Renovate operator workloads. The Discord egress ServiceEntry has waypoint authorization
-limited to the Gatus, Mimir Alertmanager, Redbot and Minecraft workload identities.
+flow review. Strict mTLS is enabled on the exposed Authentik and Pocket ID servers and the previously
+selected Argo CD, Grafana MCP and Renovate operator workloads. The Discord egress ServiceEntry has
+waypoint authorization limited to the Gatus, Mimir Alertmanager, Redbot and Minecraft workload identities.
 
 The observability namespace retains an `allow-unmeshed-network-ingress` exception for ports 8080,
 9090 and 3100. Hubble identifies the host-probe source as `169.254.7.127`; the policy now permits
