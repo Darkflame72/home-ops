@@ -30,6 +30,44 @@ spec:
         - ports:
             - port: "5001"
               protocol: TCP
+
+---
+# Registry content is stored on a local PVC; token signing uses mounted
+# certificates. No registry-initiated egress dependency is configured.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: distribution-egress-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: distribution
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egressDeny:
+    - toEntities:
+        - world
+
+---
+# The token service uses static local credentials and mounted signing keys.
+# It has no configured external service or database dependency.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: distribution-auth-egress-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: distribution-auth
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egressDeny:
+    - toEntities:
+        - world
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
