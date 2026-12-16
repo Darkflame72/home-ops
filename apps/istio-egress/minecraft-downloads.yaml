@@ -1,0 +1,43 @@
+---
+# PaperMC's Fill API/artifact host and Modrinth's API/CDN are needed to
+# bootstrap the configured Paper server and its pinned plugins.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: minecraft-downloads
+  namespace: istio-egress
+spec:
+  hosts:
+    - fill.papermc.io
+    - fill-data.papermc.io
+    - api.modrinth.com
+    - cdn.modrinth.com
+  exportTo:
+    - games
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-minecraft-downloads
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: minecraft-downloads
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/games/sa/default
+      to:
+        - operation:
+            ports:
+              - "443"

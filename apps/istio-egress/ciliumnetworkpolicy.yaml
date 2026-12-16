@@ -43,6 +43,10 @@ spec:
               - matchName: "discord.com.istio-egress.svc.cluster.local"
               - matchName: "gateway.discord.gg"
               - matchName: "gateway.discord.gg.istio-egress.svc.cluster.local"
+              - matchName: "fill.papermc.io"
+              - matchName: "fill-data.papermc.io"
+              - matchName: "api.modrinth.com"
+              - matchName: "cdn.modrinth.com"
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: istio-system
@@ -65,6 +69,10 @@ spec:
         - matchName: "discord.com.istio-egress.svc.cluster.local"
         - matchName: "gateway.discord.gg"
         - matchName: "gateway.discord.gg.istio-egress.svc.cluster.local"
+        - matchName: "fill.papermc.io"
+        - matchName: "fill-data.papermc.io"
+        - matchName: "api.modrinth.com"
+        - matchName: "cdn.modrinth.com"
       toPorts:
         - ports:
             - port: "443"

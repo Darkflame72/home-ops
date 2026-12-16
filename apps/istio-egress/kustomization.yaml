@@ -6,4 +6,5 @@ resources:
   - ./namespace.yaml
   - ./waypoint.yaml
   - ./discord.yaml
+  - ./minecraft-downloads.yaml
   - ./ciliumnetworkpolicy.yaml
