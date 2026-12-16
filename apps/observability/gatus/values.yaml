@@ -13,6 +13,10 @@ controllers:
           - --auto-httproute
           - --enable-httproute
           - --enable-service
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
         resources:
           requests:
             cpu: 10m
