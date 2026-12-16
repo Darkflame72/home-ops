@@ -30,4 +30,4 @@ spec:
     name: opencloud-claims
   secret:
     enabled: false
-  tokenSigningAlg: ML-DSA-87
+  tokenSigningAlg: ES384

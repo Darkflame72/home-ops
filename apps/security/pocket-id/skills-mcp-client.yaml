@@ -24,4 +24,4 @@ spec:
         - skills:admin
   secret:
     enabled: false
-  tokenSigningAlg: ML-DSA-87
+  tokenSigningAlg: ES384
