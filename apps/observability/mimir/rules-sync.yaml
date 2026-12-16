@@ -36,17 +36,16 @@ spec:
   schedule: "*/5 * * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
-  failedJobsHistoryLimit: 3
+  # Failed attempts are retained in Loki; keeping failed Job resources makes
+  # Argo CD mark the whole Mimir application Degraded after a later success.
+  failedJobsHistoryLimit: 0
   jobTemplate:
     spec:
       backoffLimit: 1
       activeDeadlineSeconds: 300
       template:
         metadata:
-          labels:
-            # Plain client: no need for the ambient mesh to sit in front of a
-            # job that only talks to the Kubernetes API and mimir-ruler.
-            istio.io/dataplane-mode: none
+          labels: {}
         spec:
           serviceAccountName: prometheus-rules-sync
           automountServiceAccountToken: true

@@ -503,7 +503,7 @@ spec:
     generateExisting:
       enabled: true
     synchronize:
-      enabled: false
+      enabled: true
   variables:
     - name: downstream
       expression: >-
@@ -524,7 +524,7 @@ spec:
               }),
               "rules": dyn([dyn({
                 "to": [
-                  {"operation": {"ports": ["80"]}}
+                  {"operation": {"ports": ["8080"]}}
                 ]
               })])
             })

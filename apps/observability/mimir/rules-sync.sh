@@ -7,6 +7,11 @@
 set -eu
 
 RULER="${RULER_URL:-http://mimir-ruler.observability.svc.cluster.local:8080}"
+# Service networking can reset short-lived connections. Retry idempotent
+# reads, upserts, and deletes so a transient reset does not fail a full sync.
+curl_retry() {
+  curl --retry 3 --retry-all-errors --retry-delay 1 --connect-timeout 5 --max-time 20 "$@"
+}
 PREFIX=k8s
 work=$(mktemp -d)
 
@@ -17,17 +22,17 @@ encode() {
 # Rule namespaces the ruler holds under our prefix. The ruler returns them as
 # top-level YAML keys.
 ruler_namespaces() {
-  curl -fsS "$RULER/prometheus/config/v1/rules" | grep -E '^[^[:space:]].*:$' | sed 's/:$//' | grep "^$PREFIX/" || true
+  curl_retry -fsS "$RULER/prometheus/config/v1/rules" | grep -E '^[^[:space:]].*:$' | sed 's/:$//' | grep "^$PREFIX/" || true
 }
 
 # Group names in one ruler namespace. Each group is a top-level list item under
 # the namespace key. Empty output when the namespace does not exist.
 ruler_groups() {
-  curl -s "$RULER/prometheus/config/v1/rules/$(encode "$1")" | sed -n 's/^    - name: //p'
+  curl_retry -s "$RULER/prometheus/config/v1/rules/$(encode "$1")" | sed -n 's/^    - name: //p'
 }
 
 delete_group() {
-  curl -fsS -X DELETE "$RULER/prometheus/config/v1/rules/$(encode "$1")/$(encode "$2")" > /dev/null
+  curl_retry -fsS -X DELETE "$RULER/prometheus/config/v1/rules/$(encode "$1")/$(encode "$2")" > /dev/null
   echo "removed group $2 from $1"
 }
 
@@ -46,7 +51,7 @@ while read -r item; do
   printf '%s' "$item" | jq -c '.spec.groups[]' > "$work/groups"
   while read -r group; do
     printf '%s' "$group" > "$work/body"
-    code=$(curl -s -o "$work/resp" -w '%{http_code}' -X POST \
+    code=$(curl_retry -s -o "$work/resp" -w '%{http_code}' -X POST \
       -H 'Content-Type: application/yaml' --data-binary @"$work/body" \
       "$RULER/prometheus/config/v1/rules/$(encode "$key")")
     case "$code" in

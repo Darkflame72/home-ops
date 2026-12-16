@@ -46,5 +46,5 @@ spec:
     - group: grafana.integreatly.org
       kind: GrafanaDashboard
       name: renovate-operator-dashboard
-      jsonPointers:
-        - /spec/folderUID
+      jqPathExpressions:
+        - .spec.folderUID

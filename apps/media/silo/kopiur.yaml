@@ -12,6 +12,7 @@ spec:
     # Redis and Meilisearch are managed as separate services; the Silo mover
     # runs as uid 1000 and cannot read these leftover directories.
     ignoreRules:
+      - "/lost+found"
       - "/.postgres.lock"
       - "/meilisearch"
       - "/postgres"
