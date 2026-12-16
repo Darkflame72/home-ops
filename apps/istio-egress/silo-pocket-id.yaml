@@ -19,10 +19,12 @@ spec:
               - cluster.local/ns/media/sa/silo
       to:
         - operation:
-            hosts:
-              - raw.githubusercontent.com
             ports:
               - "443"
+      when:
+        - key: connection.sni
+          values:
+            - raw.githubusercontent.com
 ---
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
