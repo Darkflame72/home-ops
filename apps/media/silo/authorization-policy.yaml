@@ -1,0 +1,22 @@
+# The media namespace's generated ALLOW is broad for other workloads. Restrict
+# the Silo app Service at its waypoint to the observed internal gateway.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: silo-app-deny-unapproved-callers
+  namespace: media
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: silo-app
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              - cluster.local/ns/network/sa/envoy-internal
+      to:
+        - operation:
+            ports:
+              - "8080"
