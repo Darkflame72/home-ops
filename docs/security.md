@@ -26,9 +26,10 @@ flowchart TB
   is active in selected namespaces and application policies; most namespaces do not yet have a general
   default-deny policy, and existing rules still permit broad cluster-internal traffic. OpenCloud now
   has a workload-scoped default-deny policy for DNS and its observed Pocket ID and update service paths.
-  Grafana is excluded from the observability namespace's broad cluster egress allowance and permits
-  only observed DNS, telemetry backends, its collector, and the Envoy external gateway; Pocket ID
-  retains its scoped FQDN rule.
+  Argo Rollouts has an egress-only default-deny allowing cluster DNS and the Kubernetes API. Grafana
+  is excluded from the observability namespace's broad cluster egress allowance and permits only
+  observed DNS, telemetry backends, its collector, and the Envoy external gateway; Pocket ID retains
+  its scoped FQDN rule.
 - Public traffic only enters through the Cloudflare Tunnel to `envoy-external`. The router exposes no
   inbound ports.
 - See [Networking](networking.md) for the full path.
@@ -171,8 +172,9 @@ and `istio-egress`. Their labels come from the Kyverno `istio-ambient-namespace-
 `argocd-server` and the Argo CD MCP service. Namespaces with a namespace-wide waypoint add L7 policy on
 top of mTLS. Mesh-wide telemetry is set in istiod. Ambient mTLS remains permissive by default; no
 mesh-wide strict-mTLS policy is applied because known unmeshed callers and protocol exceptions still need
-flow review. The Discord egress ServiceEntry has waypoint authorization limited to the Gatus and Mimir
-Alertmanager workload identities.
+flow review. Strict mTLS is enabled on the exposed Authentik server and the previously selected Argo CD,
+Grafana MCP and Renovate operator workloads. The Discord egress ServiceEntry has waypoint authorization
+limited to the Gatus, Mimir Alertmanager, Redbot and Minecraft workload identities.
 
 The observability namespace retains an `allow-unmeshed-network-ingress` exception for ports 8080,
 9090 and 3100. Hubble identifies the host-probe source as `169.254.7.127`; the policy now permits

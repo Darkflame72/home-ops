@@ -1,7 +1,7 @@
 ---
 # Allows Istio ambient's SNAT-ed kubelet health check probes into meshed
-# pods. No-op today (no default-deny CiliumNetworkPolicy exists yet), but
-# required the moment one is added, per Istio's ambient prerequisites.
+# pods. This is required for meshed endpoints covered by default-deny Cilium
+# ingress policies, per Istio's ambient prerequisites.
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:

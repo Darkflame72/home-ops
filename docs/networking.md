@@ -83,8 +83,9 @@ CoreDNS serves in-cluster names. Its upstream forwarders are configured in `apps
 Cilium is the network reachability boundary. Its L3/L4 policy applies whether or not a pod is in the
 ambient mesh, and it is the control that blocks a workload's direct socket to an external destination.
 Current namespace-wide default-deny egress baselines cover `agents`, `observability` and `security`;
-other namespaces are not implicitly default-deny. OpenCloud has a workload-scoped default-deny policy
-with DNS and only its observed Pocket ID, app-catalog and update endpoints allowed. The `agents`
+other namespaces are not implicitly default-deny. Workload-scoped default-deny policies currently
+cover OpenCloud and Argo Rollouts as well. OpenCloud allows DNS and only its observed Pocket ID,
+app-catalog and update endpoints; Argo Rollouts allows DNS and Kubernetes API access. The `agents`
 baseline now permits only the observed MCP, xDS, tracing, Istiod and Kubernetes API paths; the
 `observability` and `security` baselines still allow broad cluster-internal traffic while external
 exceptions are attached to workload selectors. Ingress remains selective rather than default-deny
@@ -112,6 +113,7 @@ which endpoints can open the external connection. A `ServiceEntry` alone is not 
 | Agentgateway LLM providers | The controller's xDS Service is excluded from waypoint routing because the raw gRPC+TLS stream fails through L7 protocol handling. Provider calls do not use the shared external egress waypoint. | The `agents` namespace default-deny allows provider HTTPS only from the agentgateway proxy, with DNS limited to internal services and configured provider names. |
 | Security workloads | Ambient workload identity and the namespace's generated `AuthorizationPolicy` constrain in-mesh callers. | The namespace default-deny keeps direct external egress closed except for Pocket ID's ChatGPT CIMD lookup; DNS is limited to cluster-local names and that host. |
 | OpenCloud | OpenCloud uses Pocket ID for OIDC. | A workload-scoped default-deny allows DNS and the observed Pocket ID, app-catalog and update redirect hosts; arbitrary external egress is blocked. |
+| Argo Rollouts | The controller and dashboard use the Kubernetes API; metrics are scraped inbound. | A namespace-scoped egress default-deny allows cluster DNS and only the Kubernetes API. Ingress remains unchanged. |
 | Other workload egress | Ambient identity and waypoints apply only where configured. | Workload Cilium policies provide restrictions where present. Unrestricted namespaces can still have direct external egress. |
 
 When adding a restriction, first scope it to the workload. Keep DNS, Kubernetes API and required
