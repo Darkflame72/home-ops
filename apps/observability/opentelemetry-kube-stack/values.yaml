@@ -50,6 +50,13 @@ nodeExporter:
   enabled: true
 
 prometheus-node-exporter:
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
   resources:
     requests:
       cpu: 15m
@@ -199,6 +206,8 @@ collectors:
         readOnlyRootFilesystem: true
         capabilities:
           drop: ["ALL"]
+        seccompProfile:
+          type: RuntimeDefault
       resources:
         requests:
           cpu: 25m

@@ -97,6 +97,31 @@ spec:
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
+  name: istio-ztunnel-seccomp-and-escalation
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      Istio ztunnel 1.30.9 hardcodes allowPrivilegeEscalation=true and
+      requires SYS_ADMIN, NET_ADMIN and NET_RAW for cross-network-namespace
+      traffic. Its chart exposes no seccomp setting; exempt only ztunnel pods
+      from the seccomp and escalation checks while preserving its existing
+      drop-ALL capability rule and least-privilege added capabilities.
+spec:
+  policyRefs:
+    - name: disallow-privilege-escalation
+      kind: ValidatingPolicy
+    - name: require-seccomp-runtimedefault
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: istio-ztunnel-pods
+      expression: >-
+        object.metadata.namespace == 'istio-system' &&
+        object.metadata.name.startsWith('ztunnel-')
+
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
   name: rook-ceph-run-as-root
   namespace: policy
   annotations:
@@ -183,6 +208,30 @@ spec:
       expression: >-
         object.metadata.namespace == 'kube-system' &&
         (object.metadata.name == 'cilium' || object.metadata.name.startsWith('cilium-'))
+
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: cilium-seccomp-unconfined
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      Cilium 1.20.5 defaults its agent and Envoy pods to an unconfined seccomp
+      profile for host networking and eBPF operations. Applying RuntimeDefault
+      can block those syscalls. The chart exposes the setting, but this
+      cluster-level exception preserves the upstream supported default.
+spec:
+  policyRefs:
+    - name: require-seccomp-runtimedefault
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: cilium-agent-and-envoy-workloads
+      expression: >-
+        object.metadata.namespace == 'kube-system' &&
+        (object.metadata.name == 'cilium' ||
+         (object.metadata.name.startsWith('cilium-') &&
+          !object.metadata.name.startsWith('cilium-operator')))
 
 ---
 apiVersion: policies.kyverno.io/v1

@@ -8,6 +8,9 @@ containerSecurityContext:
   capabilities:
     drop: ["ALL"]
     add: ["BPF", "SYS_RESOURCE", "PERFMON", "SYS_PTRACE"]
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
 driver:
   # Talos is immutable with no kernel headers, so no kernel module build or driver loader.
   kind: modern_ebpf

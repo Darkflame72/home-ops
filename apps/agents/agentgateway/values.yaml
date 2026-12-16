@@ -5,6 +5,10 @@ resources:
   limits:
     memory: 448Mi
 
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
 # agents namespace uses istio.io/use-waypoint, so ambient routes all traffic
 # to this Service through the Envoy waypoint for L7 processing regardless of
 # the destination pod's own ambient status. That breaks agentgateway-proxy's
