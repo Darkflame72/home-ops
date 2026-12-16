@@ -309,7 +309,7 @@ spec:
     generateExisting:
       enabled: true
     synchronize:
-      enabled: false
+      enabled: true
   variables:
     - name: downstream
       expression: >-
@@ -322,10 +322,19 @@ spec:
               "namespace": "games"
             }),
             "spec": dyn({
+              "selector": dyn({
+                "matchLabels": {
+                  "app.kubernetes.io/instance": "minecraft",
+                  "app.kubernetes.io/name": "minecraft"
+                }
+              }),
               "rules": [
                 {
                   "from": [
-                    {"source": {"namespaces": ["games"]}}
+                    {"source": {"principals": ["cluster.local/ns/games/sa/mc-router"]}}
+                  ],
+                  "to": [
+                    {"operation": {"ports": ["25565"]}}
                   ]
                 }
               ]
