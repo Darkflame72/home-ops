@@ -325,7 +325,7 @@ spec:
               "rules": [
                 {
                   "from": [
-                    {"source": {"namespaces": ["games", "network", "observability"]}}
+                    {"source": {"namespaces": ["games"]}}
                   ]
                 }
               ]
