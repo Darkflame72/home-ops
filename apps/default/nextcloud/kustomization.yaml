@@ -8,6 +8,7 @@ resources:
   - ./kopiur.yaml
   - ./cluster.yaml
   - ./ciliumnetworkpolicy.yaml
+  - ./cronjob-egress.ciliumnetworkpolicy.yaml
   - ./authorization-policy.yaml
   - ./peer-authentication.yaml
   - ./database-monitor-permissions.yaml

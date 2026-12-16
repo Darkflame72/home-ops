@@ -1,0 +1,61 @@
+# The scheduled CLI pod runs the same Nextcloud background jobs and uses the
+# same database, Redis, and OIDC configuration as the web pod. Keep its egress
+# to cluster DNS and the default waypoint used for those service paths.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: nextcloud-cron-egress-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/component: cronjob
+      k8s:app.kubernetes.io/instance: nextcloud
+      k8s:app.kubernetes.io/name: nextcloud
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  ingress: []
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchName: auth.darkflame.dev
+              - matchName: auth.darkflame.dev.default.svc.cluster.local
+              - matchName: auth.darkflame.dev.svc.cluster.local
+              - matchName: auth.darkflame.dev.cluster.local
+              - matchName: nextcloud-postgres-rw.default.svc.cluster.local
+              - matchName: nextcloud-postgres-rw.default.svc.cluster.local.default.svc.cluster.local
+              - matchName: nextcloud-postgres-rw.default.svc.cluster.local.svc.cluster.local
+              - matchName: nextcloud-postgres-rw.default.svc.cluster.local.cluster.local
+              - matchName: nextcloud-redis.default.svc.cluster.local
+              - matchName: nextcloud-redis.default.svc.cluster.local.default.svc.cluster.local
+              - matchName: nextcloud-redis.default.svc.cluster.local.svc.cluster.local
+              - matchName: nextcloud-redis.default.svc.cluster.local.cluster.local
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
