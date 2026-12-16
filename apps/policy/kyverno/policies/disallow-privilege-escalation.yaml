@@ -11,6 +11,12 @@ metadata:
     policies.kyverno.io/description: >-
       Containers must set allowPrivilegeEscalation to false.
 spec:
+  # Enforce on actual Pods. Controller templates are evaluated by autogen
+  # before PolicyException Pod scopes can be applied consistently; the Pod
+  # admission check remains the enforcement point for every created container.
+  autogen:
+    podControllers:
+      controllers: []
   validationActions:
     - Deny
   evaluation:
