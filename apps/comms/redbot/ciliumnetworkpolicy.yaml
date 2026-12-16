@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+# Redbot's external Discord calls are authorized in Istio and travel through
+# the ambient waypoints. It has no other observed network dependencies.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: redbot-egress-default-deny
+  namespace: comms
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/controller: redbot
+      k8s:app.kubernetes.io/instance: redbot
+      k8s:app.kubernetes.io/name: redbot
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+              - matchName: discord.com
+              - matchName: discord.com.comms.svc.cluster.local
+              - matchName: gateway.discord.gg
+              - matchName: gateway.discord.gg.comms.svc.cluster.local
+    # Redbot's waypoint is the ambient egress hop; the dedicated egress
+    # waypoint applies the external ServiceEntry authorization for Discord.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-egress
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
