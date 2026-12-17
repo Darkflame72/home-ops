@@ -13,15 +13,26 @@ spec:
   rules:
     - from:
         - source:
-            namespaces:
-              - agents
-              - comms
-              - default
-              - games
-              - istio-egress
-              - media
-              - renovate
-              - security
+            principals:
+              - cluster.local/ns/agents/sa/agentgateway-proxy
+              - cluster.local/ns/agents/sa/waypoint
+              - cluster.local/ns/comms/sa/gotosocial
+              - cluster.local/ns/comms/sa/waypoint
+              - cluster.local/ns/default/sa/harbor-core
+              - cluster.local/ns/default/sa/harbor-jobservice
+              - cluster.local/ns/default/sa/harbor-registry
+              - cluster.local/ns/default/sa/harbor-trivy
+              - cluster.local/ns/default/sa/skills-mcp
+              - cluster.local/ns/default/sa/waypoint
+              - cluster.local/ns/istio-egress/sa/waypoint
+              - cluster.local/ns/media/sa/waypoint
+              - cluster.local/ns/network/sa/envoy-external
+              - cluster.local/ns/network/sa/envoy-internal
+              - cluster.local/ns/observability/sa/grafana-sa
+              - cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector
+              - cluster.local/ns/policy/sa/kyverno-admission-controller
+              - cluster.local/ns/renovate/sa/waypoint
+              - cluster.local/ns/security/sa/waypoint
       to:
         - operation:
             ports:
