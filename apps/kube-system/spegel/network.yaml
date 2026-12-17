@@ -1,0 +1,23 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: spegel-egress-default-deny
+      selector:
+        app.kubernetes.io/name: spegel
+        app.kubernetes.io/instance: spegel
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEndpoints:
+        - namespace: kube-system
+          selector:
+            app.kubernetes.io/name: spegel
+            app.kubernetes.io/instance: spegel
+          port: "5000"
+        - namespace: kube-system
+          selector:
+            app.kubernetes.io/name: spegel
+            app.kubernetes.io/instance: spegel
+          port: "5001"
