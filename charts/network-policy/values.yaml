@@ -1,0 +1,36 @@
+nameOverride: ""
+namespace: default
+selector: {}
+resourceNames:
+  cilium: ""
+  peerAuthentication: ""
+cilium:
+  enabled: false
+  defaultDeny:
+    ingress: true
+    egress: true
+  dns:
+    enabled: true
+    namespace: kube-system
+    selector:
+      k8s-app: kube-dns
+    patterns:
+      - "*.svc.cluster.local"
+      - "*.*.svc.cluster.local"
+      - "*.*.*.svc.cluster.local"
+      - "*.*.*.*.svc.cluster.local"
+      - "*.*.*.*.*.svc.cluster.local"
+      - "*.*.*.*.*.*.svc.cluster.local"
+      - "*.cluster.local"
+      - "*.*.cluster.local"
+      - "*.*.*.cluster.local"
+      - "*.*.*.*.cluster.local"
+      - "*.*.*.*.*.cluster.local"
+      - "*.*.*.*.*.*.cluster.local"
+  ingress: []
+peerAuthentication:
+  enabled: false
+authorization:
+  prefix: ""
+  workloadAllow: []
+  serviceDeny: []

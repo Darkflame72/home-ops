@@ -1,0 +1,50 @@
+{{- if .Values.authorization.workloadAllow }}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: {{ default (printf "%s-allowed-callers" (include "network-policy.name" .)) .Values.authorization.allowResourceName }}
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    matchLabels:
+{{ include "network-policy.istioSelector" . | indent 6 }}
+  rules:
+    {{- range .Values.authorization.workloadAllow }}
+    - from:
+        - source:
+            principals:
+              - {{ .principal | quote }}
+      to:
+        - operation:
+            ports:
+              - {{ .port | quote }}
+    {{- end }}
+{{- end }}
+{{- range .Values.authorization.serviceDeny }}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: {{ default (printf "%s-deny-unapproved-callers" .service) .resourceName }}
+  namespace: {{ $.Values.namespace }}
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: {{ .service }}
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              {{- range .principals }}
+              - {{ . | quote }}
+              {{- end }}
+      to:
+        - operation:
+            ports:
+              {{- range .ports }}
+              - {{ . | quote }}
+              {{- end }}
+{{- end }}

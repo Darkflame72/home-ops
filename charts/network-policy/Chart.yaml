@@ -1,0 +1,5 @@
+apiVersion: v2
+name: network-policy
+description: Shared Cilium and Istio workload network policies
+type: application
+version: 0.1.0

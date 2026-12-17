@@ -23,6 +23,13 @@ spec:
         releaseName: echo-server
         valueFiles:
           - $repo/apps/default/echo-server/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: echo-server-network
+        valueFiles:
+          - $repo/apps/default/echo-server/network.yaml
   destination:
     name: in-cluster
     namespace: default
