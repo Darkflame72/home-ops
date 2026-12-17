@@ -5,10 +5,7 @@ kind: Kustomization
 resources:
   - ./external-secret.yaml
   - ./cluster.yaml
-  - ./ciliumnetworkpolicy.yaml
   - ./postgres-egress.ciliumnetworkpolicy.yaml
-  - ./authorization-policy.yaml
-  - ./peer-authentication.yaml
   - ./scheduled-backup.yaml
   - ./objectstore.yaml
   - ./podmonitor.yaml

@@ -23,6 +23,13 @@ spec:
         releaseName: miniflux
         valueFiles:
           - $repo/apps/default/miniflux/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: miniflux-network
+        valueFiles:
+          - $repo/apps/default/miniflux/network.yaml
   destination:
     name: in-cluster
     namespace: default

@@ -29,6 +29,8 @@ cilium:
       - "*.*.*.*.*.*.cluster.local"
   ingress: []
   egress: []
+  egressEndpoints: []
+  egressEntities: []
 peerAuthentication:
   enabled: false
 authorization:

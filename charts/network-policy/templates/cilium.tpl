@@ -44,6 +44,26 @@ spec:
             - port: {{ .port | quote }}
               protocol: {{ default "TCP" .protocol }}
   {{- end }}
+  {{- range .Values.cilium.egressEndpoints }}
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ .namespace }}
+            k8s:{{ .selectorKey }}: {{ .selectorValue | quote }}
+      toPorts:
+        - ports:
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
+  {{- end }}
+  {{- range .Values.cilium.egressEntities }}
+    - toEntities:
+        - {{ .entity }}
+      toPorts:
+        - ports:
+            {{- range .ports }}
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
+            {{- end }}
+  {{- end }}
   ingress:
     {{- range .Values.cilium.ingress }}
     - fromEndpoints:
