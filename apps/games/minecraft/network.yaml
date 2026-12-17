@@ -1,0 +1,67 @@
+namespace: games
+selector:
+  app.kubernetes.io/instance: minecraft
+  app.kubernetes.io/name: minecraft
+resourceNames:
+  cilium: minecraft-egress-default-deny
+  peerAuthentication: minecraft-strict-mtls
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: true
+    egress: true
+  dns:
+    hosts:
+      - discord.com
+      - discord.com.games.svc.cluster.local
+      - gateway.discord.gg
+      - gateway.discord.gg.games.svc.cluster.local
+      - sessionserver.mojang.com.games.svc.cluster.local
+      - discovery.minecraftservices.com
+      - discovery.minecraftservices.com.games.svc.cluster.local
+      - bstats.org
+      - bstats.org.games.svc.cluster.local
+  egress:
+    - hosts:
+        - fill.papermc.io
+        - fill-data.papermc.io
+        - api.modrinth.com
+        - cdn.modrinth.com
+        - sessionserver.mojang.com
+        - sessionserver.mojang.com.games.svc.cluster.local
+      port: "443"
+  egressEndpoints:
+    - namespace: games
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+    - namespace: istio-egress
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+    - namespace: observability
+      selector:
+        app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+      port: "15008"
+  egressEntities:
+    - entity: world
+      ports:
+        - port: "80"
+        - port: "443"
+  ingress:
+    - name: mc-router
+      namespace: games
+      selectorKey: app.kubernetes.io/name
+      selectorValue: mc-router
+    - name: external-gateway
+      namespace: network
+      selectorKey: gateway.networking.k8s.io/gateway-name
+      selectorValue: envoy-external
+peerAuthentication:
+  enabled: true
+authorization:
+  allowResourceName: allow-envoy-external-minecraft-map
+  workloadAllow:
+    - name: external-gateway-map
+      principal: cluster.local/ns/network/sa/envoy-external
+      port: "8080"

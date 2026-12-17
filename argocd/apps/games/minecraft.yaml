@@ -23,6 +23,13 @@ spec:
         releaseName: minecraft
         valueFiles:
           - $repo/apps/games/minecraft/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: minecraft-network
+        valueFiles:
+          - $repo/apps/games/minecraft/network.yaml
   destination:
     name: in-cluster
     namespace: games
