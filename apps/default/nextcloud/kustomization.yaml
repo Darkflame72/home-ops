@@ -7,7 +7,6 @@ resources:
   - ./pvc.yaml
   - ./kopiur.yaml
   - ./cluster.yaml
-  - ./ciliumnetworkpolicy.yaml
   - ./authorization-policy.yaml
   - ./peer-authentication.yaml
   - ./database-monitor-permissions.yaml
