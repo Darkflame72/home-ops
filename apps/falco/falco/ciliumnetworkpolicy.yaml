@@ -1,0 +1,35 @@
+---
+# Falco forwards alerts to Falcosidekick; metrics are scraped inbound.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: falco-egress-default-deny
+  namespace: falco
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: falco
+      k8s:app.kubernetes.io/name: falco
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: falco
+            k8s:app.kubernetes.io/name: falcosidekick
+      toPorts:
+        - ports:
+            - port: "2801"
+              protocol: TCP
