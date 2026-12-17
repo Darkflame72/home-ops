@@ -206,12 +206,14 @@ spec:
     {{- range .egressEntities }}
     - toEntities:
         - {{ .entity }}
+      {{- if .ports }}
       toPorts:
         - ports:
             {{- range .ports }}
             - port: {{ .port | quote }}
               protocol: {{ default "TCP" .protocol }}
             {{- end }}
+      {{- end }}
     {{- end }}
     {{- range .egressCIDRs }}
     - toCIDR:
@@ -238,8 +240,18 @@ spec:
         {{- end }}
   {{- end }}
   ingress:
-    {{- if not .ingressEndpoints }}
+    {{- if and (not .ingressEndpoints) (not .ingressEntities) }}
     []
+    {{- end }}
+    {{- range .ingressEntities }}
+    - fromEntities:
+        - {{ .entity }}
+      toPorts:
+        - ports:
+            {{- range .ports }}
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
+            {{- end }}
     {{- end }}
     {{- range .ingressEndpoints }}
     - fromEndpoints:
