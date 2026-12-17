@@ -12,7 +12,6 @@ spec:
   project: home-ops
   sources:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
-      path: apps/kube-system/keda
       targetRevision: main
       ref: repo
     - repoURL: https://kedacore.github.io/charts
@@ -22,6 +21,13 @@ spec:
         releaseName: keda
         valueFiles:
           - $repo/apps/kube-system/keda/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: keda-network
+        valueFiles:
+          - $repo/apps/kube-system/keda/network.yaml
   destination:
     name: in-cluster
     namespace: kube-system

@@ -1,0 +1,104 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: keda-operator-egress-default-deny
+      selector:
+        app.kubernetes.io/name: keda-operator
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressEndpoints:
+        - namespace: kube-system
+          selector:
+            k8s-app: kube-dns
+          port: "53"
+          protocol: UDP
+        - namespace: kube-system
+          selector:
+            k8s-app: kube-dns
+          port: "53"
+          protocol: TCP
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: mimir
+            app.kubernetes.io/component: gateway
+          port: "8080"
+        - namespace: kube-system
+          selector:
+            app.kubernetes.io/name: keda-operator-metrics-apiserver
+          port: "9666"
+    - name: keda-metrics-apiserver-egress-default-deny
+      selector:
+        app.kubernetes.io/name: keda-operator-metrics-apiserver
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressEndpoints:
+        - namespace: kube-system
+          selector:
+            app.kubernetes.io/name: keda-operator
+          port: "9666"
+    - name: keda-webhooks-egress-default-deny
+      selector:
+        app.kubernetes.io/name: keda-admission-webhooks
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+    - name: hubble-relay-egress-default-deny
+      selector:
+        app.kubernetes.io/name: hubble-relay
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: host
+          ports:
+            - port: "4244"
+        - entity: remote-node
+          ports:
+            - port: "4244"
+        - entity: kube-apiserver
+          ports:
+            - port: "4244"
+    - name: hubble-ui-egress-default-deny
+      selector:
+        app.kubernetes.io/name: hubble-ui
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEndpoints:
+        - namespace: kube-system
+          selector:
+            k8s-app: kube-dns
+          port: "53"
+          protocol: UDP
+        - namespace: kube-system
+          selector:
+            k8s-app: kube-dns
+          port: "53"
+          protocol: TCP
+        - namespace: kube-system
+          selector:
+            app.kubernetes.io/name: hubble-relay
+          port: "80"
