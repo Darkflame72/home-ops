@@ -23,6 +23,10 @@ metadata:
   name: agentgateway-proxy
   namespace: agents
 spec:
+  # The proxy is reached through envoy-internal's HTTPRoute, not a direct LAN IP.
+  service:
+    spec:
+      type: ClusterIP
   # The proxy is scraped by its PodMonitor (agentgateway-proxy). The default
   # prometheus.io/scrape annotation would have the daemon collector scrape it a second time.
   deployment:

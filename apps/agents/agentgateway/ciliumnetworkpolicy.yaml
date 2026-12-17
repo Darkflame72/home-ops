@@ -147,14 +147,8 @@ spec:
             - port: "443"
               protocol: TCP
   ingress:
-    # Preserve the direct LoadBalancer path only from the service network;
-    # the internal hostname enters through Envoy over ambient HBONE.
-    - fromCIDR:
-        - "10.0.60.0/24"
-      toPorts:
-        - ports:
-            - port: "80"
-              protocol: TCP
+    # The internal hostname enters through Envoy over ambient HBONE. The
+    # generated Gateway Service is ClusterIP, so no direct LAN ingress is needed.
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: network

@@ -35,7 +35,8 @@ defaultPodOptions:
       type: RuntimeDefault
 service:
   app:
-    type: LoadBalancer
+    # SMTP relay is consumed by in-cluster applications; do not expose it on the LAN.
+    type: ClusterIP
     ports:
       smtp:
         port: *port
