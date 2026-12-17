@@ -1,0 +1,24 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: spegel-egress-default-deny
+  namespace: kube-system
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: spegel
+      k8s:app.kubernetes.io/instance: spegel
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:app.kubernetes.io/name: spegel
+            k8s:app.kubernetes.io/instance: spegel
+      toPorts:
+        - ports:
+            - port: "5001"
+              protocol: TCP

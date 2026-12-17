@@ -8,6 +8,7 @@ resources:
   - ./application-controller-egress.ciliumnetworkpolicy.yaml
   - ./applicationset-ingress.ciliumnetworkpolicy.yaml
   - ./redis-server-ingress.ciliumnetworkpolicy.yaml
+  - ./redis-server-egress.ciliumnetworkpolicy.yaml
   - ./redis-haproxy-egress.ciliumnetworkpolicy.yaml
   - ./redis-haproxy-ingress.ciliumnetworkpolicy.yaml
   - ./repo-server-egress.ciliumnetworkpolicy.yaml
