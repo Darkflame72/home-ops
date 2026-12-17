@@ -18,7 +18,7 @@ spec:
       ref: repo
     - repoURL: ghcr.io/istio/release/charts
       chart: cni
-      targetRevision: 1.32.1
+      targetRevision: 1.32.2
       helm:
         releaseName: istio-cni
         valueFiles:
