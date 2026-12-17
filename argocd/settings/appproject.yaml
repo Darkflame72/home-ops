@@ -45,7 +45,6 @@ spec:
     - ghcr.io/stakater/charts
     - https://cloudnative-pg.github.io/charts
     - https://github.com/Darkflame72/home-ops.git
-    - https://helm.goharbor.io
     - https://itzg.github.io/minecraft-server-charts/
     - https://kedacore.github.io/charts
     - https://kiali.org/helm-charts

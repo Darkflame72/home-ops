@@ -83,7 +83,7 @@ servers:
         # authentik-server/kromgo/grafana/kagent-ui.
         parameters: IN AAAA darkflame.dev
       - name: forward
-        # darkflame.dev has private-only records (e.g. harbor.darkflame.dev)
+        # darkflame.dev has private-only records (e.g. cr.darkflame.dev)
         # that only exist in Pi-hole, not public DNS — the default `.` zone
         # block below forwards to /etc/resolv.conf (Cloudflare), which can't
         # see them. Stub this one zone to Pi-hole instead of repointing every

@@ -45,9 +45,3 @@ entries:
     attrs:
       is_superuser: false
       attributes: {}
-  - model: authentik_core.group
-    identifiers:
-      name: harbor-admins
-    attrs:
-      is_superuser: false
-      attributes: {}

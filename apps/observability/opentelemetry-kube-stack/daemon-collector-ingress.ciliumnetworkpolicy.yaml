@@ -30,18 +30,6 @@ spec:
             k8s:io.cilium.k8s.policy.serviceaccount: waypoint
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: default
-            k8s:io.cilium.k8s.policy.serviceaccount: harbor-core
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: default
-            k8s:io.cilium.k8s.policy.serviceaccount: harbor-jobservice
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: default
-            k8s:io.cilium.k8s.policy.serviceaccount: harbor-registry
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: default
-            k8s:io.cilium.k8s.policy.serviceaccount: harbor-trivy
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: default
             k8s:io.cilium.k8s.policy.serviceaccount: skills-mcp
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: default

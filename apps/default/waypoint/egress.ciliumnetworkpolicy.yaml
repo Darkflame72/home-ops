@@ -72,12 +72,6 @@ spec:
         - k8sService: { namespace: default, serviceName: excalidraw }
         - k8sService: { namespace: default, serviceName: forgejo-http }
         - k8sService: { namespace: default, serviceName: forgejo-ssh }
-        - k8sService: { namespace: default, serviceName: harbor-core }
-        - k8sService: { namespace: default, serviceName: harbor-exporter }
-        - k8sService: { namespace: default, serviceName: harbor-jobservice }
-        - k8sService: { namespace: default, serviceName: harbor-portal }
-        - k8sService: { namespace: default, serviceName: harbor-registry }
-        - k8sService: { namespace: default, serviceName: harbor-trivy }
         - k8sService: { namespace: default, serviceName: miniflux }
         - k8sService: { namespace: default, serviceName: nextcloud }
         - k8sService: { namespace: default, serviceName: skills-mcp }
@@ -90,9 +84,6 @@ spec:
         - k8sService: { namespace: default, serviceName: forgejo-postgres-r }
         - k8sService: { namespace: default, serviceName: forgejo-postgres-ro }
         - k8sService: { namespace: default, serviceName: forgejo-postgres-rw }
-        - k8sService: { namespace: default, serviceName: harbor-postgres-r }
-        - k8sService: { namespace: default, serviceName: harbor-postgres-ro }
-        - k8sService: { namespace: default, serviceName: harbor-postgres-rw }
         - k8sService: { namespace: default, serviceName: miniflux-postgres-r }
         - k8sService: { namespace: default, serviceName: miniflux-postgres-ro }
         - k8sService: { namespace: default, serviceName: miniflux-postgres-rw }
@@ -109,7 +100,6 @@ spec:
     - toServices:
         - k8sService: { namespace: default, serviceName: bar-assistant-redis }
         - k8sService: { namespace: default, serviceName: forgejo-redis }
-        - k8sService: { namespace: default, serviceName: harbor-redis }
         - k8sService: { namespace: default, serviceName: nextcloud-redis }
       toPorts:
         - ports:

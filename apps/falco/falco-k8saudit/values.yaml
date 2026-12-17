@@ -98,7 +98,6 @@ customRules:
         (ka.user.name = "system:serviceaccount:network:envoy-gateway-gateway-helm-certgen" and ka.target.namespace = "network") or
         (ka.user.name = "system:serviceaccount:network:envoy-gateway" and ka.target.namespace = "network") or
         (ka.user.name = "system:serviceaccount:security:authentik-postgres" and ka.target.namespace = "security") or
-        (ka.user.name = "system:serviceaccount:default:harbor-postgres" and ka.target.namespace = "default") or
         (ka.user.name = "system:serviceaccount:argocd:argocd-application-controller" and ka.target.namespace = "argocd") or
         (ka.user.name = "system:serviceaccount:argocd:argocd-redis-secret-init" and ka.target.namespace = "argocd") or
         (ka.user.name = "system:serviceaccount:policy:kyverno-cleanup-controller" and ka.target.namespace = "policy") or

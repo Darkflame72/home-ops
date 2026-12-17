@@ -206,8 +206,6 @@ customRules:
           and proc.exepath = "/manager") or
         (k8s.ns.name = "media" and k8s.pod.name startswith "immich-pg18-" and container.name = "postgres"
           and proc.exepath = "/controller/manager") or
-        (k8s.ns.name = "default" and k8s.pod.name startswith "harbor-postgres-" and container.name = "postgres"
-          and proc.exepath = "/controller/manager") or
         (k8s.ns.name = "observability" and k8s.pod.name startswith "opentelemetry-kube-stack-kube-state-metrics-" and container.name = "kube-state-metrics"
           and proc.exepath = "/kube-state-metrics") or
         (k8s.ns.name = "istio-system" and k8s.pod.name startswith "istio-cni-node-" and container.name = "install-cni"
