@@ -1,6 +1,16 @@
 selector:
   app.kubernetes.io/instance: kiali
   app.kubernetes.io/name: kiali
+networkPolicies:
+  - name: kiali-ambient-hbone
+    selector:
+      app.kubernetes.io/instance: kiali
+      app.kubernetes.io/name: kiali
+    policyTypes:
+      - Ingress
+    ingressPorts:
+      - port: "15008"
+        protocol: TCP
 resourceNames:
   cilium: kiali-pocket-id-egress
 cilium:
