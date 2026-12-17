@@ -72,3 +72,15 @@ cilium:
       dnsEnabled: false
       egressDenyEntities:
         - world
+authorization:
+  serviceDeny:
+    - service: immich-server
+      resourceName: immich-server-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-external
+      ports: ["2283"]
+    - service: immich-server
+      resourceName: immich-server-deny-unapproved-metrics-callers
+      principals:
+        - cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector
+      ports: ["8081", "8082"]
