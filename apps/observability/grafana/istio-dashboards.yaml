@@ -1,0 +1,119 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: istio-mesh
+  namespace: observability
+spec:
+  folderUID: dfqudt3k188w0c
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  grafanaCom:
+    id: 7639
+  datasources:
+    - inputName: DS_PROMETHEUS
+      datasourceName: Mimir
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: istio-service
+  namespace: observability
+spec:
+  folderUID: dfqudt3k188w0c
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  grafanaCom:
+    id: 7636
+  datasources:
+    - inputName: DS_PROMETHEUS
+      datasourceName: Mimir
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: istio-workload
+  namespace: observability
+spec:
+  folderUID: dfqudt3k188w0c
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  grafanaCom:
+    id: 7630
+  datasources:
+    - inputName: DS_PROMETHEUS
+      datasourceName: Mimir
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: istio-performance
+  namespace: observability
+spec:
+  folderUID: dfqudt3k188w0c
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  grafanaCom:
+    id: 11829
+  datasources:
+    - inputName: DS_PROMETHEUS
+      datasourceName: Mimir
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: istio-control-plane
+  namespace: observability
+spec:
+  folderUID: dfqudt3k188w0c
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  grafanaCom:
+    id: 7645
+  datasources:
+    - inputName: DS_PROMETHEUS
+      datasourceName: Mimir
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: istio-wasm-extensions
+  namespace: observability
+spec:
+  folderUID: dfqudt3k188w0c
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  grafanaCom:
+    id: 13277
+  datasources:
+    - inputName: DS_PROMETHEUS
+      datasourceName: Mimir
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: istio-ztunnel
+  namespace: observability
+spec:
+  folderUID: dfqudt3k188w0c
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  grafanaCom:
+    id: 21306
+  datasources:
+    - inputName: DS_PROMETHEUS
+      datasourceName: Mimir

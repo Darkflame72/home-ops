@@ -8,5 +8,6 @@ resources:
   - ./apm-dashboard.yaml
   - ./distribution-dashboard.yaml
   - ./tempo-dashboards.yaml
+  - ./istio-dashboards.yaml
   - ./grafana.yaml
   - ./httproute.yaml
