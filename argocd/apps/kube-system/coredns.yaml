@@ -12,7 +12,6 @@ spec:
   project: home-ops
   sources:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
-      path: apps/kube-system/coredns
       targetRevision: main
       ref: repo
     - repoURL: ghcr.io/coredns/charts
@@ -22,6 +21,13 @@ spec:
         releaseName: coredns
         valueFiles:
           - $repo/apps/kube-system/coredns/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: coredns-network
+        valueFiles:
+          - $repo/apps/kube-system/coredns/network.yaml
   destination:
     name: in-cluster
     namespace: kube-system
