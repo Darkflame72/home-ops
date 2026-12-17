@@ -74,7 +74,7 @@ spec:
             {{- end }}
   {{- end }}
   ingress:
-    {{- if not .Values.cilium.ingress }}
+    {{- if and (not .Values.cilium.ingress) (not .Values.cilium.ingressCIDRs) }}
     []
     {{- end }}
     {{- range .Values.cilium.ingress }}
@@ -86,5 +86,15 @@ spec:
         - ports:
             - port: "15008"
               protocol: TCP
+    {{- end }}
+    {{- range .Values.cilium.ingressCIDRs }}
+    - fromCIDR:
+        {{- range .cidrs }}
+        - {{ . | quote }}
+        {{- end }}
+      toPorts:
+        - ports:
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
     {{- end }}
 {{- end }}
