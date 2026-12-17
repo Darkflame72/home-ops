@@ -126,7 +126,7 @@ operator:
   prometheus:
     serviceMonitor:
       enabled: true
-  replicas: 1
+  replicas: 2
   rollOutPods: true
   resources:
     requests:

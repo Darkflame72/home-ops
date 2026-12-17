@@ -6,7 +6,10 @@ metadata:
 spec:
   allowFirstLastIPs: "No"
   blocks:
-    - cidr: "10.0.60.0/24"
+    - start: "10.0.60.12"
+      stop: "10.0.60.13"
+    - start: "10.0.60.16"
+      stop: "10.0.60.16"
 ---
 apiVersion: cilium.io/v2alpha1
 kind: CiliumL2AnnouncementPolicy
