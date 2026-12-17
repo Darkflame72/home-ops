@@ -33,8 +33,14 @@ spec:
         - ports:
             - port: "2801"
               protocol: TCP
-    - toFQDNs:
-        - matchName: falcosecurity.github.io
+    # The artifact index resolves to GitHub Pages anycast addresses. Keep the
+    # exception pinned to those addresses because resolver search suffixes make
+    # Cilium's FQDN cache record a different name for this lookup.
+    - toCIDRSet:
+        - cidr: 185.199.108.153/32
+        - cidr: 185.199.109.153/32
+        - cidr: 185.199.110.153/32
+        - cidr: 185.199.111.153/32
       toPorts:
         - ports:
             - port: "443"
