@@ -5,7 +5,6 @@ kind: Kustomization
 resources:
   - ./external-secret.yaml
   - ./cluster.yaml
-  - ./postgres-egress.ciliumnetworkpolicy.yaml
   - ./scheduled-backup.yaml
   - ./objectstore.yaml
   - ./pvc.yaml

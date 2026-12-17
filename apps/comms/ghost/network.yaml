@@ -41,19 +41,7 @@ cilium:
       defaultDeny:
         ingress: false
         egress: true
-      dnsPatterns:
-        - "*.svc.cluster.local"
-        - "*.*.svc.cluster.local"
-        - "*.*.*.svc.cluster.local"
-        - "*.*.*.*.svc.cluster.local"
-        - "*.*.*.*.*.svc.cluster.local"
-        - "*.*.*.*.*.*.svc.cluster.local"
-        - "*.cluster.local"
-        - "*.*.cluster.local"
-        - "*.*.*.cluster.local"
-        - "*.*.*.*.cluster.local"
-        - "*.*.*.*.*.cluster.local"
-        - "*.*.*.*.*.*.cluster.local"
+      dnsProfile: cluster
 peerAuthentication:
   enabled: true
 authorization:

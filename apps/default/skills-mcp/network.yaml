@@ -27,6 +27,23 @@ cilium:
       selector:
         app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
       port: "15008"
+  additionalPolicies:
+    - name: skills-postgres-egress-default-deny
+      selector:
+        cnpg.io/cluster: skills-postgres
+      defaultDeny:
+        ingress: false
+        egress: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressEndpoints:
+        - namespace: default
+          selector:
+            cnpg.io/cluster: skills-postgres
+          port: "5432"
   ingress:
     - name: internal-gateway
       namespace: network

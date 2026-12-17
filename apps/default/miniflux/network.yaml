@@ -23,6 +23,26 @@ cilium:
       ports:
         - port: "80"
         - port: "443"
+  additionalPolicies:
+    - name: miniflux-postgres-egress-default-deny
+      selector:
+        cnpg.io/cluster: miniflux-postgres
+      defaultDeny:
+        ingress: false
+        egress: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "6443"
+      egressEndpoints:
+        - namespace: default
+          selector:
+            cnpg.io/cluster: miniflux-postgres
+          port: "5432"
+      egressCIDRs:
+        - cidrs: [10.0.60.15/32]
+          ports:
+            - port: "30188"
   ingress:
     - name: internal-gateway
       namespace: network

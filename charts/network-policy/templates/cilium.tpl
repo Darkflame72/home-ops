@@ -158,7 +158,10 @@ spec:
               protocol: ANY
           rules:
             dns:
-              {{- $dnsPatterns := default $.Values.cilium.dns.patterns .dnsPatterns }}
+              {{- $dnsPatterns := $.Values.cilium.dns.clusterPatterns }}
+              {{- if eq .dnsProfile "application" }}
+              {{- $dnsPatterns = $.Values.cilium.dns.patterns }}
+              {{- end }}
               {{- range $dnsPatterns }}
               - matchPattern: {{ . | quote }}
               {{- end }}

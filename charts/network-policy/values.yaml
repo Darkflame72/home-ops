@@ -26,6 +26,19 @@ cilium:
       - "*.*.*.*.cluster.local"
       - "*.*.*.*.*.cluster.local"
       - "*.*.*.*.*.*.cluster.local"
+    clusterPatterns:
+      - "*.svc.cluster.local"
+      - "*.*.svc.cluster.local"
+      - "*.*.*.svc.cluster.local"
+      - "*.*.*.*.svc.cluster.local"
+      - "*.*.*.*.*.svc.cluster.local"
+      - "*.*.*.*.*.*.svc.cluster.local"
+      - "*.cluster.local"
+      - "*.*.cluster.local"
+      - "*.*.*.cluster.local"
+      - "*.*.*.*.cluster.local"
+      - "*.*.*.*.*.cluster.local"
+      - "*.*.*.*.*.*.cluster.local"
     hosts: []
   ingress: []
   ingressCIDRs: []
