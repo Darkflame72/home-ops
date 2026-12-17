@@ -32,6 +32,28 @@ cilium:
       namespace: network
       selectorKey: gateway.networking.k8s.io/gateway-name
       selectorValue: envoy-external
+  additionalPolicies:
+    - name: ghost-mysql-egress-default-deny
+      selector:
+        app.kubernetes.io/controller: mysql
+        app.kubernetes.io/instance: ghost
+        app.kubernetes.io/name: ghost
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsPatterns:
+        - "*.svc.cluster.local"
+        - "*.*.svc.cluster.local"
+        - "*.*.*.svc.cluster.local"
+        - "*.*.*.*.svc.cluster.local"
+        - "*.*.*.*.*.svc.cluster.local"
+        - "*.*.*.*.*.*.svc.cluster.local"
+        - "*.cluster.local"
+        - "*.*.cluster.local"
+        - "*.*.*.cluster.local"
+        - "*.*.*.*.cluster.local"
+        - "*.*.*.*.*.cluster.local"
+        - "*.*.*.*.*.*.cluster.local"
 peerAuthentication:
   enabled: true
 authorization:

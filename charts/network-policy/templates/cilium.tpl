@@ -131,4 +131,73 @@ spec:
             - port: {{ .port | quote }}
               protocol: {{ default "TCP" .protocol }}
     {{- end }}
+{{- range .Values.cilium.additionalPolicies }}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ .name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels:
+{{ toYaml .selector | indent 6 }}
+  enableDefaultDeny:
+    ingress: {{ .defaultDeny.ingress }}
+    egress: {{ .defaultDeny.egress }}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ $.Values.cilium.dns.namespace }}
+            {{- range $key, $value := $.Values.cilium.dns.selector }}
+            k8s:{{ $key }}: {{ $value | quote }}
+            {{- end }}
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              {{- $dnsPatterns := default $.Values.cilium.dns.patterns .dnsPatterns }}
+              {{- range $dnsPatterns }}
+              - matchPattern: {{ . | quote }}
+              {{- end }}
+    {{- range .egressEndpoints }}
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ .namespace }}
+            {{- range $key, $value := .selector }}
+            k8s:{{ $key }}: {{ $value | quote }}
+            {{- end }}
+      toPorts:
+        - ports:
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
+    {{- end }}
+    {{- range .egressEntities }}
+    - toEntities:
+        - {{ .entity }}
+      toPorts:
+        - ports:
+            {{- range .ports }}
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
+            {{- end }}
+    {{- end }}
+    {{- range .egressCIDRs }}
+    - toCIDR:
+        {{- range .cidrs }}
+        - {{ . | quote }}
+        {{- end }}
+      {{- if .ports }}
+      toPorts:
+        - ports:
+            {{- range .ports }}
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
+            {{- end }}
+      {{- end }}
+    {{- end }}
+  ingress: []
+{{- end }}
 {{- end }}

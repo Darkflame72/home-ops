@@ -33,6 +33,7 @@ cilium:
   egressCIDRs: []
   egressEndpoints: []
   egressEntities: []
+  additionalPolicies: []
 peerAuthentication:
   enabled: false
 authorization:
