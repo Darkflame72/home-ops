@@ -28,6 +28,9 @@ spec:
               {{- range .Values.cilium.dns.patterns }}
               - matchPattern: {{ . | quote }}
               {{- end }}
+              {{- range .Values.cilium.dns.hosts }}
+              - matchName: {{ . | quote }}
+              {{- end }}
               {{- range $.Values.cilium.egress }}
               {{- range .hosts }}
               - matchName: {{ . | quote }}
@@ -48,7 +51,13 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: {{ .namespace }}
+            {{- if .selector }}
+            {{- range $key, $value := .selector }}
+            k8s:{{ $key }}: {{ $value | quote }}
+            {{- end }}
+            {{- else }}
             k8s:{{ .selectorKey }}: {{ .selectorValue | quote }}
+            {{- end }}
       toPorts:
         - ports:
             - port: {{ .port | quote }}

@@ -1,0 +1,26 @@
+namespace: games
+selector:
+  app.kubernetes.io/instance: mc-router
+  app.kubernetes.io/name: mc-router
+resourceNames:
+  cilium: mc-router-egress-default-deny
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: false
+    egress: true
+  dns:
+    hosts:
+      - minecraft.games.svc.cluster.local
+      - minecraft.games.svc.cluster.local.games.svc.cluster.local
+  egressEndpoints:
+    - namespace: games
+      selector:
+        app.kubernetes.io/instance: minecraft
+        app.kubernetes.io/name: minecraft
+      port: "15008"
+    - namespace: default
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+        gateway.networking.k8s.io/gateway-class-name: istio-waypoint
+      port: "15008"

@@ -23,6 +23,13 @@ spec:
         skipSchemaValidation: true
         valueFiles:
           - $repo/apps/games/mc-router/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: mc-router-network
+        valueFiles:
+          - $repo/apps/games/mc-router/network.yaml
   destination:
     name: in-cluster
     namespace: games

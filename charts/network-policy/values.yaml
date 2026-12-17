@@ -27,6 +27,7 @@ cilium:
       - "*.*.*.*.cluster.local"
       - "*.*.*.*.*.cluster.local"
       - "*.*.*.*.*.*.cluster.local"
+    hosts: []
   ingress: []
   egress: []
   egressEndpoints: []
