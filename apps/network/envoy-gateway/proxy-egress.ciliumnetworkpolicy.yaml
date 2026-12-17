@@ -1,0 +1,37 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-proxy-egress-default-deny
+  namespace: network
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:io.cilium.k8s.policy.serviceaccount: envoy-external
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    # Gateway routes may target any in-cluster Service. Keep that destination
+    # space available without allowing direct public egress from the proxies.
+    - toEntities:
+        - cluster
+
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-internal-proxy-egress-default-deny
+  namespace: network
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:io.cilium.k8s.policy.serviceaccount: envoy-internal
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    # Gateway routes may target any in-cluster Service. Keep that destination
+    # space available without allowing direct public egress from the proxies.
+    - toEntities:
+        - cluster

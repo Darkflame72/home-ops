@@ -6,3 +6,4 @@ resources:
   - ./config
   - ./grafanadashboard.yaml
   - ./controller-egress.ciliumnetworkpolicy.yaml
+  - ./proxy-egress.ciliumnetworkpolicy.yaml
