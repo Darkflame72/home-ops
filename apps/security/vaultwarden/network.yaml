@@ -1,0 +1,31 @@
+namespace: security
+selector:
+  app.kubernetes.io/instance: vaultwarden
+  app.kubernetes.io/name: vaultwarden
+resourceNames:
+  cilium: vaultwarden-default-deny
+  peerAuthentication: vaultwarden-strict-mtls
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    - name: external-gateway
+      namespace: network
+      selectorKey: gateway.networking.k8s.io/gateway-name
+      selectorValue: envoy-external
+  egressEndpoints:
+    - namespace: security
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+peerAuthentication:
+  enabled: true
+authorization:
+  serviceDeny:
+    - service: vaultwarden
+      resourceName: vaultwarden-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-external
+      ports: ["80", "3012"]
