@@ -32,10 +32,9 @@ metadata:
     # LLM API routes never return a health-check status (auth-only, streaming, or 426 for websockets).
     gatus.home-operations.com/enabled: "false"
   labels:
-    # pihole-dns builds records from every HTTPRoute hostname; this one is
-    # attached to the proxy (LB 10.0.60.1, plain HTTP only), so without this
-    # llm.darkflame.dev resolved there instead of to envoy-internal (TLS).
-    # llm-internal below is the one that should own the DNS record.
+    # pihole-dns builds records from every HTTPRoute hostname. This route
+    # targets the cluster-internal agentgateway Service; only the TLS route
+    # below should publish this hostname for LAN clients.
     home-operations.com/pihole: ignore
 spec:
   hostnames:
