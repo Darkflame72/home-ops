@@ -37,6 +37,17 @@ spec:
               - matchPattern: "*.*.*.*.cluster.local"
               - matchPattern: "*.*.*.*.*.cluster.local"
               - matchPattern: "*.*.*.*.*.*.cluster.local"
+              # Allow CIMD resolution for Codex OAuth clients (including ndots search expansion).
+              - matchName: "chatgpt.com"
+              - matchName: "chatgpt.com.default.svc.cluster.local"
+    # CIMD client metadata is hosted by Codex at chatgpt.com.
+    - toFQDNs:
+        - matchName: "chatgpt.com"
+        - matchName: "chatgpt.com.default.svc.cluster.local"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: default
