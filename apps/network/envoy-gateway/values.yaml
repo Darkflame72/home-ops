@@ -1,6 +1,14 @@
 # No yaml-language-server schema available: envoyproxy/gateway-helm (no values.schema.json)
 global:
   imageRegistry: mirror.gcr.io
+certgen:
+  job:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
 config:
   envoyGateway:
     extensionApis:
