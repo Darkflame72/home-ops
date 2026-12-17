@@ -39,7 +39,42 @@ spec:
               "rules": [
                 {
                   "from": [
-                    {"source": {"namespaces": ["agents", "network", "observability"]}}
+                    {"source": {"principals": [
+                      "cluster.local/ns/agents/sa/agentgateway",
+                      "cluster.local/ns/agents/sa/agentgateway-proxy",
+                      "cluster.local/ns/agents/sa/waypoint",
+                      "cluster.local/ns/network/sa/cloudflare-dns",
+                      "cluster.local/ns/network/sa/cloudflare-tunnel",
+                      "cluster.local/ns/network/sa/envoy-external",
+                      "cluster.local/ns/network/sa/envoy-gateway",
+                      "cluster.local/ns/network/sa/envoy-internal",
+                      "cluster.local/ns/network/sa/pihole-dns",
+                      "cluster.local/ns/observability/sa/blackbox-exporter",
+                      "cluster.local/ns/observability/sa/control-plane-collector",
+                      "cluster.local/ns/observability/sa/gatus",
+                      "cluster.local/ns/observability/sa/gatus-postgres",
+                      "cluster.local/ns/observability/sa/grafana-mcp",
+                      "cluster.local/ns/observability/sa/grafana-operator",
+                      "cluster.local/ns/observability/sa/grafana-sa",
+                      "cluster.local/ns/observability/sa/kiali",
+                      "cluster.local/ns/observability/sa/kromgo",
+                      "cluster.local/ns/observability/sa/loki",
+                      "cluster.local/ns/observability/sa/loki-canary",
+                      "cluster.local/ns/observability/sa/loki-gateway",
+                      "cluster.local/ns/observability/sa/mimir",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-targetallocator",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-daemon-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-gateway-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-ingress-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-kube-state-metrics",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-prometheus-node-exporter",
+                      "cluster.local/ns/observability/sa/opentelemetry-operator",
+                      "cluster.local/ns/observability/sa/policy-reporter",
+                      "cluster.local/ns/observability/sa/policy-reporter-ui",
+                      "cluster.local/ns/observability/sa/prometheus-rules-sync",
+                      "cluster.local/ns/observability/sa/tempo"
+                    ]}}
                   ]
                 }
               ]
@@ -85,7 +120,46 @@ spec:
               "rules": [
                 {
                   "from": [
-                    {"source": {"namespaces": ["comms", "network", "observability"]}}
+                    {"source": {"principals": [
+                      "cluster.local/ns/comms/sa/ghost",
+                      "cluster.local/ns/comms/sa/gotosocial",
+                      "cluster.local/ns/comms/sa/gotosocial-postgres",
+                      "cluster.local/ns/comms/sa/phanpy",
+                      "cluster.local/ns/comms/sa/redbot",
+                      "cluster.local/ns/comms/sa/thelounge",
+                      "cluster.local/ns/comms/sa/waypoint",
+                      "cluster.local/ns/network/sa/cloudflare-dns",
+                      "cluster.local/ns/network/sa/cloudflare-tunnel",
+                      "cluster.local/ns/network/sa/envoy-external",
+                      "cluster.local/ns/network/sa/envoy-gateway",
+                      "cluster.local/ns/network/sa/envoy-internal",
+                      "cluster.local/ns/network/sa/pihole-dns",
+                      "cluster.local/ns/observability/sa/blackbox-exporter",
+                      "cluster.local/ns/observability/sa/control-plane-collector",
+                      "cluster.local/ns/observability/sa/gatus",
+                      "cluster.local/ns/observability/sa/gatus-postgres",
+                      "cluster.local/ns/observability/sa/grafana-mcp",
+                      "cluster.local/ns/observability/sa/grafana-operator",
+                      "cluster.local/ns/observability/sa/grafana-sa",
+                      "cluster.local/ns/observability/sa/kiali",
+                      "cluster.local/ns/observability/sa/kromgo",
+                      "cluster.local/ns/observability/sa/loki",
+                      "cluster.local/ns/observability/sa/loki-canary",
+                      "cluster.local/ns/observability/sa/loki-gateway",
+                      "cluster.local/ns/observability/sa/mimir",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-targetallocator",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-daemon-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-gateway-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-ingress-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-kube-state-metrics",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-prometheus-node-exporter",
+                      "cluster.local/ns/observability/sa/opentelemetry-operator",
+                      "cluster.local/ns/observability/sa/policy-reporter",
+                      "cluster.local/ns/observability/sa/policy-reporter-ui",
+                      "cluster.local/ns/observability/sa/prometheus-rules-sync",
+                      "cluster.local/ns/observability/sa/tempo"
+                    ]}}
                   ]
                 }
               ]
@@ -180,7 +254,69 @@ spec:
               "rules": [
                 {
                   "from": [
-                    {"source": {"namespaces": ["comms", "default", "network", "observability", "security"]}}
+                    {"source": {"principals": [
+                      "cluster.local/ns/comms/sa/ghost",
+                      "cluster.local/ns/comms/sa/gotosocial",
+                      "cluster.local/ns/comms/sa/gotosocial-postgres",
+                      "cluster.local/ns/comms/sa/phanpy",
+                      "cluster.local/ns/comms/sa/redbot",
+                      "cluster.local/ns/comms/sa/thelounge",
+                      "cluster.local/ns/comms/sa/waypoint",
+                      "cluster.local/ns/default/sa/atuin",
+                      "cluster.local/ns/default/sa/bar-assistant",
+                      "cluster.local/ns/default/sa/bentopdf",
+                      "cluster.local/ns/default/sa/default",
+                      "cluster.local/ns/default/sa/dmarc-report-viewer",
+                      "cluster.local/ns/default/sa/echo-server",
+                      "cluster.local/ns/default/sa/excalidraw",
+                      "cluster.local/ns/default/sa/forgejo-postgres",
+                      "cluster.local/ns/default/sa/miniflux",
+                      "cluster.local/ns/default/sa/miniflux-postgres",
+                      "cluster.local/ns/default/sa/nextcloud-postgres",
+                      "cluster.local/ns/default/sa/skills-mcp",
+                      "cluster.local/ns/default/sa/skills-postgres",
+                      "cluster.local/ns/default/sa/smtp-relay",
+                      "cluster.local/ns/default/sa/waypoint",
+                      "cluster.local/ns/network/sa/cloudflare-dns",
+                      "cluster.local/ns/network/sa/cloudflare-tunnel",
+                      "cluster.local/ns/network/sa/envoy-external",
+                      "cluster.local/ns/network/sa/envoy-gateway",
+                      "cluster.local/ns/network/sa/envoy-internal",
+                      "cluster.local/ns/network/sa/pihole-dns",
+                      "cluster.local/ns/observability/sa/blackbox-exporter",
+                      "cluster.local/ns/observability/sa/control-plane-collector",
+                      "cluster.local/ns/observability/sa/gatus",
+                      "cluster.local/ns/observability/sa/gatus-postgres",
+                      "cluster.local/ns/observability/sa/grafana-mcp",
+                      "cluster.local/ns/observability/sa/grafana-operator",
+                      "cluster.local/ns/observability/sa/grafana-sa",
+                      "cluster.local/ns/observability/sa/kiali",
+                      "cluster.local/ns/observability/sa/kromgo",
+                      "cluster.local/ns/observability/sa/loki",
+                      "cluster.local/ns/observability/sa/loki-canary",
+                      "cluster.local/ns/observability/sa/loki-gateway",
+                      "cluster.local/ns/observability/sa/mimir",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-targetallocator",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-daemon-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-gateway-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-ingress-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-kube-state-metrics",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-prometheus-node-exporter",
+                      "cluster.local/ns/observability/sa/opentelemetry-operator",
+                      "cluster.local/ns/observability/sa/policy-reporter",
+                      "cluster.local/ns/observability/sa/policy-reporter-ui",
+                      "cluster.local/ns/observability/sa/prometheus-rules-sync",
+                      "cluster.local/ns/observability/sa/tempo",
+                      "cluster.local/ns/security/sa/authentik",
+                      "cluster.local/ns/security/sa/authentik-postgres",
+                      "cluster.local/ns/security/sa/default",
+                      "cluster.local/ns/security/sa/pocket-id-operator",
+                      "cluster.local/ns/security/sa/pocket-id-postgres",
+                      "cluster.local/ns/security/sa/vaultwarden",
+                      "cluster.local/ns/security/sa/vaultwarden-postgres",
+                      "cluster.local/ns/security/sa/waypoint"
+                    ]}}
                   ]
                 }
               ]
@@ -380,7 +516,46 @@ spec:
               "rules": [
                 {
                   "from": [
-                    {"source": {"namespaces": ["media", "network", "observability"]}}
+                    {"source": {"principals": [
+                      "cluster.local/ns/media/sa/default",
+                      "cluster.local/ns/media/sa/immich-machine-learning",
+                      "cluster.local/ns/media/sa/immich-pg18",
+                      "cluster.local/ns/media/sa/immich-server",
+                      "cluster.local/ns/media/sa/silo",
+                      "cluster.local/ns/media/sa/silo-pg",
+                      "cluster.local/ns/media/sa/waypoint",
+                      "cluster.local/ns/network/sa/cloudflare-dns",
+                      "cluster.local/ns/network/sa/cloudflare-tunnel",
+                      "cluster.local/ns/network/sa/envoy-external",
+                      "cluster.local/ns/network/sa/envoy-gateway",
+                      "cluster.local/ns/network/sa/envoy-internal",
+                      "cluster.local/ns/network/sa/pihole-dns",
+                      "cluster.local/ns/observability/sa/blackbox-exporter",
+                      "cluster.local/ns/observability/sa/control-plane-collector",
+                      "cluster.local/ns/observability/sa/gatus",
+                      "cluster.local/ns/observability/sa/gatus-postgres",
+                      "cluster.local/ns/observability/sa/grafana-mcp",
+                      "cluster.local/ns/observability/sa/grafana-operator",
+                      "cluster.local/ns/observability/sa/grafana-sa",
+                      "cluster.local/ns/observability/sa/kiali",
+                      "cluster.local/ns/observability/sa/kromgo",
+                      "cluster.local/ns/observability/sa/loki",
+                      "cluster.local/ns/observability/sa/loki-canary",
+                      "cluster.local/ns/observability/sa/loki-gateway",
+                      "cluster.local/ns/observability/sa/mimir",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-targetallocator",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-daemon-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-gateway-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-ingress-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-kube-state-metrics",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-prometheus-node-exporter",
+                      "cluster.local/ns/observability/sa/opentelemetry-operator",
+                      "cluster.local/ns/observability/sa/policy-reporter",
+                      "cluster.local/ns/observability/sa/policy-reporter-ui",
+                      "cluster.local/ns/observability/sa/prometheus-rules-sync",
+                      "cluster.local/ns/observability/sa/tempo"
+                    ]}}
                   ]
                 }
               ]
@@ -475,7 +650,33 @@ spec:
               "rules": [
                 {
                   "from": [
-                    {"source": {"namespaces": ["observability"]}},
+                    {"source": {"principals": [
+                      "cluster.local/ns/observability/sa/blackbox-exporter",
+                      "cluster.local/ns/observability/sa/control-plane-collector",
+                      "cluster.local/ns/observability/sa/gatus",
+                      "cluster.local/ns/observability/sa/gatus-postgres",
+                      "cluster.local/ns/observability/sa/grafana-mcp",
+                      "cluster.local/ns/observability/sa/grafana-operator",
+                      "cluster.local/ns/observability/sa/grafana-sa",
+                      "cluster.local/ns/observability/sa/kiali",
+                      "cluster.local/ns/observability/sa/kromgo",
+                      "cluster.local/ns/observability/sa/loki",
+                      "cluster.local/ns/observability/sa/loki-canary",
+                      "cluster.local/ns/observability/sa/loki-gateway",
+                      "cluster.local/ns/observability/sa/mimir",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-targetallocator",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-daemon-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-gateway-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-ingress-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-kube-state-metrics",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-prometheus-node-exporter",
+                      "cluster.local/ns/observability/sa/opentelemetry-operator",
+                      "cluster.local/ns/observability/sa/policy-reporter",
+                      "cluster.local/ns/observability/sa/policy-reporter-ui",
+                      "cluster.local/ns/observability/sa/prometheus-rules-sync",
+                      "cluster.local/ns/observability/sa/tempo"
+                    ]}},
                     {"source": {"principals": [
                       "cluster.local/ns/network/sa/envoy-external",
                       "cluster.local/ns/network/sa/envoy-internal"
@@ -760,7 +961,47 @@ spec:
               "rules": [
                 {
                   "from": [
-                    {"source": {"namespaces": ["security", "network", "observability"]}}
+                    {"source": {"principals": [
+                      "cluster.local/ns/network/sa/cloudflare-dns",
+                      "cluster.local/ns/network/sa/cloudflare-tunnel",
+                      "cluster.local/ns/network/sa/envoy-external",
+                      "cluster.local/ns/network/sa/envoy-gateway",
+                      "cluster.local/ns/network/sa/envoy-internal",
+                      "cluster.local/ns/network/sa/pihole-dns",
+                      "cluster.local/ns/observability/sa/blackbox-exporter",
+                      "cluster.local/ns/observability/sa/control-plane-collector",
+                      "cluster.local/ns/observability/sa/gatus",
+                      "cluster.local/ns/observability/sa/gatus-postgres",
+                      "cluster.local/ns/observability/sa/grafana-mcp",
+                      "cluster.local/ns/observability/sa/grafana-operator",
+                      "cluster.local/ns/observability/sa/grafana-sa",
+                      "cluster.local/ns/observability/sa/kiali",
+                      "cluster.local/ns/observability/sa/kromgo",
+                      "cluster.local/ns/observability/sa/loki",
+                      "cluster.local/ns/observability/sa/loki-canary",
+                      "cluster.local/ns/observability/sa/loki-gateway",
+                      "cluster.local/ns/observability/sa/mimir",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-targetallocator",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-daemon-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-gateway-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-ingress-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-kube-state-metrics",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-prometheus-node-exporter",
+                      "cluster.local/ns/observability/sa/opentelemetry-operator",
+                      "cluster.local/ns/observability/sa/policy-reporter",
+                      "cluster.local/ns/observability/sa/policy-reporter-ui",
+                      "cluster.local/ns/observability/sa/prometheus-rules-sync",
+                      "cluster.local/ns/observability/sa/tempo",
+                      "cluster.local/ns/security/sa/authentik",
+                      "cluster.local/ns/security/sa/authentik-postgres",
+                      "cluster.local/ns/security/sa/default",
+                      "cluster.local/ns/security/sa/pocket-id-operator",
+                      "cluster.local/ns/security/sa/pocket-id-postgres",
+                      "cluster.local/ns/security/sa/vaultwarden",
+                      "cluster.local/ns/security/sa/vaultwarden-postgres",
+                      "cluster.local/ns/security/sa/waypoint"
+                    ]}}
                   ]
                 }
               ]
@@ -861,7 +1102,42 @@ spec:
               "rules": [
                 {
                   "from": [
-                    {"source": {"namespaces": ["renovate", "network", "observability"]}}
+                    {"source": {"principals": [
+                      "cluster.local/ns/network/sa/cloudflare-dns",
+                      "cluster.local/ns/network/sa/cloudflare-tunnel",
+                      "cluster.local/ns/network/sa/envoy-external",
+                      "cluster.local/ns/network/sa/envoy-gateway",
+                      "cluster.local/ns/network/sa/envoy-internal",
+                      "cluster.local/ns/network/sa/pihole-dns",
+                      "cluster.local/ns/observability/sa/blackbox-exporter",
+                      "cluster.local/ns/observability/sa/control-plane-collector",
+                      "cluster.local/ns/observability/sa/gatus",
+                      "cluster.local/ns/observability/sa/gatus-postgres",
+                      "cluster.local/ns/observability/sa/grafana-mcp",
+                      "cluster.local/ns/observability/sa/grafana-operator",
+                      "cluster.local/ns/observability/sa/grafana-sa",
+                      "cluster.local/ns/observability/sa/kiali",
+                      "cluster.local/ns/observability/sa/kromgo",
+                      "cluster.local/ns/observability/sa/loki",
+                      "cluster.local/ns/observability/sa/loki-canary",
+                      "cluster.local/ns/observability/sa/loki-gateway",
+                      "cluster.local/ns/observability/sa/mimir",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-targetallocator",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-daemon-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-gateway-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-ingress-collector",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-kube-state-metrics",
+                      "cluster.local/ns/observability/sa/opentelemetry-kube-stack-prometheus-node-exporter",
+                      "cluster.local/ns/observability/sa/opentelemetry-operator",
+                      "cluster.local/ns/observability/sa/policy-reporter",
+                      "cluster.local/ns/observability/sa/policy-reporter-ui",
+                      "cluster.local/ns/observability/sa/prometheus-rules-sync",
+                      "cluster.local/ns/observability/sa/tempo",
+                      "cluster.local/ns/renovate/sa/default",
+                      "cluster.local/ns/renovate/sa/renovate-operator-renovate-operator",
+                      "cluster.local/ns/renovate/sa/waypoint"
+                    ]}}
                   ]
                 }
               ]
