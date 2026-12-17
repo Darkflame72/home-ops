@@ -23,6 +23,13 @@ spec:
         releaseName: mimir
         valueFiles:
           - $repo/apps/observability/mimir/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: mimir-network
+        valueFiles:
+          - $repo/apps/observability/mimir/network.yaml
   destination:
     name: in-cluster
     namespace: observability

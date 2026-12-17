@@ -1,0 +1,24 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: mimir-gateway-ingress
+      selector:
+        app.kubernetes.io/component: gateway
+        app.kubernetes.io/name: mimir
+      defaultDeny:
+        ingress: true
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - namespace: observability
+          selector: {}
+          port: "15008"
+        - namespace: kube-system
+          selector:
+            app.kubernetes.io/name: keda-operator
+          port: "8080"
+      ingressEntities:
+        - entity: host
+          ports:
+            - port: "8080"
