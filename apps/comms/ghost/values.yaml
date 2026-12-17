@@ -49,7 +49,7 @@ controllers:
         image:
           repository: ghcr.io/tryghost/activitypub-migrations
           # renovate: datasource=docker depName=ghcr.io/tryghost/activitypub-migrations
-          tag: 1.3.8@sha256:f0000dbebc0103e4aa69fb0f771d2bda7911462b4a31a19fd2bac98bb791d005
+          tag: 1.3.9@sha256:520929a4a4d1628592fa424f1d1a0d3e517a2a8b54433a61a5631d2960403c17
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -124,7 +124,7 @@ controllers:
         image:
           repository: ghcr.io/tryghost/activitypub
           # renovate: datasource=docker depName=ghcr.io/tryghost/activitypub
-          tag: 1.3.8@sha256:7d6bb1cd49df4d7f7b52d9adab1387be527be4e9a92d3a3be0e4d61f765d362c
+          tag: 1.3.9@sha256:11390bd22268d0de50915bd2c19c706a8ab713a84b3dbc7cdbe8829f1187dcab
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
