@@ -15,6 +15,7 @@ cilium:
 peerAuthentication:
   enabled: true
 authorization:
+  allowResourceName: bentopdf-allowed-callers
   workloadAllow:
     - name: external-gateway
       principal: cluster.local/ns/network/sa/envoy-external
