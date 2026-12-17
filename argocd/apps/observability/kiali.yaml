@@ -24,6 +24,13 @@ spec:
         releaseName: kiali
         valueFiles:
           - $repo/apps/observability/kiali/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: kiali-network
+        valueFiles:
+          - $repo/apps/observability/kiali/network.yaml
   destination:
     name: in-cluster
     namespace: observability
