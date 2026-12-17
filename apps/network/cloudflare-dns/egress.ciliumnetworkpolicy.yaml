@@ -1,0 +1,55 @@
+# ExternalDNS watches Gateway API and DNSEndpoint resources, then updates only
+# the configured darkflame.dev zone through the Cloudflare API.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cloudflare-dns-egress-default-deny
+  namespace: network
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: cloudflare-dns
+      k8s:app.kubernetes.io/name: external-dns
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: api.cloudflare.com
+              - matchName: api.cloudflare.com.network.svc.cluster.local
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: api.cloudflare.com
+        - matchName: api.cloudflare.com.network.svc.cluster.local
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
