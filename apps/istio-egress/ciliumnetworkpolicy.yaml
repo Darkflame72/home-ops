@@ -70,6 +70,7 @@ spec:
               - matchName: "vanillatweaks.net"
               - matchName: "raw.githubusercontent.com"
               - matchName: "id.darkflame.dev"
+              - matchName: "id.darkflame.dev.istio-egress.svc.cluster.local"
               - matchName: "api.themoviedb.org"
               - matchName: "api4.thetvdb.com"
               - matchName: "auth.darkflame.dev"
@@ -89,6 +90,14 @@ spec:
       toPorts:
         - ports:
             - port: "4317"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "15008"
               protocol: TCP
     - toFQDNs:
         - matchName: "discord.com"
@@ -127,9 +136,7 @@ spec:
         - matchName: "vanillatweaks.net.istio-egress.svc.cluster.local"
         - matchName: "raw.githubusercontent.com"
         - matchName: "raw.githubusercontent.com.istio-egress.svc.cluster.local"
-        - matchName: "id.darkflame.dev"
         - matchName: "id.darkflame.dev.istio-egress.svc.cluster.local"
-        - matchName: "auth.darkflame.dev"
         - matchName: "auth.darkflame.dev.istio-egress.svc.cluster.local"
         - matchName: "api.themoviedb.org"
         - matchName: "api.themoviedb.org.istio-egress.svc.cluster.local"
