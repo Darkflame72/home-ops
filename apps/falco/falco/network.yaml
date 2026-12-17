@@ -25,8 +25,11 @@ cilium:
             - port: "443"
       egressFQDNs:
         - hosts:
+            - ghcr.io
             - ghcr.io.falco.svc.cluster.local
+            - pkg-containers.githubusercontent.com
             - pkg-containers.githubusercontent.com.falco.svc.cluster.local
+            - tuf-repo-cdn.sigstore.dev
             - tuf-repo-cdn.sigstore.dev.falco.svc.cluster.local
           port: "443"
     - name: falcosidekick-egress-default-deny
