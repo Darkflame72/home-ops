@@ -5,6 +5,47 @@ cilium:
     patterns:
       - "*"
   additionalPolicies:
+    - name: forgejo-ingress-default-deny
+      selector:
+        app.kubernetes.io/instance: forgejo
+        app.kubernetes.io/name: forgejo
+      defaultDeny:
+        ingress: true
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - namespace: network
+          selector:
+            gateway.networking.k8s.io/gateway-name: envoy-internal
+          port: "15008"
+        - namespace: default
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+          port: "15008"
+        - namespace: forgejo-runners
+          selector:
+            app.kubernetes.io/name: forgejo-runner
+          port: "3000"
+    - name: anubis-forgejo-default-deny
+      selector:
+        app: anubis-forgejo
+      defaultDeny:
+        ingress: true
+        egress: true
+      egressEndpoints:
+        - namespace: default
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+      ingressEndpoints:
+        - namespace: network
+          selector:
+            gateway.networking.k8s.io/gateway-name: envoy-external
+          port: "15008"
     - name: forgejo-postgres-egress-default-deny
       selector:
         cnpg.io/cluster: forgejo-postgres
