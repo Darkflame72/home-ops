@@ -8,7 +8,7 @@ metadata:
 spec:
   selector:
     matchLabels:
-{{ include "network-policy.istioSelector" . | indent 6 }}
+{{ toYaml .Values.selector | indent 6 }}
   rules:
     {{- range .Values.authorization.workloadAllow }}
     - from:
@@ -20,6 +20,32 @@ spec:
             ports:
               - {{ .port | quote }}
     {{- end }}
+{{- end }}
+{{- range .Values.authorization.workloadDeny }}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: {{ .resourceName }}
+  namespace: {{ $.Values.namespace }}
+spec:
+  selector:
+    matchLabels:
+{{ toYaml $.Values.selector | indent 6 }}
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notPrincipals:
+              {{- range .principals }}
+              - {{ . | quote }}
+              {{- end }}
+      to:
+        - operation:
+            ports:
+              {{- range .ports }}
+              - {{ . | quote }}
+              {{- end }}
 {{- end }}
 {{- range .Values.authorization.serviceAllow }}
 ---

@@ -7,7 +7,7 @@ metadata:
 spec:
   selector:
     matchLabels:
-{{ include "network-policy.istioSelector" . | indent 6 }}
+{{ toYaml .Values.selector | indent 6 }}
   mtls:
     mode: STRICT
 {{- end }}

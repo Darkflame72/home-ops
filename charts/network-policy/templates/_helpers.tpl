@@ -6,6 +6,3 @@
 k8s:{{ $key }}: {{ $value | quote }}
 {{- end }}
 {{- end -}}
-{{- define "network-policy.istioSelector" -}}
-{{- toYaml .Values.selector | nindent 6 -}}
-{{- end -}}

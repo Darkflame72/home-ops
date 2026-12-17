@@ -38,5 +38,6 @@ peerAuthentication:
 authorization:
   prefix: ""
   workloadAllow: []
+  workloadDeny: []
   serviceAllow: []
   serviceDeny: []
