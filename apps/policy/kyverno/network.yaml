@@ -1,0 +1,81 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: kyverno-admission-egress-default-deny
+      selector:
+        app.kubernetes.io/name: kyverno-admission-controller
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+        - entity: world
+          ports:
+            - port: "443"
+      egressEndpoints:
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+          port: "4317"
+    - name: kyverno-background-egress-default-deny
+      selector:
+        app.kubernetes.io/name: kyverno-background-controller
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+        - entity: world
+          ports:
+            - port: "443"
+      egressEndpoints:
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+          port: "4317"
+    - name: kyverno-cleanup-egress-default-deny
+      selector:
+        app.kubernetes.io/name: kyverno-cleanup-controller
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressEndpoints:
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+          port: "4317"
+    - name: kyverno-reports-egress-default-deny
+      selector:
+        app.kubernetes.io/name: kyverno-reports-controller
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+        - entity: world
+          ports:
+            - port: "443"
+      egressEndpoints:
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+          port: "4317"
