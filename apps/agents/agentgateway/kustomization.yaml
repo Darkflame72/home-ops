@@ -7,7 +7,6 @@ resources:
   - ./mcp.yaml
   - ./llm.yaml
   - ./external-secret.yaml
-  - ./ciliumnetworkpolicy.yaml
   - ./tracing.yaml
   - ./claude.yaml
   - ./codex.yaml
