@@ -1,0 +1,49 @@
+namespace: comms
+selector:
+  app.kubernetes.io/controller: ghost
+  app.kubernetes.io/instance: ghost
+  app.kubernetes.io/name: ghost
+resourceNames:
+  cilium: ghost-ingress-default-deny
+  peerAuthentication: ghost-strict-mtls
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: true
+    egress: true
+  dns:
+    patterns:
+      - "*"
+  egressEndpoints:
+    - namespace: comms
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+    - namespace: default
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+  egressEntities:
+    - entity: world
+      ports:
+        - port: "80"
+        - port: "443"
+  ingress:
+    - name: external-gateway
+      namespace: network
+      selectorKey: gateway.networking.k8s.io/gateway-name
+      selectorValue: envoy-external
+peerAuthentication:
+  enabled: true
+authorization:
+  serviceDeny:
+    - service: ghost-app
+      resourceName: ghost-app-authorized-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-external
+      ports: ["2368"]
+    - service: ghost-activitypub
+      resourceName: ghost-activitypub-authorized-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-external
+      ports: ["8080"]
