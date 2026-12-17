@@ -1,0 +1,25 @@
+selector:
+  app.kubernetes.io/name: authentik
+resourceNames:
+  cilium: authentik-workload-egress-default-deny
+  peerAuthentication: authentik-server-strict-mtls
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: false
+    egress: true
+  egressEndpoints:
+    - namespace: security
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+    - namespace: default
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+peerAuthentication:
+  enabled: true
+  selector:
+    app.kubernetes.io/component: server
+    app.kubernetes.io/instance: authentik
+    app.kubernetes.io/name: authentik

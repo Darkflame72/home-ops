@@ -10,8 +10,6 @@ resources:
   - ./objectstore.yaml
   - ./podmonitor.yaml
   - ./ciliumnetworkpolicy.yaml
-  - ./peer-authentication.yaml
-  - ./workload-egress.ciliumnetworkpolicy.yaml
   - ./httproute-oauth2-trailing-slash-fix.yaml
   - ./httproute-internal.yaml
 configMapGenerator:
