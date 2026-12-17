@@ -99,6 +99,14 @@ spec:
         - ports:
             - port: "15008"
               protocol: TCP
+    - toServices:
+        - k8sService:
+            namespace: network
+            serviceName: envoy-internal
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     - toFQDNs:
         - matchName: "discord.com"
         - matchName: "discord.com.istio-egress.svc.cluster.local"
