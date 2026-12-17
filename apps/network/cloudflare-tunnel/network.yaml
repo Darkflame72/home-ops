@@ -1,0 +1,26 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: cloudflare-tunnel-egress-default-deny
+      selector:
+        app.kubernetes.io/instance: cloudflare-tunnel
+        app.kubernetes.io/name: cloudflare-tunnel
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsNames:
+        - region1.v2.argotunnel.com
+        - region2.v2.argotunnel.com
+        - _v2-origintunneld._tcp.argotunnel.com
+        - cfd-features.argotunnel.com
+      egressEntities:
+        - entity: world
+          ports:
+            - port: "7844"
+              protocol: UDP
+      egressEndpoints:
+        - namespace: network
+          selector:
+            gateway.networking.k8s.io/gateway-name: envoy-external
+          port: "10443"

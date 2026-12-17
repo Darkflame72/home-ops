@@ -22,6 +22,13 @@ spec:
         releaseName: cloudflare-dns
         valueFiles:
           - $repo/apps/network/cloudflare-dns/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: cloudflare-dns-network
+        valueFiles:
+          - $repo/apps/network/cloudflare-dns/network.yaml
   destination:
     name: in-cluster
     namespace: network

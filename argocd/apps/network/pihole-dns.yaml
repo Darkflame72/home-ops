@@ -23,6 +23,13 @@ spec:
         skipCrds: true
         valueFiles:
           - $repo/apps/network/pihole-dns/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: pihole-dns-network
+        valueFiles:
+          - $repo/apps/network/pihole-dns/network.yaml
   destination:
     name: in-cluster
     namespace: network

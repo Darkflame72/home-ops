@@ -1,0 +1,21 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: pihole-dns-egress-default-deny
+      selector:
+        app.kubernetes.io/instance: pihole-dns
+        app.kubernetes.io/name: external-dns
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressCIDRs:
+        - cidrs: [192.168.1.2/32]
+          ports:
+            - port: "443"

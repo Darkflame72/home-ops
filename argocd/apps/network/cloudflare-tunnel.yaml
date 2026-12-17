@@ -22,6 +22,13 @@ spec:
         releaseName: cloudflare-tunnel
         valueFiles:
           - $repo/apps/network/cloudflare-tunnel/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: cloudflare-tunnel-network
+        valueFiles:
+          - $repo/apps/network/cloudflare-tunnel/network.yaml
   destination:
     name: in-cluster
     namespace: network

@@ -1,0 +1,25 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: cloudflare-dns-egress-default-deny
+      selector:
+        app.kubernetes.io/instance: cloudflare-dns
+        app.kubernetes.io/name: external-dns
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: both
+      dnsNames:
+        - api.cloudflare.com
+        - api.cloudflare.com.network.svc.cluster.local
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressFQDNs:
+        - hosts:
+            - api.cloudflare.com
+            - api.cloudflare.com.network.svc.cluster.local
+          port: "443"
