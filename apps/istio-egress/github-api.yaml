@@ -1,14 +1,15 @@
 ---
-# Route Renovate's GitHub API calls through the egress waypoint.
+# GitHub API calls from Redbot and Renovate use the shared egress waypoint.
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
-  name: renovate-github-api
+  name: github-api
   namespace: istio-egress
 spec:
   hosts:
     - api.github.com
   exportTo:
+    - comms
     - renovate
   location: MESH_EXTERNAL
   ports:
@@ -20,18 +21,19 @@ spec:
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
-  name: allow-renovate-github-api
+  name: allow-github-api
   namespace: istio-egress
 spec:
   targetRefs:
     - group: networking.istio.io
       kind: ServiceEntry
-      name: renovate-github-api
+      name: github-api
   action: ALLOW
   rules:
     - from:
         - source:
             principals:
+              - cluster.local/ns/comms/sa/redbot
               - cluster.local/ns/renovate/sa/default
       to:
         - operation:

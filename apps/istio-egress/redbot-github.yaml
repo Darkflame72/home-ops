@@ -9,7 +9,6 @@ metadata:
 spec:
   hosts:
     - github.com
-    - api.github.com
     - gist.githubusercontent.com
   exportTo:
     - comms

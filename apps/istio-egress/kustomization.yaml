@@ -9,7 +9,7 @@ resources:
   - ./redbot-pypi.yaml
   - ./redbot-docs.yaml
   - ./redbot-github.yaml
-  - ./renovate-github-api.yaml
+  - ./github-api.yaml
   - ./redbot-twitch.yaml
   - ./minecraft-downloads.yaml
   - ./minecraft-bstats.yaml
