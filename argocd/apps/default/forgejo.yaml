@@ -23,6 +23,13 @@ spec:
         releaseName: forgejo
         valueFiles:
           - $repo/apps/default/forgejo/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: forgejo-network
+        valueFiles:
+          - $repo/apps/default/forgejo/network.yaml
   destination:
     name: in-cluster
     namespace: default

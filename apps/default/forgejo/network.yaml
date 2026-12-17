@@ -1,0 +1,65 @@
+selector: {}
+cilium:
+  enabled: false
+  dns:
+    patterns:
+      - "*"
+  additionalPolicies:
+    - name: forgejo-postgres-egress-default-deny
+      selector:
+        cnpg.io/cluster: forgejo-postgres
+      defaultDeny:
+        ingress: false
+        egress: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "6443"
+      egressEndpoints:
+        - namespace: default
+          selector:
+            cnpg.io/cluster: forgejo-postgres
+          port: "5432"
+      egressCIDRs:
+        - cidrs: [10.0.60.15/32]
+          ports:
+            - port: "30188"
+    - name: forgejo-redis-egress-default-deny
+      selector:
+        app: forgejo-redis
+        app.kubernetes.io/name: dragonfly
+      defaultDeny:
+        ingress: false
+        egress: true
+    - name: forgejo-egress-default-deny
+      selector:
+        app.kubernetes.io/instance: forgejo
+        app.kubernetes.io/name: forgejo
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: application
+      egressEndpoints:
+        - namespace: default
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+        - namespace: istio-egress
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+        - namespace: default
+          selector:
+            cnpg.io/cluster: forgejo-postgres
+            cnpg.io/instanceRole: primary
+          port: "5432"
+        - namespace: default
+          selector:
+            app: forgejo-redis
+            app.kubernetes.io/name: dragonfly
+          port: "6379"
+      egressEntities:
+        - entity: world
+          ports:
+            - port: "80"
+            - port: "443"
