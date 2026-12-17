@@ -65,6 +65,9 @@ spec:
             {{- end }}
   {{- end }}
   ingress:
+    {{- if not .Values.cilium.ingress }}
+    []
+    {{- end }}
     {{- range .Values.cilium.ingress }}
     - fromEndpoints:
         - matchLabels:
