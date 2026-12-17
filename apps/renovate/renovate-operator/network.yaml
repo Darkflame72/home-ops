@@ -1,0 +1,69 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: renovate-operator-egress-default-deny
+      selector:
+        app: renovate-operator-renovate-operator
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: both
+      dnsNames:
+        - id.darkflame.dev
+        - id.darkflame.dev.renovate.svc.cluster.local
+        - id.darkflame.dev.svc.cluster.local
+        - id.darkflame.dev.cluster.local
+        - git.darkflame.dev
+        - git.darkflame.dev.renovate.svc.cluster.local
+        - git.darkflame.dev.svc.cluster.local
+        - git.darkflame.dev.cluster.local
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressEndpoints:
+        - namespace: default
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+        - namespace: istio-egress
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+        - namespace: network
+          selector:
+            gateway.networking.k8s.io/gateway-name: envoy-internal
+          port: "10443"
+      egressFQDNs:
+        - hosts:
+            - id.darkflame.dev
+            - id.darkflame.dev.renovate.svc.cluster.local
+            - id.darkflame.dev.svc.cluster.local
+            - id.darkflame.dev.cluster.local
+          port: "443"
+    - name: renovate-operator-ingress-default-deny
+      selector:
+        app: renovate-operator-renovate-operator
+      defaultDeny:
+        ingress: true
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - namespace: network
+          selector:
+            gateway.networking.k8s.io/gateway-name: envoy-internal
+          port: "15008"
+        - namespace: network
+          selector:
+            gateway.networking.k8s.io/gateway-name: envoy-external
+          port: "15008"
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+          port: "15008"
+        - namespace: renovate
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
