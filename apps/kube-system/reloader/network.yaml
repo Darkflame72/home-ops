@@ -1,0 +1,16 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: reloader-egress-default-deny
+      selector:
+        app: reloader
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"

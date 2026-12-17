@@ -12,7 +12,6 @@ spec:
   project: home-ops
   sources:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
-      path: apps/kube-system/reloader
       targetRevision: main
       ref: repo
     - repoURL: ghcr.io/stakater/charts
@@ -22,6 +21,13 @@ spec:
         releaseName: reloader
         valueFiles:
           - $repo/apps/kube-system/reloader/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: reloader-network
+        valueFiles:
+          - $repo/apps/kube-system/reloader/network.yaml
   destination:
     name: in-cluster
     namespace: kube-system
