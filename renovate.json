@@ -137,8 +137,8 @@
       "enabled": false
     },
     {
-      "description": "Group the ArgoCD chart bump with its matching yaml-language-server schema comment bump so they land in one PR",
-      "matchDepNames": ["cilium", "cilium/cilium"],
+      "description": "Group Cilium chart and release bumps with the matching yaml-language-server schema comment bump so they land in one PR",
+      "matchDepNames": ["cilium", "cilium/cilium", "quay.io/cilium/charts/cilium"],
       "groupName": "cilium"
     },
     {
