@@ -225,7 +225,7 @@
                   "egress": {"type": "boolean"}
                 }
               },
-              "dnsProfile": {"type": "string", "enum": ["cluster", "application", "both", "unrestricted", "names"]},
+              "dnsProfile": {"type": "string", "enum": ["cluster", "application", "both", "names"]},
               "dnsUnrestricted": {"type": "boolean"},
               "dnsNames": {"type": "array", "items": {"type": "string"}},
               "dnsEnabled": {"type": "boolean"},
