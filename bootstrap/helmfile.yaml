@@ -10,7 +10,7 @@ releases:
     namespace: kube-system
     # Upstream chart, the same source and version the cilium ArgoCD Application uses.
     chart: oci://quay.io/cilium/charts/cilium
-    version: 1.20.5
+    version: 1.20.6
     values: ['../apps/kube-system/cilium/values.yaml']
 
   - name: coredns
