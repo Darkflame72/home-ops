@@ -116,8 +116,6 @@ customRules:
         (ka.user.name = "system:serviceaccount:default:forgejo-postgres" and ka.target.namespace = "default") or
         (ka.user.name = "system:serviceaccount:comms:gotosocial-postgres" and ka.target.namespace = "comms") or
         (ka.user.name = "system:serviceaccount:security:vaultwarden-postgres" and ka.target.namespace = "security") or
-        (ka.user.name = "system:serviceaccount:argocd:argocd-server" and ka.target.namespace = "games" and
-          ka.target.name in ("minecraft-curseforge", "minecraft-discordsrv-config", "minecraft-rcon")) or
         (ka.user.name = "system:serviceaccount:argocd:argocd-server" and ka.target.namespace = "rook-ceph" and
           ka.target.name in ("cluster-peer-token-rook-ceph", "rook-ceph-admin-keyring", "rook-ceph-config", "rook-ceph-crash-collector-keyring", "rook-ceph-dashboard-password", "rook-ceph-exporter-keyring", "rook-ceph-mgr-a-keyring", "rook-ceph-mgr-b-keyring", "rook-ceph-mon", "rook-ceph-mons-keyring", "rook-ceph-rgw-ceph-objectstore-a-keyring", "rook-csi-cephfs-node", "rook-csi-cephfs-provisioner", "rook-csi-rbd-node", "rook-csi-rbd-provisioner")) or
         (ka.user.name = "system:serviceaccount:agents:agentgateway" and ka.target.namespace = "agents" and ka.target.name = "agentgateway-proxy-session-key") or

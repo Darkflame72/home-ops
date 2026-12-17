@@ -32,7 +32,6 @@ spec:
     - ghcr.io/home-operations/charts
     - ghcr.io/home-operations/charts-mirror
     - ghcr.io/immich-app/immich-charts
-    - ghcr.io/itzg/minecraft-server-charts
     - ghcr.io/kyverno/charts
     - ghcr.io/mogenius/helm-charts
     - ghcr.io/nextcloud/helm
@@ -45,7 +44,6 @@ spec:
     - ghcr.io/stakater/charts
     - https://cloudnative-pg.github.io/charts
     - https://github.com/Darkflame72/home-ops.git
-    - https://itzg.github.io/minecraft-server-charts/
     - https://kedacore.github.io/charts
     - https://kiali.org/helm-charts
     - https://kubernetes-sigs.github.io/descheduler

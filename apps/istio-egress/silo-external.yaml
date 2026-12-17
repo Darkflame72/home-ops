@@ -1,7 +1,24 @@
 ---
-# Silo's official catalog, Pocket ID issuer, and metadata APIs are stable TLS
+# Silo's plugin catalog, Pocket ID issuer, and metadata APIs are stable TLS
 # destinations observed in the running workload.
 # Keep each host on the egress waypoint and bind access to Silo's workload SA.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: silo-plugin-catalog
+  namespace: istio-egress
+spec:
+  hosts:
+    - raw.githubusercontent.com
+  exportTo:
+    - media
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -11,7 +28,7 @@ spec:
   targetRefs:
     - group: networking.istio.io
       kind: ServiceEntry
-      name: minecraft-downloads
+      name: silo-plugin-catalog
   action: ALLOW
   rules:
     - from:

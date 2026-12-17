@@ -16,7 +16,7 @@ deschedulerPolicy:
         - name: DefaultEvictor
           args:
             nodeFit: true
-            # Pods with emptyDir volumes (postgres clusters, minecraft, argocd repo-server) were never evictable, which
+            # Pods with emptyDir volumes (postgres clusters, argocd repo-server) were never evictable, which
             # left nodes that were overloaded with them stuck. Allow them, but never a CNPG primary (that forces a
             # failover) and never Rook mon, mgr or OSD pods (that starts Ceph data movement). Reviewed 2026-10-25.
             labelSelector:

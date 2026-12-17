@@ -12,7 +12,5 @@ resources:
   - ./renovate-nodejs.yaml
   - ./github-api.yaml
   - ./redbot-twitch.yaml
-  - ./minecraft-downloads.yaml
-  - ./minecraft-bstats.yaml
   - ./silo-external.yaml
   - ./authentik.yaml
