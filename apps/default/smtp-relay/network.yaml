@@ -1,0 +1,19 @@
+namespace: default
+selector:
+  app.kubernetes.io/controller: smtp-relay
+  app.kubernetes.io/instance: smtp-relay
+  app.kubernetes.io/name: smtp-relay
+resourceNames:
+  cilium: smtp-relay-egress-default-deny
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: false
+    egress: true
+  egress:
+    - hosts:
+        - mail.darkflame.dev
+        - mail.darkflame.dev.default.svc.cluster.local
+        - mail.darkflame.dev.svc.cluster.local
+        - mail.darkflame.dev.cluster.local
+      port: "465"
