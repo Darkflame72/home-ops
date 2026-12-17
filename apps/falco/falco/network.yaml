@@ -50,22 +50,3 @@ cilium:
             app.kubernetes.io/instance: mimir
             app.kubernetes.io/name: mimir
           port: "15008"
-    - name: falcosidekick-ingress
-      selector:
-        app.kubernetes.io/name: falcosidekick
-      defaultDeny:
-        ingress: false
-        egress: false
-      dnsEnabled: false
-      ingressEndpoints:
-        - namespace: falco
-          selector:
-            app.kubernetes.io/instance: falco
-          port: "2801"
-        - namespace: falco
-          selector:
-            app.kubernetes.io/instance: falco-k8saudit
-          port: "2801"
-        - namespace: observability
-          selector: {}
-          port: "2801"
