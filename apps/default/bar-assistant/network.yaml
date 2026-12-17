@@ -1,0 +1,92 @@
+selector:
+  app.kubernetes.io/instance: bar-assistant
+  app.kubernetes.io/name: bar-assistant
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: bar-assistant-api-default-deny
+      selector:
+        app.kubernetes.io/controller: bar-assistant
+        app.kubernetes.io/instance: bar-assistant
+        app.kubernetes.io/name: bar-assistant
+      defaultDeny:
+        ingress: true
+        egress: true
+      dnsNames:
+        - id.darkflame.dev
+        - id.darkflame.dev.default.svc.cluster.local
+        - id.darkflame.dev.svc.cluster.local
+        - id.darkflame.dev.cluster.local
+      egressFQDNs:
+        - hosts:
+            - id.darkflame.dev
+            - id.darkflame.dev.default.svc.cluster.local
+            - id.darkflame.dev.svc.cluster.local
+            - id.darkflame.dev.cluster.local
+          port: "443"
+      egressEndpoints:
+        - namespace: default
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+        - namespace: istio-egress
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+      ingressEndpoints:
+        - namespace: network
+          selector:
+            gateway.networking.k8s.io/gateway-name: envoy-internal
+          port: "15008"
+    - name: bar-assistant-frontend-default-deny
+      selector:
+        app.kubernetes.io/controller: frontend
+        app.kubernetes.io/instance: bar-assistant
+        app.kubernetes.io/name: bar-assistant
+      defaultDeny:
+        ingress: true
+        egress: true
+      dnsNames:
+        - bar.darkflame.dev
+        - bar.darkflame.dev.default.svc.cluster.local
+        - bar.darkflame.dev.svc.cluster.local
+        - bar.darkflame.dev.cluster.local
+      egressEndpoints:
+        - namespace: default
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+      ingressEndpoints:
+        - namespace: network
+          selector:
+            gateway.networking.k8s.io/gateway-name: envoy-internal
+          port: "15008"
+    - name: bar-assistant-redis-egress-default-deny
+      selector:
+        app: bar-assistant-redis
+        app.kubernetes.io/name: dragonfly
+      defaultDeny:
+        ingress: false
+        egress: true
+authorization:
+  serviceDeny:
+    - service: bar-assistant-backend
+      resourceName: bar-assistant-backend-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-internal
+      ports: ["8080", "7700"]
+    - service: bar-assistant-frontend
+      resourceName: bar-assistant-frontend-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-internal
+      ports: ["8080"]
+peerAuthentication:
+  enabled: true
+  additional:
+    - name: bar-assistant-frontend-strict-mtls
+      selector:
+        app.kubernetes.io/controller: frontend
+        app.kubernetes.io/instance: bar-assistant
+        app.kubernetes.io/name: bar-assistant
+resourceNames:
+  peerAuthentication: bar-assistant-strict-mtls

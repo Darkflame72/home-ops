@@ -289,7 +289,19 @@
       "additionalProperties": false,
       "properties": {
         "enabled": {"type": "boolean"},
-        "selector": {"$ref": "#/definitions/labels"}
+        "selector": {"$ref": "#/definitions/labels"},
+        "additional": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "selector"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "selector": {"$ref": "#/definitions/labels"}
+            }
+          }
+        }
       }
     },
     "authorization": {

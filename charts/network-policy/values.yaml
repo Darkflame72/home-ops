@@ -49,6 +49,7 @@ cilium:
   additionalPolicies: []
 peerAuthentication:
   enabled: false
+  additional: []
 authorization:
   prefix: ""
   workloadAllow: []

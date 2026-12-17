@@ -11,3 +11,17 @@ spec:
   mtls:
     mode: STRICT
 {{- end }}
+{{- range .Values.peerAuthentication.additional }}
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: {{ .name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  selector:
+    matchLabels:
+{{ toYaml .selector | indent 6 }}
+  mtls:
+    mode: STRICT
+{{- end }}

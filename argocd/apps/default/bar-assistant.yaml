@@ -23,6 +23,13 @@ spec:
         releaseName: bar-assistant
         valueFiles:
           - $repo/apps/default/bar-assistant/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: bar-assistant-network
+        valueFiles:
+          - $repo/apps/default/bar-assistant/network.yaml
   destination:
     name: in-cluster
     namespace: default
