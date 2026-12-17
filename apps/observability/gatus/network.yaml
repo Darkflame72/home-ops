@@ -51,6 +51,17 @@ cilium:
         - port: "443"
         - port: "6443"
   additionalPolicies:
+    - name: gatus-postgres-backup-egress
+      selector:
+        cnpg.io/cluster: gatus-postgres
+      defaultDeny:
+        ingress: false
+        egress: false
+      dnsEnabled: false
+      egressCIDRs:
+        - cidrs: [10.0.60.15/32]
+          ports:
+            - port: "30188"
     - name: observability-egress-default-deny
       selector: {}
       selectorExpressions:
