@@ -40,6 +40,11 @@ unmeshed namespaces still receive plaintext from Envoy.
 To publish a service, create an `HTTPRoute` that references one of these gateways and a hostname under
 `darkflame.dev`. Attach it to the `https` listener.
 
+Server-side OIDC clients keep their public issuer hostname. Istio `ServiceEntry` objects route
+`id.darkflame.dev` and `auth.darkflame.dev` to the in-cluster `envoy-internal-mesh` TLS service, and
+internal `HTTPRoute` objects attach those hostnames to `envoy-internal`. The public routes remain on
+`envoy-external` for browser sign-in.
+
 Envoy's telemetry is sent to the daemon OpenTelemetry collector, with tracing sampled at 100% at the
 edge (the gateway collector then tail-samples; see [Observability](observability.md)).
 
@@ -80,6 +85,12 @@ CoreDNS serves in-cluster names. Its upstream forwarders are configured in `apps
 ## Network Policy
 
 Cilium enforces L3/L4 policy for every pod. Istio ambient provides workload identity and mTLS where enabled; waypoints provide service-level authorization. Use Hubble and service health checks before and after policy changes. Keep required DNS, API, database, telemetry, backup, probe, and external paths explicit. Certificate controllers are scoped to their API and issuance providers; the DNS controller is limited to the cluster API and configured provider API. Tunnel egress is limited to DNS, the external gateway origin, and QUIC/UDP 7844 to Cloudflare edges. Static web services without runtime dependencies allow cluster DNS and stateful replies to gateway traffic and host probes. Source-control services accept user-configured repository and integration URLs, so external destinations are not finite; direct egress is limited to TCP 80/443 and an Istio waypoint path. The central telemetry collector discovers scrape targets from pod annotations, ServiceMonitors, database labels, and Kubernetes/control-plane receivers; Hubble observes targets across namespaces and node addresses on varied ports, so its cluster-wide scrape reach stays open until those dynamic targets and ports can be preserved explicitly.
+
+Repeated workload policies use the `charts/network-policy` Helm chart. Each adopting app commits only its
+`network.yaml` Helm values and references the chart from its Argo CD Application; Argo CD renders the
+native Cilium and Istio resources at sync time. The release namespace supplies the resource namespace.
+CI lints the chart and renders every committed values file. Keep policies with workload-specific shapes
+in app manifests until the shared chart can represent them without changing their allowed traffic.
 
 ## Off-cluster Network
 
