@@ -1,0 +1,16 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: dragonfly-operator-egress-default-deny
+      selector:
+        app.kubernetes.io/instance: dragonfly-operator
+        app.kubernetes.io/name: dragonfly-operator
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "6443"
