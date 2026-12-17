@@ -1,0 +1,50 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: falcosidekick-egress-default-deny
+  namespace: falco
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: falco
+      k8s:app.kubernetes.io/name: falcosidekick
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/component: gateway
+            k8s:app.kubernetes.io/instance: loki
+            k8s:app.kubernetes.io/name: loki
+            k8s:io.kubernetes.pod.namespace: observability
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/component: alertmanager
+            k8s:app.kubernetes.io/instance: mimir
+            k8s:app.kubernetes.io/name: mimir
+            k8s:io.kubernetes.pod.namespace: observability
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
