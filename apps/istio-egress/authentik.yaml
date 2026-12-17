@@ -17,7 +17,7 @@ spec:
       protocol: TLS
   resolution: DNS
   endpoints:
-    - address: envoy-internal.network.svc.cluster.local
+    - address: envoy-internal-mesh.network.svc.cluster.local
 ---
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy

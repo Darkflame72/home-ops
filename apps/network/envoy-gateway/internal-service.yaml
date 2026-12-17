@@ -1,0 +1,23 @@
+# Headless in-cluster TLS endpoint for ambient ServiceEntries. Resolving
+# gateway pod IPs avoids sending waypoint traffic through the LoadBalancer
+# Service VIP, while preserving the gateway's TLS listener and SNI routing.
+apiVersion: v1
+kind: Service
+metadata:
+  name: envoy-internal-mesh
+  namespace: network
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: false
+  selector:
+    app.kubernetes.io/component: proxy
+    app.kubernetes.io/managed-by: envoy-gateway
+    app.kubernetes.io/name: envoy
+    gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+    gateway.envoyproxy.io/owning-gateway-namespace: network
+    gateway.networking.k8s.io/gateway-name: envoy-internal
+  ports:
+    - name: https
+      port: 443
+      targetPort: 10443
+      protocol: TCP
