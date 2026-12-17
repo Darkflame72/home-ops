@@ -1,6 +1,6 @@
 ---
-# Redbot updates its configured cog repository from GitHub during startup.
-# Keep the host on the egress waypoint and grant it only to Redbot.
+# Redbot fetches cogs and Renovate's artifact updater downloads tool archives.
+# Keep GitHub on the egress waypoint and grant the host only to those callers.
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
@@ -12,6 +12,7 @@ spec:
     - gist.githubusercontent.com
   exportTo:
     - comms
+    - renovate
   location: MESH_EXTERNAL
   ports:
     - number: 443
@@ -35,6 +36,7 @@ spec:
         - source:
             principals:
               - cluster.local/ns/comms/sa/redbot
+              - cluster.local/ns/renovate/sa/default
       to:
         - operation:
             ports:
