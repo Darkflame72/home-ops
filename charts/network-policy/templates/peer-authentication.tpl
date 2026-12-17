@@ -24,4 +24,11 @@ spec:
 {{ toYaml .selector | indent 6 }}
   mtls:
     mode: STRICT
+  {{- if .portLevelMtls }}
+  portLevelMtls:
+    {{- range $port, $config := .portLevelMtls }}
+    {{ $port }}:
+      mode: {{ $config.mode }}
+    {{- end }}
+  {{- end }}
 {{- end }}

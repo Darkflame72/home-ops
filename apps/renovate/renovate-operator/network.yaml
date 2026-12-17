@@ -67,3 +67,25 @@ cilium:
           selector:
             gateway.networking.k8s.io/gateway-name: waypoint
           port: "15008"
+peerAuthentication:
+  additional:
+    - name: renovate-operator-strict-mtls
+      selector:
+        app: renovate-operator-renovate-operator
+      portLevelMtls:
+        "8083":
+          mode: PERMISSIVE
+authorization:
+  serviceAllow:
+    - service: renovate-operator-renovate-operator
+      resourceName: renovate-service-callers
+      rules:
+        - principals:
+            - cluster.local/ns/network/sa/envoy-internal
+          ports: ["8081"]
+        - principals:
+            - cluster.local/ns/network/sa/envoy-external
+          ports: ["8082"]
+        - principals:
+            - cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector
+          ports: ["8080"]

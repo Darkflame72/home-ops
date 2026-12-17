@@ -61,6 +61,8 @@ spec:
       name: {{ .service }}
   action: ALLOW
   rules:
+    {{- if .rules }}
+    {{- range .rules }}
     - from:
         - source:
             principals:
@@ -73,6 +75,21 @@ spec:
               {{- range .ports }}
               - {{ . | quote }}
               {{- end }}
+    {{- end }}
+    {{- else }}
+    - from:
+        - source:
+            principals:
+              {{- range .principals }}
+              - {{ . | quote }}
+              {{- end }}
+      to:
+        - operation:
+            ports:
+              {{- range .ports }}
+              - {{ . | quote }}
+              {{- end }}
+    {{- end }}
 {{- end }}
 {{- range .Values.authorization.serviceDeny }}
 ---

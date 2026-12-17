@@ -404,7 +404,16 @@
             "additionalProperties": false,
             "properties": {
               "name": {"type": "string", "minLength": 1},
-              "selector": {"$ref": "#/definitions/labels"}
+              "selector": {"$ref": "#/definitions/labels"},
+              "portLevelMtls": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["mode"],
+                  "additionalProperties": false,
+                  "properties": {"mode": {"type": "string", "enum": ["STRICT", "PERMISSIVE", "DISABLE"]}}
+                }
+              }
             }
           }
         }
@@ -456,14 +465,31 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["service", "principals", "ports"],
+        "required": ["service"],
         "additionalProperties": false,
         "properties": {
           "service": {"type": "string", "minLength": 1},
           "resourceName": {"type": "string"},
           "principals": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
-          "ports": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+$"}}
-        }
+          "ports": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+$"}},
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["principals", "ports"],
+              "additionalProperties": false,
+              "properties": {
+                "principals": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+                "ports": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+$"}}
+              }
+            }
+          }
+        },
+        "oneOf": [
+          {"required": ["principals", "ports"], "not": {"required": ["rules"]}},
+          {"required": ["rules"], "not": {"anyOf": [{"required": ["principals"]}, {"required": ["ports"]}]}}
+        ]
       }
     }
   }
