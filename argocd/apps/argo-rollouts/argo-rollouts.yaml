@@ -12,7 +12,6 @@ spec:
   project: home-ops
   sources:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
-      path: apps/argo-rollouts/argo-rollouts
       targetRevision: main
       ref: repo
     - repoURL: ghcr.io/argoproj/argo-helm
@@ -22,6 +21,13 @@ spec:
         releaseName: argo-rollouts
         valueFiles:
           - $repo/apps/argo-rollouts/argo-rollouts/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: argo-rollouts-network
+        valueFiles:
+          - $repo/apps/argo-rollouts/argo-rollouts/network.yaml
   destination:
     name: in-cluster
     namespace: argo-rollouts

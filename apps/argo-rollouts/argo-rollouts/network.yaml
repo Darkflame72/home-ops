@@ -1,0 +1,20 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: argo-rollouts-egress-default-deny
+      selector: {}
+      defaultDeny:
+        ingress: true
+        egress: true
+      egressEntities:
+        - entity: kube-apiserver
+      ingressEntities:
+        - entity: host
+          ports:
+            - port: "8080"
+      ingressEndpoints:
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+          port: "8090"
