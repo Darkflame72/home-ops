@@ -1,0 +1,36 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: media-waypoint-egress-default-deny
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: cluster
+      egressEndpoints:
+        - namespace: istio-system
+          selector: {app: istiod}
+          port: "15012"
+        - namespace: observability
+          selector: {app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector}
+          port: "15008"
+        - namespace: istio-egress
+          selector: {gateway.networking.k8s.io/gateway-name: waypoint}
+          port: "15008"
+        - namespace: media
+          selector: {}
+          port: "15008"
+        - namespace: media
+          selector: {cnpg.io/cluster: immich-pg18}
+          port: "5432"
+        - namespace: media
+          selector: {cnpg.io/cluster: silo-pg}
+          port: "5432"
+        - namespace: media
+          selector: {app: immich-redis}
+          port: "6379"
+        - namespace: media
+          selector: {app: silo-redis}
+          port: "6379"

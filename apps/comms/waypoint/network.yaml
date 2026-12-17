@@ -1,0 +1,27 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: comms-waypoint-egress-default-deny
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: cluster
+      egressEndpoints:
+        - namespace: istio-system
+          selector: {app: istiod}
+          port: "15012"
+        - namespace: observability
+          selector: {app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector}
+          port: "15008"
+        - namespace: istio-egress
+          selector: {gateway.networking.k8s.io/gateway-name: waypoint}
+          port: "15008"
+        - namespace: comms
+          selector: {}
+          port: "15008"
+        - namespace: comms
+          selector: {cnpg.io/cluster: gotosocial-postgres}
+          port: "5432"

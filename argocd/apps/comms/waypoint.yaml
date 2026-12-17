@@ -15,6 +15,14 @@ spec:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
       path: apps/comms/waypoint
       targetRevision: main
+      ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: comms-waypoint-network
+        valueFiles:
+          - $repo/apps/comms/waypoint/network.yaml
   destination:
     name: in-cluster
     namespace: comms

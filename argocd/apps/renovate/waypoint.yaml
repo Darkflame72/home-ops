@@ -15,6 +15,14 @@ spec:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
       path: apps/renovate/waypoint
       targetRevision: main
+      ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: renovate-waypoint-network
+        valueFiles:
+          - $repo/apps/renovate/waypoint/network.yaml
   destination:
     name: in-cluster
     namespace: renovate
