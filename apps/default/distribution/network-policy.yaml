@@ -1,6 +1,5 @@
 ---
-# The ambient waypoint is the normal service path. Forgejo's unmeshed Actions
-# runner also gets narrow direct access for CI image pushes and token requests.
+# Ambient Gateway and waypoint callers use HBONE to reach the backends.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -14,38 +13,22 @@ spec:
     ingress: true
     egress: false
   ingress:
-    # The central collector reaches ambient services over HBONE.
     - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-external
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
             k8s:app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
       toPorts:
         - ports:
             - port: "15008"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: network
-            gateway.networking.k8s.io/gateway-name: envoy-external
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: network
-            gateway.networking.k8s.io/gateway-name: envoy-internal
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: default
-            k8s:gateway.networking.k8s.io/gateway-name: waypoint
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: forgejo-runners
-            k8s:app.kubernetes.io/name: forgejo-runner
-      toPorts:
-        - ports:
-            - port: "5000"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: observability
-      toPorts:
-        - ports:
-            - port: "5001"
               protocol: TCP
 
 ---
@@ -102,17 +85,14 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
-            gateway.networking.k8s.io/gateway-name: envoy-external
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-external
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
-            gateway.networking.k8s.io/gateway-name: envoy-internal
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: default
             k8s:gateway.networking.k8s.io/gateway-name: waypoint
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: forgejo-runners
-            k8s:app.kubernetes.io/name: forgejo-runner
       toPorts:
         - ports:
-            - port: "5001"
+            - port: "15008"
               protocol: TCP
