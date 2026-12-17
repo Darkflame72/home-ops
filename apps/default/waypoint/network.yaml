@@ -1,0 +1,63 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: default-waypoint-egress-default-deny
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: cluster
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "6443"
+      egressEndpoints:
+        - namespace: istio-system
+          selector: {app: istiod}
+          port: "15012"
+        - namespace: observability
+          selector: {app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector}
+          port: "15008"
+      egressServices:
+        - namespace: default
+          services:
+            - anubis-forgejo
+            - atuin
+            - bar-assistant-backend
+            - bar-assistant-frontend
+            - bentopdf
+            - dmarc-report-viewer
+            - distribution
+            - distribution-auth
+            - echo-server
+            - excalidraw
+            - forgejo-http
+            - forgejo-ssh
+            - miniflux
+            - nextcloud
+            - skills-mcp
+            - smtp-relay
+          port: "15008"
+        - namespace: default
+          services:
+            - forgejo-postgres-r
+            - forgejo-postgres-ro
+            - forgejo-postgres-rw
+            - miniflux-postgres-r
+            - miniflux-postgres-ro
+            - miniflux-postgres-rw
+            - nextcloud-postgres-r
+            - nextcloud-postgres-ro
+            - nextcloud-postgres-rw
+            - skills-postgres-r
+            - skills-postgres-ro
+            - skills-postgres-rw
+          port: "5432"
+        - namespace: default
+          services:
+            - bar-assistant-redis
+            - forgejo-redis
+            - nextcloud-redis
+          port: "6379"

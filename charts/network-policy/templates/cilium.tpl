@@ -137,7 +137,7 @@ spec:
 {{- if hasKey . "dnsEnabled" }}
 {{- $includeDNS = .dnsEnabled }}
 {{- end }}
-{{- $hasEgress := or $includeDNS .egressEndpoints .egressEntities .egressCIDRs }}
+{{- $hasEgress := or $includeDNS .egressEndpoints .egressServices .egressEntities .egressCIDRs }}
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -203,6 +203,19 @@ spec:
             {{- range $key, $value := .selector }}
             k8s:{{ $key }}: {{ $value | quote }}
             {{- end }}
+      toPorts:
+        - ports:
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
+    {{- end }}
+    {{- range .egressServices }}
+    {{- $serviceGroup := . }}
+    - toServices:
+        {{- range .services }}
+        - k8sService:
+            namespace: {{ $serviceGroup.namespace }}
+            serviceName: {{ . | quote }}
+        {{- end }}
       toPorts:
         - ports:
             - port: {{ .port | quote }}
