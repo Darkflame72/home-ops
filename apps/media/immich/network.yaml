@@ -1,0 +1,63 @@
+selector: {}
+cilium:
+  enabled: false
+  dns:
+    patterns:
+      - "*"
+  additionalPolicies:
+    - name: immich-postgres-egress-default-deny
+      selector:
+        cnpg.io/cluster: immich-pg18
+      defaultDeny:
+        ingress: false
+        egress: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "6443"
+      egressEndpoints:
+        - namespace: media
+          selector:
+            cnpg.io/cluster: immich-pg18
+          port: "5432"
+      egressCIDRs:
+        - cidrs: [10.0.60.15/32]
+          ports:
+            - port: "30188"
+    - name: immich-server-egress-default-deny
+      selector:
+        app.kubernetes.io/controller: main
+        app.kubernetes.io/instance: immich
+        app.kubernetes.io/name: server
+      defaultDeny:
+        ingress: false
+        egress: true
+      egressEndpoints:
+        - namespace: media
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+        - namespace: media
+          selector:
+            app: immich-redis
+            app.kubernetes.io/name: dragonfly
+            role: master
+          port: "6379"
+    - name: immich-machine-learning-egress-default-deny
+      selector:
+        app.kubernetes.io/controller: main
+        app.kubernetes.io/instance: immich
+        app.kubernetes.io/name: machine-learning
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: both
+      egressEndpoints:
+        - namespace: media
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+      egressEntities:
+        - entity: world
+          ports:
+            - port: "443"

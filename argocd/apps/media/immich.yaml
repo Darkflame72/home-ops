@@ -24,6 +24,13 @@ spec:
         skipSchemaValidation: true
         valueFiles:
           - $repo/apps/media/immich/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: immich-network
+        valueFiles:
+          - $repo/apps/media/immich/network.yaml
   destination:
     name: in-cluster
     namespace: media

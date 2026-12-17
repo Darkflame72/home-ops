@@ -186,7 +186,7 @@
                   "egress": {"type": "boolean"}
                 }
               },
-              "dnsProfile": {"type": "string", "enum": ["cluster", "application"]},
+              "dnsProfile": {"type": "string", "enum": ["cluster", "application", "both"]},
               "dnsNames": {"type": "array", "items": {"type": "string"}},
               "egressEndpoints": {
                 "type": "array",
