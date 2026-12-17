@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/exosomatic/skills-mcp/main/charts/skills-mcp/values.schema.json
 image:
   repository: ghcr.io/exosomatic/skills-mcp
-  tag: "pr-10-be4300f@sha256:3a2c8052c915b6a58b49a0b8e90ac4e5350436255e582d56c8b6e25481399de1"
+  tag: "sha-1a94a80@sha256:b6982b38d8ab19cb049227117e1b43e6aac1b0a4fbe61004f242460e815ff09b"
 
 replicaCount: 1
 
@@ -30,6 +30,11 @@ allowedHosts:
 # SDK environment variables only; no auto-instrumentation agent is needed.
 podAnnotations:
   instrumentation.opentelemetry.io/inject-sdk: skills-mcp
+
+observability:
+  grafanaDashboard:
+    enabled: true
+    folder: apps
 
 # Sign-in through Pocket ID. The client is public with PKCE, so only the
 # encryption key is secret; it comes from the skills-mcp-secret ExternalSecret.
