@@ -1,0 +1,71 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: falco-egress-default-deny
+      selector:
+        app.kubernetes.io/instance: falco
+        app.kubernetes.io/name: falco
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEndpoints:
+        - namespace: falco
+          selector:
+            app.kubernetes.io/name: falcosidekick
+          port: "2801"
+      egressCIDRs:
+        - cidrs:
+            - 185.199.108.153/32
+            - 185.199.109.153/32
+            - 185.199.110.153/32
+            - 185.199.111.153/32
+          ports:
+            - port: "443"
+      egressFQDNs:
+        - hosts:
+            - ghcr.io.falco.svc.cluster.local
+            - pkg-containers.githubusercontent.com.falco.svc.cluster.local
+            - tuf-repo-cdn.sigstore.dev.falco.svc.cluster.local
+          port: "443"
+    - name: falcosidekick-egress-default-deny
+      selector:
+        app.kubernetes.io/instance: falco
+        app.kubernetes.io/name: falcosidekick
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: cluster
+      egressEndpoints:
+        - namespace: observability
+          selector:
+            app.kubernetes.io/component: gateway
+            app.kubernetes.io/instance: loki
+            app.kubernetes.io/name: loki
+          port: "15008"
+        - namespace: observability
+          selector:
+            app.kubernetes.io/component: alertmanager
+            app.kubernetes.io/instance: mimir
+            app.kubernetes.io/name: mimir
+          port: "15008"
+    - name: falcosidekick-ingress
+      selector:
+        app.kubernetes.io/name: falcosidekick
+      defaultDeny:
+        ingress: false
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - namespace: falco
+          selector:
+            app.kubernetes.io/instance: falco
+          port: "2801"
+        - namespace: falco
+          selector:
+            app.kubernetes.io/instance: falco-k8saudit
+          port: "2801"
+        - namespace: observability
+          selector: {}
+          port: "2801"

@@ -21,6 +21,13 @@ spec:
         releaseName: falco
         valueFiles:
           - $repo/apps/falco/falco/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: falco-network
+        valueFiles:
+          - $repo/apps/falco/falco/network.yaml
   destination:
     name: in-cluster
     namespace: falco

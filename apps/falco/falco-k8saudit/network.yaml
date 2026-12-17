@@ -1,0 +1,50 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: falco-k8saudit-listener
+      selector:
+        app.kubernetes.io/instance: falco-k8saudit
+      defaultDeny:
+        ingress: false
+        egress: false
+      dnsUnrestricted: true
+      egressEndpoints:
+        - namespace: falco
+          selector:
+            app.kubernetes.io/name: falcosidekick
+          port: "2801"
+      egressFQDNs:
+        - hosts:
+            - falcosecurity.github.io.falco.svc.cluster.local
+            - ghcr.io.falco.svc.cluster.local
+            - pkg-containers.githubusercontent.com.falco.svc.cluster.local
+            - tuf-repo-cdn.sigstore.dev.falco.svc.cluster.local
+          port: "443"
+      ingressEndpoints:
+        - namespace: falco
+          selector:
+            app.kubernetes.io/name: fluent-bit
+          port: "9765"
+        - namespace: observability
+          selector: {}
+          port: "8765"
+    - name: falcosidekick-ingress
+      selector:
+        app.kubernetes.io/name: falcosidekick
+      defaultDeny:
+        ingress: false
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - namespace: falco
+          selector:
+            app.kubernetes.io/instance: falco
+          port: "2801"
+        - namespace: falco
+          selector:
+            app.kubernetes.io/instance: falco-k8saudit
+          port: "2801"
+        - namespace: observability
+          selector: {}
+          port: "2801"

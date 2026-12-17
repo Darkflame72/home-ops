@@ -11,7 +11,6 @@ spec:
   project: home-ops
   sources:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
-      path: apps/falco/fluent-bit
       targetRevision: main
       ref: repo
     - repoURL: ghcr.io/fluent/helm-charts
@@ -21,6 +20,13 @@ spec:
         releaseName: fluent-bit
         valueFiles:
           - $repo/apps/falco/fluent-bit/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: fluent-bit-network
+        valueFiles:
+          - $repo/apps/falco/fluent-bit/network.yaml
   destination:
     name: in-cluster
     namespace: falco
