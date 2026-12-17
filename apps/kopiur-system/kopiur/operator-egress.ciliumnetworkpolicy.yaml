@@ -1,0 +1,29 @@
+---
+# The controller and admission webhook use the Kubernetes API. Backup jobs
+# and repository servers keep their separate data-plane paths.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kopiur-controllers-egress-default-deny
+  namespace: kopiur-system
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: kopiur
+      k8s:app.kubernetes.io/name: kopiur
+    matchExpressions:
+      - key: k8s:app.kubernetes.io/component
+        operator: In
+        values:
+          - controller
+          - webhook
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
