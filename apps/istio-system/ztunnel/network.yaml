@@ -1,0 +1,16 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: ztunnel-egress-default-deny
+      selector:
+        app.kubernetes.io/name: ztunnel
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEndpoints:
+        - namespace: istio-system
+          selector:
+            app.kubernetes.io/name: istiod
+          port: "15012"

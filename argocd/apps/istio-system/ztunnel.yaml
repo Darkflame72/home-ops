@@ -23,6 +23,13 @@ spec:
         releaseName: ztunnel
         valueFiles:
           - $repo/apps/istio-system/ztunnel/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: ztunnel-network
+        valueFiles:
+          - $repo/apps/istio-system/ztunnel/network.yaml
   destination:
     name: in-cluster
     namespace: istio-system

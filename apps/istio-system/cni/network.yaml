@@ -1,0 +1,16 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: istio-cni-egress-default-deny
+      selector:
+        io.cilium.k8s.policy.serviceaccount: istio-cni
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"

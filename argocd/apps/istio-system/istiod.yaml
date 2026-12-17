@@ -23,6 +23,13 @@ spec:
         releaseName: istiod
         valueFiles:
           - $repo/apps/istio-system/istiod/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: istiod-network
+        valueFiles:
+          - $repo/apps/istio-system/istiod/network.yaml
   destination:
     name: in-cluster
     namespace: istio-system

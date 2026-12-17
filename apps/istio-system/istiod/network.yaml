@@ -1,0 +1,21 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: istiod-egress-default-deny
+      selector:
+        app.kubernetes.io/name: istiod
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressEndpoints:
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+          port: "4317"

@@ -23,6 +23,13 @@ spec:
         releaseName: istio-cni
         valueFiles:
           - $repo/apps/istio-system/cni/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: istio-cni-network
+        valueFiles:
+          - $repo/apps/istio-system/cni/network.yaml
   destination:
     name: in-cluster
     namespace: istio-system
