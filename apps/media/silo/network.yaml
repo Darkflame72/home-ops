@@ -1,0 +1,50 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: silo-postgres-egress-default-deny
+      selector:
+        cnpg.io/cluster: silo-pg
+      defaultDeny:
+        ingress: false
+        egress: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressEndpoints:
+        - namespace: media
+          selector:
+            cnpg.io/cluster: silo-pg
+          port: "5432"
+        - namespace: media
+          selector:
+            cnpg.io/cluster: silo-pg
+          port: "8000"
+      egressCIDRs:
+        - cidrs: [10.0.60.15/32]
+          ports:
+            - port: "30188"
+    - name: silo-server-egress-default-deny
+      selector:
+        app.kubernetes.io/controller: silo
+        app.kubernetes.io/instance: silo
+        app.kubernetes.io/name: silo
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsNames:
+        - id.darkflame.dev
+        - raw.githubusercontent.com
+        - api.themoviedb.org
+        - api4.thetvdb.com
+      egressEndpoints:
+        - namespace: media
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+        - namespace: istio-egress
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"

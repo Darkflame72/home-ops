@@ -23,6 +23,13 @@ spec:
         releaseName: silo
         valueFiles:
           - $repo/apps/media/silo/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: silo-network
+        valueFiles:
+          - $repo/apps/media/silo/network.yaml
   destination:
     name: in-cluster
     namespace: media
