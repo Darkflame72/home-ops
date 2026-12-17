@@ -20,5 +20,7 @@ spec:
             k8s:app.kubernetes.io/instance: spegel
       toPorts:
         - ports:
+            - port: "5000"
+              protocol: TCP
             - port: "5001"
               protocol: TCP
