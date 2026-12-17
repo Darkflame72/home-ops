@@ -21,6 +21,33 @@ spec:
               - {{ .port | quote }}
     {{- end }}
 {{- end }}
+{{- range .Values.authorization.serviceAllow }}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: {{ .resourceName }}
+  namespace: {{ $.Values.namespace }}
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: {{ .service }}
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              {{- range .principals }}
+              - {{ . | quote }}
+              {{- end }}
+      to:
+        - operation:
+            ports:
+              {{- range .ports }}
+              - {{ . | quote }}
+              {{- end }}
+{{- end }}
 {{- range .Values.authorization.serviceDeny }}
 ---
 apiVersion: security.istio.io/v1
