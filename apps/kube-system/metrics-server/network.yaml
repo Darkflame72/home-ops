@@ -1,0 +1,22 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: metrics-server-egress-default-deny
+      selector:
+        app.kubernetes.io/name: metrics-server
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+        - entity: host
+          ports:
+            - port: "10250"
+        - entity: remote-node
+          ports:
+            - port: "10250"
