@@ -71,6 +71,15 @@ spec:
             k8s:io.kubernetes.pod.namespace: policy
             k8s:io.cilium.k8s.policy.serviceaccount: kyverno-admission-controller
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: policy
+            k8s:io.cilium.k8s.policy.serviceaccount: kyverno-background-controller
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: policy
+            k8s:io.cilium.k8s.policy.serviceaccount: kyverno-cleanup-controller
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: policy
+            k8s:io.cilium.k8s.policy.serviceaccount: kyverno-reports-controller
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: istio-egress
             k8s:io.cilium.k8s.policy.serviceaccount: waypoint
       toPorts:

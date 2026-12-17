@@ -27,6 +27,9 @@ spec:
               - cluster.local/ns/observability/sa/grafana-sa
               - cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector
               - cluster.local/ns/policy/sa/kyverno-admission-controller
+              - cluster.local/ns/policy/sa/kyverno-background-controller
+              - cluster.local/ns/policy/sa/kyverno-cleanup-controller
+              - cluster.local/ns/policy/sa/kyverno-reports-controller
               - cluster.local/ns/renovate/sa/waypoint
               - cluster.local/ns/security/sa/waypoint
       to:

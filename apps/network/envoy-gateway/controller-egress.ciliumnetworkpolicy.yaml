@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-gateway-controller-egress-default-deny
+  namespace: network
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: gateway-helm
+      k8s:control-plane: envoy-gateway
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
