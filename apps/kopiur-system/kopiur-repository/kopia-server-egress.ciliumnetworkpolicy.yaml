@@ -1,0 +1,23 @@
+---
+# The repository server uses a fixed Garage S3 endpoint; client traffic is inbound.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kopia-server-egress-default-deny
+  namespace: kopiur-system
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/component: kopia-server
+      k8s:app.kubernetes.io/instance: kopia-primary
+      k8s:app.kubernetes.io/name: kopiur-server
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toCIDR:
+        - 10.0.60.15/32
+      toPorts:
+        - ports:
+            - port: "30188"
+              protocol: TCP
