@@ -35,6 +35,9 @@ spec:
               {{- range .hosts }}
               - matchName: {{ . | quote }}
               {{- end }}
+              {{- range .patterns }}
+              - matchPattern: {{ . | quote }}
+              {{- end }}
               {{- end }}
   {{- end }}
   {{- range .Values.cilium.egress }}
@@ -42,10 +45,35 @@ spec:
         {{- range .hosts }}
         - matchName: {{ . | quote }}
         {{- end }}
+        {{- range .patterns }}
+        - matchPattern: {{ . | quote }}
+        {{- end }}
       toPorts:
         - ports:
             - port: {{ .port | quote }}
               protocol: {{ default "TCP" .protocol }}
+  {{- end }}
+  {{- range .Values.cilium.egressCIDRs }}
+    - toCIDR:
+        {{- range .cidrs }}
+        - {{ . | quote }}
+        {{- end }}
+      {{- if .ports }}
+      toPorts:
+        - ports:
+            {{- range .ports }}
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
+            {{- end }}
+      {{- end }}
+      {{- if .icmps }}
+      icmps:
+        - fields:
+            {{- range .icmps }}
+            - type: {{ .type }}
+              family: {{ .family }}
+            {{- end }}
+      {{- end }}
   {{- end }}
   {{- range .Values.cilium.egressEndpoints }}
     - toEndpoints:
@@ -81,7 +109,13 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: {{ .namespace }}
+            {{- if .selector }}
+            {{- range $key, $value := .selector }}
+            k8s:{{ $key }}: {{ $value | quote }}
+            {{- end }}
+            {{- else }}
             k8s:{{ .selectorKey }}: {{ .selectorValue | quote }}
+            {{- end }}
       toPorts:
         - ports:
             - port: "15008"

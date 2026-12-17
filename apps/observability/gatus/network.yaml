@@ -1,0 +1,76 @@
+selector:
+  app.kubernetes.io/controller: gatus
+  app.kubernetes.io/instance: gatus
+  app.kubernetes.io/name: gatus
+resourceNames:
+  cilium: gatus-egress-default-deny
+  peerAuthentication: gatus-strict-mtls
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: true
+    egress: true
+  dns:
+    patterns:
+      - "*.darkflame.dev.svc.cluster.local"
+      - "*.darkflame.dev.cluster.local"
+  egress:
+    - patterns:
+        - "*.darkflame.dev"
+        - "*.darkflame.dev.observability.svc.cluster.local"
+      port: "443"
+  egressCIDRs:
+    - cidrs:
+        - 1.1.1.1/32
+        - 8.8.8.8/32
+        - 9.9.9.9/32
+        - 10.0.60.15/32
+      icmps:
+        - type: EchoRequest
+          family: IPv4
+  egressEndpoints:
+    - namespace: default
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+    - namespace: istio-egress
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+    - namespace: network
+      selector:
+        gateway.networking.k8s.io/gateway-name: envoy-internal
+      port: "10443"
+    - namespace: observability
+      selector:
+        cnpg.io/cluster: gatus-postgres
+      port: "5432"
+  egressEntities:
+    - entity: kube-apiserver
+      ports:
+        - port: "443"
+        - port: "6443"
+  ingress:
+    - name: external-gateway
+      namespace: network
+      selectorKey: gateway.networking.k8s.io/gateway-name
+      selectorValue: envoy-external
+    - name: internal-gateway
+      namespace: network
+      selectorKey: gateway.networking.k8s.io/gateway-name
+      selectorValue: envoy-internal
+    - name: telemetry-collector
+      namespace: observability
+      selector:
+        app.kubernetes.io/instance: observability.opentelemetry-kube-stack-collector
+        app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+peerAuthentication:
+  enabled: true
+authorization:
+  workloadDeny:
+    - resourceName: gatus-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-external
+        - cluster.local/ns/network/sa/envoy-internal
+        - cluster.local/ns/observability/sa/opentelemetry-kube-stack-collector-collector
+      ports: ["80"]

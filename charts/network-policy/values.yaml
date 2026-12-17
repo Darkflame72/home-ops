@@ -30,6 +30,7 @@ cilium:
   ingress: []
   ingressCIDRs: []
   egress: []
+  egressCIDRs: []
   egressEndpoints: []
   egressEntities: []
 peerAuthentication:
