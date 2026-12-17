@@ -50,6 +50,25 @@ cilium:
       ports:
         - port: "443"
         - port: "6443"
+  additionalPolicies:
+    - name: grafana-operator-dashboard-egress
+      selector:
+        app.kubernetes.io/instance: grafana-operator
+        app.kubernetes.io/name: grafana-operator
+      defaultDeny:
+        ingress: false
+        egress: false
+      dnsProfile: names
+      dnsNames:
+        - grafana.com
+        - grafana.com.observability.svc.cluster.local
+        - grafana.com.svc.cluster.local
+        - grafana.com.cluster.local
+      egressFQDNs:
+        - hosts:
+            - grafana.com
+            - grafana.com.observability.svc.cluster.local
+          port: "443"
   ingress:
     - name: external-gateway
       namespace: network

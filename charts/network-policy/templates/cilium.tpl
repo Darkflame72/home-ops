@@ -171,6 +171,8 @@ spec:
               {{- $dnsPatterns = $.Values.cilium.dns.patterns }}
               {{- else if eq .dnsProfile "both" }}
               {{- $dnsPatterns = concat $.Values.cilium.dns.clusterPatterns $.Values.cilium.dns.patterns }}
+              {{- else if eq .dnsProfile "names" }}
+              {{- $dnsPatterns = list }}
               {{- end }}
               {{- range $dnsPatterns }}
               - matchPattern: {{ . | quote }}
