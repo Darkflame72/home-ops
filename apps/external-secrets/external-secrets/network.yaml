@@ -1,0 +1,52 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: external-secrets-controller-egress
+      selector:
+        app.kubernetes.io/instance: external-secrets
+        app.kubernetes.io/name: external-secrets
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: names
+      dnsNames:
+        - eu.infisical.com
+        - eu.infisical.com.external-secrets.svc.cluster.local
+        - eu.infisical.com.svc.cluster.local
+        - eu.infisical.com.cluster.local
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressFQDNs:
+        - hosts:
+            - eu.infisical.com
+            - eu.infisical.com.external-secrets.svc.cluster.local
+            - eu.infisical.com.svc.cluster.local
+            - eu.infisical.com.cluster.local
+          port: "443"
+    - name: external-secrets-cert-controller-egress
+      selector:
+        app.kubernetes.io/instance: external-secrets
+        app.kubernetes.io/name: external-secrets-cert-controller
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+    - name: external-secrets-webhook-egress-default-deny
+      selector:
+        app.kubernetes.io/instance: external-secrets
+        app.kubernetes.io/name: external-secrets-webhook
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressDenyEntities:
+        - world
