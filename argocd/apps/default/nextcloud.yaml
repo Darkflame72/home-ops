@@ -23,6 +23,13 @@ spec:
         releaseName: nextcloud
         valueFiles:
           - $repo/apps/default/nextcloud/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: nextcloud-network
+        valueFiles:
+          - $repo/apps/default/nextcloud/network.yaml
   destination:
     name: in-cluster
     namespace: default

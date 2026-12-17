@@ -131,6 +131,7 @@ spec:
             - port: {{ .port | quote }}
               protocol: {{ default "TCP" .protocol }}
     {{- end }}
+{{- end }}
 {{- range .Values.cilium.additionalPolicies }}
 ---
 apiVersion: cilium.io/v2
@@ -164,6 +165,9 @@ spec:
               {{- end }}
               {{- range $dnsPatterns }}
               - matchPattern: {{ . | quote }}
+              {{- end }}
+              {{- range .dnsNames }}
+              - matchName: {{ . | quote }}
               {{- end }}
     {{- range .egressEndpoints }}
     - toEndpoints:
@@ -202,5 +206,4 @@ spec:
       {{- end }}
     {{- end }}
   ingress: []
-{{- end }}
 {{- end }}

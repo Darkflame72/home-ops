@@ -1,0 +1,60 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: nextcloud-postgres-egress-default-deny
+      selector:
+        cnpg.io/cluster: nextcloud-postgres
+      defaultDeny:
+        ingress: false
+        egress: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "6443"
+      egressEndpoints:
+        - namespace: default
+          selector:
+            cnpg.io/cluster: nextcloud-postgres
+          port: "5432"
+      egressCIDRs:
+        - cidrs: [10.0.60.15/32]
+          ports:
+            - port: "30188"
+    - name: nextcloud-redis-egress-default-deny
+      selector:
+        app: nextcloud-redis
+        app.kubernetes.io/name: dragonfly
+      defaultDeny:
+        ingress: false
+        egress: true
+    - name: nextcloud-cron-egress-default-deny
+      selector:
+        app.kubernetes.io/component: cronjob
+        app.kubernetes.io/instance: nextcloud
+        app.kubernetes.io/name: nextcloud
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsNames:
+        - auth.darkflame.dev
+        - auth.darkflame.dev.default.svc.cluster.local
+        - auth.darkflame.dev.svc.cluster.local
+        - auth.darkflame.dev.cluster.local
+        - nextcloud-postgres-rw.default.svc.cluster.local
+        - nextcloud-postgres-rw.default.svc.cluster.local.default.svc.cluster.local
+        - nextcloud-postgres-rw.default.svc.cluster.local.svc.cluster.local
+        - nextcloud-postgres-rw.default.svc.cluster.local.cluster.local
+        - nextcloud-redis.default.svc.cluster.local
+        - nextcloud-redis.default.svc.cluster.local.default.svc.cluster.local
+        - nextcloud-redis.default.svc.cluster.local.svc.cluster.local
+        - nextcloud-redis.default.svc.cluster.local.cluster.local
+      egressEndpoints:
+        - namespace: default
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+        - namespace: istio-egress
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
