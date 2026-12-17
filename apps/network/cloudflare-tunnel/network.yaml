@@ -14,6 +14,7 @@ cilium:
         - region2.v2.argotunnel.com
         - _v2-origintunneld._tcp.argotunnel.com
         - cfd-features.argotunnel.com
+        - api.cftunnel.com
       egressEntities:
         - entity: world
           ports:
@@ -24,3 +25,7 @@ cilium:
           selector:
             gateway.networking.k8s.io/gateway-name: envoy-external
           port: "10443"
+      egressFQDNs:
+        - hosts:
+            - api.cftunnel.com
+          port: "443"
