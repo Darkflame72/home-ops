@@ -208,7 +208,7 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["selector", "port"],
+                  "required": ["selector"],
                   "additionalProperties": false,
                   "properties": {
                     "namespace": {"type": "string", "minLength": 1},

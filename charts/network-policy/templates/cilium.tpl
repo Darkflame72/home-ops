@@ -48,10 +48,12 @@ spec:
         {{- range .patterns }}
         - matchPattern: {{ . | quote }}
         {{- end }}
+      {{- if .port }}
       toPorts:
         - ports:
             - port: {{ .port | quote }}
               protocol: {{ default "TCP" .protocol }}
+      {{- end }}
   {{- end }}
   {{- range .Values.cilium.egressCIDRs }}
     - toCIDR:
@@ -218,10 +220,12 @@ spec:
               {{- end }}
             {{- end }}
           {{- end }}
+      {{- if .port }}
       toPorts:
         - ports:
             - port: {{ .port | quote }}
               protocol: {{ default "TCP" .protocol }}
+      {{- end }}
     {{- end }}
     {{- range .egressServices }}
     {{- $serviceGroup := . }}

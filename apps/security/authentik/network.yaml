@@ -17,6 +17,56 @@ cilium:
       selector:
         gateway.networking.k8s.io/gateway-name: waypoint
       port: "15008"
+  additionalPolicies:
+    - name: security-egress-default-deny
+      selector: {}
+      selectorExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values:
+            - authentik
+            - pocket-id
+            - vaultwarden
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: both
+      dnsNames:
+        - chatgpt.com
+        - chatgpt.com.security.svc.cluster.local
+        - cdn.jsdelivr.net
+        - cdn.jsdelivr.net.security.svc.cluster.local
+        - raw.githubusercontent.com
+        - raw.githubusercontent.com.security.svc.cluster.local
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressEndpoints:
+        - namespace: security
+          selector: {}
+        - namespace: default
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+          port: "15008"
+        - namespace: istio-system
+          selector:
+            app: istiod
+          port: "15012"
+        - namespace: database
+          selector:
+            app.kubernetes.io/name: plugin-barman-cloud
+          port: "9090"
+      egressCIDRs:
+        - cidrs:
+            - 10.0.60.15/32
+          ports:
+            - port: "30188"
 peerAuthentication:
   enabled: true
   selector:
