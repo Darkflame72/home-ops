@@ -23,7 +23,7 @@ spec:
     generateExisting:
       enabled: true
     synchronize:
-      enabled: false
+      enabled: true
   variables:
     - name: downstream
       expression: >-
@@ -104,7 +104,7 @@ spec:
     generateExisting:
       enabled: true
     synchronize:
-      enabled: false
+      enabled: true
   variables:
     - name: downstream
       expression: >-
@@ -238,7 +238,7 @@ spec:
     generateExisting:
       enabled: true
     synchronize:
-      enabled: false
+      enabled: true
   variables:
     - name: downstream
       expression: >-
@@ -500,7 +500,7 @@ spec:
     generateExisting:
       enabled: true
     synchronize:
-      enabled: false
+      enabled: true
   variables:
     - name: downstream
       expression: >-
@@ -634,7 +634,7 @@ spec:
     generateExisting:
       enabled: true
     synchronize:
-      enabled: false
+      enabled: true
   variables:
     - name: downstream
       expression: >-
@@ -945,7 +945,7 @@ spec:
     generateExisting:
       enabled: true
     synchronize:
-      enabled: false
+      enabled: true
   variables:
     - name: downstream
       expression: >-
@@ -1086,7 +1086,7 @@ spec:
     generateExisting:
       enabled: true
     synchronize:
-      enabled: false
+      enabled: true
   variables:
     - name: downstream
       expression: >-
