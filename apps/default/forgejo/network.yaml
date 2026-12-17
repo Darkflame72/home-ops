@@ -38,7 +38,7 @@ cilium:
       defaultDeny:
         ingress: false
         egress: true
-      dnsProfile: application
+      dnsProfile: both
       egressEndpoints:
         - namespace: default
           selector:
