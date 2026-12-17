@@ -127,7 +127,10 @@
     "peerAuthentication": {
       "type": "object",
       "additionalProperties": false,
-      "properties": {"enabled": {"type": "boolean"}}
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "selector": {"$ref": "#/definitions/labels"}
+      }
     },
     "authorization": {
       "type": "object",

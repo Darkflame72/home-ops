@@ -1,0 +1,34 @@
+selector:
+  app.kubernetes.io/name: pocket-id
+resourceNames:
+  cilium: pocket-id-workload-egress-default-deny
+  peerAuthentication: pocket-id-strict-mtls
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: false
+    egress: true
+  egress:
+    - hosts:
+        - chatgpt.com
+        - chatgpt.com.security.svc.cluster.local
+        - cdn.jsdelivr.net
+        - cdn.jsdelivr.net.security.svc.cluster.local
+        - raw.githubusercontent.com
+        - raw.githubusercontent.com.security.svc.cluster.local
+      port: "443"
+  egressEndpoints:
+    - namespace: security
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+    - namespace: security
+      selector:
+        app.kubernetes.io/name: pocket-id
+      port: "1414"
+      protocol: UDP
+peerAuthentication:
+  enabled: true
+  selector:
+    app.kubernetes.io/instance: pocket-id
+    app.kubernetes.io/name: pocket-id

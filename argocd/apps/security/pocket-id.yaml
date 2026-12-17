@@ -23,6 +23,13 @@ spec:
         releaseName: pocket-id
         valueFiles:
           - $repo/apps/security/pocket-id/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: pocket-id-network
+        valueFiles:
+          - $repo/apps/security/pocket-id/network.yaml
   destination:
     name: in-cluster
     namespace: security

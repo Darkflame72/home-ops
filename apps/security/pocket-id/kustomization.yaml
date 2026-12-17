@@ -4,7 +4,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./encryption-key.yaml
-  - ./ciliumnetworkpolicy-cimd.yaml
   - ./httproute-internal.yaml
   - ./skills-mcp-api.yaml
   - ./skills-mcp-client.yaml
@@ -16,7 +15,6 @@ resources:
   - ./forgejo-groups.yaml
   - ./forgejo-scope.yaml
   - ./forgejo-claims.yaml
-  - ./workload-egress.ciliumnetworkpolicy.yaml
   - ./forgejo-client-secret.yaml
   - ./forgejo-client.yaml
   - ./silo-group.yaml
@@ -50,7 +48,6 @@ resources:
   - ./immich-client-secret.yaml
   - ./immich-client.yaml
   - ./cluster.yaml
-  - ./peer-authentication.yaml
   - ./database-monitor-permissions.yaml
   - ./objectstore.yaml
   - ./scheduled-backup.yaml

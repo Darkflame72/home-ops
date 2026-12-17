@@ -7,7 +7,7 @@ metadata:
 spec:
   selector:
     matchLabels:
-{{ toYaml .Values.selector | indent 6 }}
+{{ toYaml (.Values.peerAuthentication.selector | default .Values.selector) | indent 6 }}
   mtls:
     mode: STRICT
 {{- end }}
