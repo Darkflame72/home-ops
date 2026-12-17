@@ -5,6 +5,3 @@ kind: Kustomization
 resources:
   - ./volsync
   - ./kopiur.yaml
-  - ./ciliumnetworkpolicy.yaml
-  - ./authorization-policy.yaml
-  - ./peer-authentication.yaml

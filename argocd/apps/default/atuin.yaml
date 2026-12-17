@@ -23,6 +23,13 @@ spec:
         releaseName: atuin
         valueFiles:
           - $repo/apps/default/atuin/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: atuin-network
+        valueFiles:
+          - $repo/apps/default/atuin/network.yaml
   destination:
     name: in-cluster
     namespace: default
