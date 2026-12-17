@@ -10,6 +10,8 @@ resources:
   - ./registry-egress.ciliumnetworkpolicy.yaml
   - ./trivy-serviceaccount.yaml
   - ./trivy-egress.yaml
+  - ./postgres-egress.ciliumnetworkpolicy.yaml
+  - ./redis-egress.ciliumnetworkpolicy.yaml
   - ./external-secret.yaml
   - ./external-secret-keys.yaml
   - ./cluster.yaml
