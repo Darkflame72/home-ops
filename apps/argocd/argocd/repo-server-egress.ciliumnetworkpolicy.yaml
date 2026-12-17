@@ -1,6 +1,8 @@
 ---
 # Repo-server needs DNS and HTTPS for the configured Git, Helm, and OCI
-# repositories. Hubble also observed Redis HAProxy egress on TCP 6379.
+# repositories. Repository and chart definitions can add different hosts, so
+# external access is bounded to HTTPS rather than a fixed hostname list.
+# Hubble also observed Redis HAProxy egress on TCP 6379.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:

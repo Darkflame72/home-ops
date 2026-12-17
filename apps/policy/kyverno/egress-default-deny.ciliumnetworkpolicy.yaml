@@ -1,3 +1,5 @@
+# Image signature checks follow evaluated image references across registries
+# and transparency services, so bound direct external access to TCP 443.
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
