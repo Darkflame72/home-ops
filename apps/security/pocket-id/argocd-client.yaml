@@ -25,4 +25,4 @@ spec:
     key: client-secret
   secret:
     enabled: false
-  tokenSigningAlg: ES384
+  tokenSigningAlg: RS256

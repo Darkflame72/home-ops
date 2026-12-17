@@ -117,6 +117,7 @@ spec:
     - observability
     - comms
     - renovate
+    - argocd
   location: MESH_EXTERNAL
   ports:
     - number: 443
@@ -148,6 +149,7 @@ spec:
               - cluster.local/ns/observability/sa/kiali
               - cluster.local/ns/comms/sa/gotosocial
               - cluster.local/ns/renovate/sa/renovate-operator-renovate-operator
+              - cluster.local/ns/argocd/sa/argocd-server
       to:
         - operation:
             ports:
