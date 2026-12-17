@@ -1,0 +1,32 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tuppr-egress-default-deny
+  namespace: system-upgrade
+spec:
+  endpointSelector: {}
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
+    - toCIDRSet:
+        - cidr: 10.0.60.21/32
+        - cidr: 10.0.60.22/32
+        - cidr: 10.0.60.23/32
+        - cidr: 10.0.60.25/32
+        - cidr: 10.0.60.26/32
+        - cidr: 10.0.60.27/32
+        - cidr: 10.0.60.28/32
+        - cidr: 10.0.60.29/32
+      toPorts:
+        - ports:
+            - port: "50000"
+              protocol: TCP
