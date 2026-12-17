@@ -1,0 +1,39 @@
+---
+# Route Renovate's GitHub API calls through the egress waypoint.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: renovate-github-api
+  namespace: istio-egress
+spec:
+  hosts:
+    - api.github.com
+  exportTo:
+    - renovate
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-renovate-github-api
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: renovate-github-api
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/renovate/sa/default
+      to:
+        - operation:
+            ports:
+              - "443"
