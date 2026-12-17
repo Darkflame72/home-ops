@@ -16,6 +16,14 @@ spec:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
       path: apps/observability/grafana
       targetRevision: main
+      ref: repo
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: grafana-network
+        valueFiles:
+          - $repo/apps/observability/grafana/network.yaml
   destination:
     name: in-cluster
     namespace: observability

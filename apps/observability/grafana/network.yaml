@@ -1,0 +1,75 @@
+namespace: observability
+selector:
+  app: grafana
+resourceNames:
+  cilium: grafana-egress-default-deny
+  peerAuthentication: grafana-strict-mtls
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: true
+    egress: true
+  dns:
+    hosts:
+      - id.darkflame.dev.svc.cluster.local
+      - id.darkflame.dev.cluster.local
+  egress:
+    - hosts:
+        - id.darkflame.dev
+        - id.darkflame.dev.observability.svc.cluster.local
+      port: "443"
+  egressEndpoints:
+    - namespace: observability
+      selector:
+        app.kubernetes.io/name: loki
+        app.kubernetes.io/component: gateway
+      port: "15008"
+    - namespace: observability
+      selector:
+        app.kubernetes.io/name: mimir
+        app.kubernetes.io/component: gateway
+      port: "15008"
+    - namespace: observability
+      selector:
+        app.kubernetes.io/name: tempo
+      port: "15008"
+    - namespace: observability
+      selector:
+        app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+      port: "15008"
+    - namespace: network
+      selector:
+        gateway.networking.k8s.io/gateway-name: envoy-external
+      port: "15008"
+    - namespace: istio-egress
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+  ingress:
+    - name: external-gateway
+      namespace: network
+      selectorKey: gateway.networking.k8s.io/gateway-name
+      selectorValue: envoy-external
+    - name: grafana-operator
+      namespace: observability
+      selectorKey: app.kubernetes.io/name
+      selectorValue: grafana-operator
+    - name: telemetry
+      namespace: observability
+      selectorKey: app.kubernetes.io/name
+      selectorValue: opentelemetry-kube-stack-daemon-collector
+    - name: grafana-mcp
+      namespace: observability
+      selectorKey: app.kubernetes.io/name
+      selectorValue: grafana-mcp
+peerAuthentication:
+  enabled: true
+authorization:
+  workloadDeny:
+    - resourceName: grafana-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-external
+        - cluster.local/ns/observability/sa/grafana-operator
+        - cluster.local/ns/observability/sa/opentelemetry-kube-stack-daemon-collector
+        - cluster.local/ns/observability/sa/grafana-mcp
+      ports: ["3000"]
