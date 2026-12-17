@@ -149,6 +149,7 @@ spec:
               - cluster.local/ns/default/sa/skills-mcp
               - cluster.local/ns/observability/sa/grafana-sa
               - cluster.local/ns/observability/sa/kiali
+              - cluster.local/ns/observability/sa/gatus
               - cluster.local/ns/comms/sa/gotosocial
               - cluster.local/ns/renovate/sa/renovate-operator-renovate-operator
               - cluster.local/ns/argocd/sa/argocd-server

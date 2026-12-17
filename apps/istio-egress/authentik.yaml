@@ -35,6 +35,7 @@ spec:
         - source:
             principals:
               - cluster.local/ns/default/sa/default
+              - cluster.local/ns/observability/sa/gatus
       to:
         - operation:
             ports:
