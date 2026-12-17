@@ -123,20 +123,21 @@ customRules:
       override:
         condition: append
       condition: and not (container.id != host and user.name = "postgres" and proc.pname = "postgres" and proc.pcmdline startswith "postgres --single" and proc.cmdline = "sh -c -- locale -a")
-    # Scheduled sync job lists PrometheusRules on every run (reviewed 2026-11-01).
-    # CloudNativePG Barman Cloud plugin sidecar calls the API server for backup and WAL archiving (reviewed 2026-11-19).
-    # Scoped to the sidecar image, binary and command line. Comments must stay outside the folded condition block.
+    # Known controller and operator API calls reviewed against live Falco events (2026-12-17).
+    # Keep each exception tied to the workload identity and process command; proc.exepath is empty for Argo CD.
     - macro: user_known_contact_k8s_api_server_activities
       condition: >
         (k8s.ns.name = "argo-rollouts" and proc.exepath = "/bin/rollouts-controller") or
         (k8s.ns.name = "policy" and proc.exepath = "/ko-app/kyverno-init") or
         (k8s.ns.name = "external-secrets" and proc.exepath = "/usr/bin/external-secrets") or
         (k8s.ns.name = "cert-manager" and proc.exepath = "/app/cmd/controller/controller") or
+        (k8s.ns.name = "cert-manager" and container.name = "startupapicheck" and proc.name = "startupapicheck") or
         (k8s.ns.name = "network" and proc.exepath = "/ko-app/external-dns") or
         (k8s.ns.name = "observability" and proc.exepath = "/main" and container.image.repository = "ghcr.io/open-telemetry/opentelemetry-operator/target-allocator") or
         (k8s.ns.name = "policy" and proc.exepath = "/ko-app/cleanup-controller") or
         (k8s.ns.name = "argocd" and proc.exepath = "/shared/argocd-dex") or
-        (k8s.ns.name = "rook-ceph" and proc.exepath = "/rook/copied-binaries/rook") or
+        (k8s.ns.name = "rook-ceph" and k8s.pod.name startswith "rook-ceph-operator-" and container.name = "rook-ceph-operator" and
+          container.image.repository = "ghcr.io/rook/ceph" and proc.exepath = "/usr/local/bin/rook" and user.uid = 2016 and proc.cmdline = "rook ceph operator") or
         (k8s.ns.name = "games" and proc.exepath = "/mc-router") or
         (k8s.ns.name = "network" and proc.exepath = "/usr/local/bin/envoy-gateway") or
         (container.image.repository = "ghcr.io/cloudnative-pg/postgresql" and proc.exepath = "/controller/manager") or
@@ -162,7 +163,8 @@ customRules:
         (k8s.ns.name = "observability" and k8s.pod.name startswith "grafana-operator-" and proc.name = "v5"
           and user.uid = 1000 and proc.cmdline startswith "v5 --health-probe-bind-address=:8081") or
         (k8s.ns.name = "argocd" and k8s.pod.name startswith "argocd-application-controller-" and container.name = "application-controller"
-          and proc.exepath = "/usr/local/bin/argocd" and user.uid = 999 and proc.cmdline startswith "argocd-applicat") or
+          and container.image.repository = "quay.io/argoproj/argocd" and user.uid = 999 and proc.name = "argocd-applicat"
+          and proc.cmdline startswith "argocd-applicat") or
         (k8s.ns.name = "observability" and k8s.pod.name startswith "opentelemetry-kube-stack-daemon-collector-" and container.name = "otc-container"
           and proc.name = "otelcol-contrib" and user.uid = 10001 and proc.cmdline startswith "otelcol-contrib --config=/conf/collector.yaml") or
         (k8s.ns.name = "observability" and k8s.pod.name startswith "opentelemetry-kube-stack-collector-collector-"
@@ -215,8 +217,8 @@ customRules:
         (k8s.ns.name = "openebs-system" and k8s.pod.name startswith "openebs-localpv-provisioner-" and container.name = "openebs-localpv-provisioner"
           and proc.exepath = "/usr/local/bin/provisioner-localpv") or
         (k8s.ns.name = "security" and k8s.pod.name startswith "authentik-worker-" and container.name = "worker"
-          and proc.exepath = "/usr/local/bin/python3.14" and user.uid = 1000
-          and proc.cmdline startswith "Thread-" and proc.cmdline contains "-m lifecycle.worker_process") or
+          and container.image.repository = "ghcr.io/goauthentik/server" and proc.exepath = "/usr/local/bin/python3.14"
+          and user.uid = 1000 and proc.cmdline startswith "python -m lifecycle.worker_process ") or
         (k8s.ns.name = "rook-ceph" and k8s.pod.name startswith "rook-ceph.rbd.csi.ceph.com-ctrlplugin-" and container.name = "csi-rbdplugin"
           and proc.exepath = "/usr/local/bin/cephcsi" and user.uid = 0
           and proc.cmdline startswith "cephcsi --type=rbd" and proc.cmdline contains "--controllerserver=true") or
@@ -224,7 +226,15 @@ customRules:
           and proc.exepath = "/gatus-sidecar" and user.uid = 1000 and proc.cmdline startswith "gatus-sidecar") or
         (k8s.ns.name = "system-upgrade" and k8s.pod.name startswith "tuppr-" and container.name = "manager"
           and proc.exepath = "/manager" and user.uid = 65532 and proc.cmdline startswith "manager --log-level=info") or
-        (container.image.repository = "ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar" and proc.name = "manager" and proc.cmdline startswith "manager instance") or
+        (k8s.ns.name = "database" and k8s.pod.name startswith "plugin-barman-cloud-" and container.name = "barman-cloud"
+          and container.image.repository = "ghcr.io/cloudnative-pg/plugin-barman-cloud" and proc.exepath = "/manager"
+          and user.uid = 10001 and proc.cmdline startswith "manager operator --server-cert=") or
+        (k8s.ns.name = "policy" and k8s.pod.name startswith "kyverno-check-legacy-policies-" and container.name = "kyverno-cli"
+          and container.image.repository = "reg.kyverno.io/kyverno/kyverno-cli" and proc.exepath = "/ko-app/kubectl-kyverno"
+          and user.uid = 65534 and proc.cmdline = "kubectl-kyverno check-legacy-policies") or
+        (k8s.ns.name = "security" and k8s.pod.name startswith "pocket-id-operator-" and container.name = "operator"
+          and container.image.repository = "ghcr.io/aclerici38/pocket-id-operator" and proc.exepath = "/manager"
+          and user.uid = 65532 and proc.cmdline = "manager --metrics-bind-address=:8080 --health-probe-bind-address=:8081 --leader-elect --zap-log-level=info") or
         ((k8s.ns.name = "comms" or k8s.ns.name = "default" or k8s.ns.name = "games" or k8s.ns.name = "media" or
           k8s.ns.name = "observability" or k8s.ns.name = "opencloud" or k8s.ns.name = "security") and container.name = "mover"
           and proc.exepath = "/usr/local/bin/kopiur-mover" and proc.cmdline startswith "kopiur-mover")
@@ -234,6 +244,13 @@ customRules:
       override:
         condition: append
       condition: and not (proc.name = "manager" and proc.cmdline startswith "manager instance run --status-port-tls" and container.name = "postgres" and user.uid = 26)
+    # Forgejo's rootless gitea process duplicates its service sockets during normal requests (reviewed 2026-12-17).
+    - rule: Redirect STDOUT/STDIN to Network Connection in Container
+      override:
+        condition: append
+      condition: and not (k8s.ns.name = "default" and k8s.pod.name startswith "forgejo-" and container.name = "forgejo"
+        and container.image.repository = "code.forgejo.org/forgejo/forgejo" and proc.name = "gitea"
+        and proc.cmdline = "gitea -c /data/gitea/conf/app.ini web" and user.name = "git" and user.uid = 1000)
     # Rook-Ceph sidecars run scripted bash loops: the toolbox config watcher and the logrotate loop (reviewed 2026-11-22).
     - rule: Terminal shell in container
       override:
