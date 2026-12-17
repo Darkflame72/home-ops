@@ -71,10 +71,10 @@ skills:
         items:
           - key: SKILL.md
             path: rook-ceph-upgrade/SKILL.md
-      - configMap: skills-mcp-conventional-commit
+      - configMap: skills-mcp-commit
         items:
           - key: SKILL.md
-            path: conventional-commit/SKILL.md
+            path: commit/SKILL.md
       - configMap: skills-mcp-raise-pr
         items:
           - key: SKILL.md

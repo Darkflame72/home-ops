@@ -15,9 +15,9 @@ configMapGenerator:
       - SKILL.md=skills/rook-ceph-upgrade/SKILL.md
     options:
       disableNameSuffixHash: true
-  - name: skills-mcp-conventional-commit
+  - name: skills-mcp-commit
     files:
-      - SKILL.md=skills/conventional-commit/SKILL.md
+      - SKILL.md=skills/commit/SKILL.md
     options:
       disableNameSuffixHash: true
   - name: skills-mcp-raise-pr
