@@ -3,7 +3,7 @@ apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
   name: {{ default (printf "%s-strict-mtls" (include "network-policy.name" .)) .Values.resourceNames.peerAuthentication }}
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Release.Namespace }}
 spec:
   selector:
     matchLabels:
