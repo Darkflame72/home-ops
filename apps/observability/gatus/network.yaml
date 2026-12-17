@@ -71,6 +71,10 @@ cilium:
         egress: true
       dnsProfile: cluster
       egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
         - entity: cluster
     - name: grafana-operator-dashboard-egress
       selector:
