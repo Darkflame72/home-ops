@@ -142,9 +142,21 @@
       "groupName": "cilium"
     },
     {
-      "description": "Group the ArgoCD chart bump with its matching yaml-language-server schema comment bump so they land in one PR",
-      "matchDepNames": ["cert-manager", "cert-manager/cert-manager"],
+      "description": "Group cert-manager chart and release bumps so they land in one PR",
+      "matchDepNames": [
+        "cert-manager",
+        "cert-manager/cert-manager",
+        "quay.io/jetstack/charts/cert-manager"
+      ],
       "groupName": "cert-manager"
+    },
+    {
+      "description": "Group Ghost ActivityPub and migration image updates so they land in one PR",
+      "matchDepNames": [
+        "ghcr.io/tryghost/activitypub",
+        "ghcr.io/tryghost/activitypub-migrations"
+      ],
+      "groupName": "Ghost ActivityPub"
     },
     {
       "description": "Group the ArgoCD chart bump with its matching yaml-language-server schema comment bump so they land in one PR",
