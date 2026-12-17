@@ -17,15 +17,9 @@ spec:
               protocol: TCP
             - port: "6443"
               protocol: TCP
-    - toCIDRSet:
-        - cidr: 10.0.60.21/32
-        - cidr: 10.0.60.22/32
-        - cidr: 10.0.60.23/32
-        - cidr: 10.0.60.25/32
-        - cidr: 10.0.60.26/32
-        - cidr: 10.0.60.27/32
-        - cidr: 10.0.60.28/32
-        - cidr: 10.0.60.29/32
+    - toEntities:
+        - host
+        - remote-node
       toPorts:
         - ports:
             - port: "50000"
