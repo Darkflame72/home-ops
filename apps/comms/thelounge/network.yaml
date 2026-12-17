@@ -1,0 +1,36 @@
+namespace: comms
+selector:
+  app.kubernetes.io/instance: thelounge
+  app.kubernetes.io/name: thelounge
+resourceNames:
+  cilium: thelounge-irc-egress
+  peerAuthentication: thelounge-strict-mtls
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: true
+    egress: true
+  dns:
+    patterns: []
+    hosts:
+      - ircs.kiwicon.org.comms.svc.cluster.local
+      - ircs.kiwicon.org.svc.cluster.local
+      - ircs.kiwicon.org.cluster.local
+  egress:
+    - hosts:
+        - ircs.kiwicon.org
+      port: "6697"
+  ingress:
+    - name: internal-gateway
+      namespace: network
+      selectorKey: gateway.networking.k8s.io/gateway-name
+      selectorValue: envoy-internal
+peerAuthentication:
+  enabled: true
+authorization:
+  serviceDeny:
+    - service: thelounge
+      resourceName: thelounge-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-internal
+      ports: ["9000"]
