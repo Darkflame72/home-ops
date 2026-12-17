@@ -1,0 +1,35 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: envoy-gateway-controller-egress-default-deny
+      selector:
+        app.kubernetes.io/name: gateway-helm
+        control-plane: envoy-gateway
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+    - name: envoy-proxy-egress-default-deny
+      selector:
+        io.cilium.k8s.policy.serviceaccount: envoy-external
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: cluster
+    - name: envoy-internal-proxy-egress-default-deny
+      selector:
+        io.cilium.k8s.policy.serviceaccount: envoy-internal
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: cluster

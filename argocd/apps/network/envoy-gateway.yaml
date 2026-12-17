@@ -22,6 +22,13 @@ spec:
         releaseName: envoy-gateway
         valueFiles:
           - $repo/apps/network/envoy-gateway/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: envoy-gateway-network
+        valueFiles:
+          - $repo/apps/network/envoy-gateway/network.yaml
   destination:
     name: in-cluster
     namespace: network
