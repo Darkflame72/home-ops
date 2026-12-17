@@ -6,4 +6,3 @@ resources:
   - ./external-secret.yaml
   - ./pvc.yaml
   - ./kopiur.yaml
-  - ./ciliumnetworkpolicy.yaml

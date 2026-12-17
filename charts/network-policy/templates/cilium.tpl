@@ -191,6 +191,16 @@ spec:
             - port: {{ .port | quote }}
               protocol: {{ default "TCP" .protocol }}
     {{- end }}
+    {{- range .egressFQDNs }}
+    - toFQDNs:
+        {{- range .hosts }}
+        - matchName: {{ . | quote }}
+        {{- end }}
+      toPorts:
+        - ports:
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
+    {{- end }}
     {{- range .egressEntities }}
     - toEntities:
         - {{ .entity }}
@@ -225,5 +235,20 @@ spec:
         - {{ . }}
         {{- end }}
   {{- end }}
-  ingress: []
+  ingress:
+    {{- if not .ingressEndpoints }}
+    []
+    {{- end }}
+    {{- range .ingressEndpoints }}
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ .namespace }}
+            {{- range $key, $value := .selector }}
+            k8s:{{ $key }}: {{ $value | quote }}
+            {{- end }}
+      toPorts:
+        - ports:
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
+    {{- end }}
 {{- end }}
