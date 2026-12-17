@@ -18,7 +18,7 @@ spec:
       ref: repo
     - repoURL: ghcr.io/grafana-community/helm-charts
       chart: loki
-      targetRevision: 22.3.0
+      targetRevision: 22.4.0
       helm:
         releaseName: loki
         valueFiles:
