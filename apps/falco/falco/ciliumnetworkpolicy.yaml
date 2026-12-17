@@ -47,6 +47,7 @@ spec:
               protocol: TCP
     - toFQDNs:
         - matchName: ghcr.io.falco.svc.cluster.local
+        - matchName: pkg-containers.githubusercontent.com.falco.svc.cluster.local
       toPorts:
         - ports:
             - port: "443"
