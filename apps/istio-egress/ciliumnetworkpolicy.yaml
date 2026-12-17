@@ -107,6 +107,8 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+            - port: "10443"
+              protocol: TCP
     - toFQDNs:
         - matchName: "discord.com"
         - matchName: "discord.com.istio-egress.svc.cluster.local"
