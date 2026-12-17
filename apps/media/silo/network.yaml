@@ -70,3 +70,10 @@ cilium:
       dnsEnabled: false
       egressDenyEntities:
         - world
+authorization:
+  serviceDeny:
+    - service: silo-app
+      resourceName: silo-app-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-internal
+      ports: ["8080"]
