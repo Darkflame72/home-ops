@@ -5,7 +5,7 @@
   "properties": {
     "nameOverride": {"type": "string"},
     "namespace": {"type": "string", "minLength": 1},
-    "selector": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
+    "selector": {"type": "object", "additionalProperties": {"type": "string"}},
     "cilium": {"type": "object"},
     "peerAuthentication": {"type": "object"},
     "authorization": {"type": "object"}

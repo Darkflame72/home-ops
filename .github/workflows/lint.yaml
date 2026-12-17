@@ -18,3 +18,8 @@ jobs:
         with:
           python-version: '3.x'
       - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+      - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+        with:
+          version: v4.3.3
+      - name: Validate shared network policy chart
+        run: bash scripts/validate-network-policy-chart.sh
