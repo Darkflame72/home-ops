@@ -146,6 +146,8 @@ metadata:
   namespace: {{ $.Release.Namespace }}
 spec:
   endpointSelector:
+    matchLabels:
+{{ toYaml .selector | indent 6 }}
     {{- if .selectorExpressions }}
     matchExpressions:
       {{- range .selectorExpressions }}
@@ -158,9 +160,6 @@ spec:
           {{- end }}
         {{- end }}
       {{- end }}
-    {{- else }}
-    matchLabels:
-{{ toYaml .selector | indent 6 }}
     {{- end }}
   enableDefaultDeny:
     ingress: {{ .defaultDeny.ingress }}

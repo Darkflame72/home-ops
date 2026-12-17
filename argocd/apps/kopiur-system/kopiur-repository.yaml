@@ -14,6 +14,14 @@ spec:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
       path: apps/kopiur-system/kopiur-repository
       targetRevision: main
+      ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: kopiur-repository-network
+        valueFiles:
+          - $repo/apps/kopiur-system/kopiur-repository/network.yaml
   destination:
     name: in-cluster
     namespace: kopiur-system

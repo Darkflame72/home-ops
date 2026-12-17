@@ -1,0 +1,17 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: kopia-server-egress-default-deny
+      selector:
+        app.kubernetes.io/component: kopia-server
+        app.kubernetes.io/instance: kopiur-primary
+        app.kubernetes.io/name: kopiur-server
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressCIDRs:
+        - cidrs: [10.0.60.15/32]
+          ports:
+            - port: "30188"

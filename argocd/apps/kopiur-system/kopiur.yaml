@@ -12,7 +12,6 @@ spec:
   project: home-ops
   sources:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
-      path: apps/kopiur-system/kopiur
       targetRevision: main
       ref: repo
     - repoURL: ghcr.io/home-operations/charts
@@ -22,6 +21,13 @@ spec:
         releaseName: kopiur
         valueFiles:
           - $repo/apps/kopiur-system/kopiur/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: kopiur-network
+        valueFiles:
+          - $repo/apps/kopiur-system/kopiur/network.yaml
   destination:
     name: in-cluster
     namespace: kopiur-system
