@@ -16,4 +16,3 @@ resources:
   - ./minecraft-bstats.yaml
   - ./silo-external.yaml
   - ./authentik.yaml
-  - ./ciliumnetworkpolicy.yaml

@@ -15,6 +15,14 @@ spec:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
       path: apps/istio-egress
       targetRevision: main
+      ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: istio-egress-network
+        valueFiles:
+          - $repo/apps/istio-egress/network.yaml
   destination:
     name: in-cluster
     namespace: istio-egress
