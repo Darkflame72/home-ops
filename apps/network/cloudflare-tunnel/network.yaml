@@ -15,6 +15,7 @@ cilium:
         - _v2-origintunneld._tcp.argotunnel.com
         - cfd-features.argotunnel.com
         - api.cftunnel.com
+        - api.cftunnel.com.network.svc.cluster.local
       egressEntities:
         - entity: world
           ports:
@@ -28,4 +29,5 @@ cilium:
       egressFQDNs:
         - hosts:
             - api.cftunnel.com
+            - api.cftunnel.com.network.svc.cluster.local
           port: "443"
