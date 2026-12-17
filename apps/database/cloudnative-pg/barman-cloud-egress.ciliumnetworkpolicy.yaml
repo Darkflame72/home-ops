@@ -1,0 +1,29 @@
+# The Barman plugin watches CNPG resources and uploads backups to Garage.
+# Restrict its outbound path to the Kubernetes API and configured object store;
+# inbound plugin RPC and host probes remain available.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: barman-cloud-egress-default-deny
+  namespace: database
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: plugin-barman-cloud
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  ingress: []
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    - toCIDR:
+        - 10.0.60.15/32
+      toPorts:
+        - ports:
+            - port: "30188"
+              protocol: TCP
