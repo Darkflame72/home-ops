@@ -188,6 +188,8 @@
               },
               "dnsProfile": {"type": "string", "enum": ["cluster", "application", "both"]},
               "dnsNames": {"type": "array", "items": {"type": "string"}},
+              "dnsEnabled": {"type": "boolean"},
+              "egressDenyEntities": {"type": "array", "items": {"type": "string", "minLength": 1}},
               "egressEndpoints": {
                 "type": "array",
                 "items": {

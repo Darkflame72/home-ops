@@ -48,3 +48,25 @@ cilium:
           selector:
             gateway.networking.k8s.io/gateway-name: waypoint
           port: "15008"
+    - name: silo-redis-egress-default-deny
+      selector:
+        app: silo-redis
+        app.kubernetes.io/name: dragonfly
+        role: master
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressDenyEntities:
+        - world
+    - name: silo-meilisearch-egress-default-deny
+      selector:
+        app.kubernetes.io/controller: meilisearch
+        app.kubernetes.io/instance: silo
+        app.kubernetes.io/name: silo
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressDenyEntities:
+        - world

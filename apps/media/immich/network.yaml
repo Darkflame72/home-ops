@@ -61,3 +61,14 @@ cilium:
         - entity: world
           ports:
             - port: "443"
+    - name: immich-redis-egress-default-deny
+      selector:
+        app: immich-redis
+        app.kubernetes.io/name: dragonfly
+        role: master
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressDenyEntities:
+        - world

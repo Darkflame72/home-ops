@@ -133,6 +133,11 @@ spec:
     {{- end }}
 {{- end }}
 {{- range .Values.cilium.additionalPolicies }}
+{{- $includeDNS := true }}
+{{- if hasKey . "dnsEnabled" }}
+{{- $includeDNS = .dnsEnabled }}
+{{- end }}
+{{- $hasEgress := or $includeDNS .egressEndpoints .egressEntities .egressCIDRs }}
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -147,6 +152,8 @@ spec:
     ingress: {{ .defaultDeny.ingress }}
     egress: {{ .defaultDeny.egress }}
   egress:
+    {{- if $hasEgress }}
+    {{- if $includeDNS }}
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: {{ $.Values.cilium.dns.namespace }}
@@ -171,6 +178,7 @@ spec:
               {{- range .dnsNames }}
               - matchName: {{ . | quote }}
               {{- end }}
+    {{- end }}
     {{- range .egressEndpoints }}
     - toEndpoints:
         - matchLabels:
@@ -207,5 +215,15 @@ spec:
             {{- end }}
       {{- end }}
     {{- end }}
+    {{- else }}
+    []
+    {{- end }}
+  {{- if .egressDenyEntities }}
+  egressDeny:
+    - toEntities:
+        {{- range .egressDenyEntities }}
+        - {{ . }}
+        {{- end }}
+  {{- end }}
   ingress: []
 {{- end }}
