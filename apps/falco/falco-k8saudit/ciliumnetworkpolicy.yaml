@@ -47,13 +47,13 @@ spec:
         - ports:
             - port: "2801"
               protocol: TCP
-    # Plugin and rules artifacts, pulled by the falcoctl init container from ghcr.io and
-    # falcosecurity.github.io. FQDN learning did not reliably allow these addresses (Cilium
-    # learned them under search-suffixed names and the connections were still dropped), so this
-    # allows outbound HTTPS to any destination. Accepted trade-off: the listener pod is
-    # unprivileged, holds no credentials and only receives audit events from Fluent Bit.
-    - toEntities:
-        - world
+    # The installer downloads pinned artifacts and verifies Sigstore signatures.
+    # DNS observes these exact hosts with the namespace search suffix attached.
+    - toFQDNs:
+        - matchName: falcosecurity.github.io.falco.svc.cluster.local
+        - matchName: ghcr.io.falco.svc.cluster.local
+        - matchName: pkg-containers.githubusercontent.com.falco.svc.cluster.local
+        - matchName: tuf-repo-cdn.sigstore.dev.falco.svc.cluster.local
       toPorts:
         - ports:
             - port: "443"
