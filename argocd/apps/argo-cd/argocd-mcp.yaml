@@ -23,6 +23,13 @@ spec:
         releaseName: argocd-mcp
         valueFiles:
           - $repo/apps/argocd/argocd-mcp/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: argocd-mcp-network
+        valueFiles:
+          - $repo/apps/argocd/argocd-mcp/network.yaml
   destination:
     name: in-cluster
     namespace: argocd
