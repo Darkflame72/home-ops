@@ -13,7 +13,6 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: distribution-auth
-        istio.io/dataplane-mode: none
     spec:
       securityContext:
         runAsNonRoot: true

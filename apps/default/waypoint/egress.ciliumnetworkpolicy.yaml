@@ -66,6 +66,8 @@ spec:
         - k8sService: { namespace: default, serviceName: bar-assistant-frontend }
         - k8sService: { namespace: default, serviceName: bentopdf }
         - k8sService: { namespace: default, serviceName: dmarc-report-viewer }
+        - k8sService: { namespace: default, serviceName: distribution }
+        - k8sService: { namespace: default, serviceName: distribution-auth }
         - k8sService: { namespace: default, serviceName: echo-server }
         - k8sService: { namespace: default, serviceName: excalidraw }
         - k8sService: { namespace: default, serviceName: forgejo-http }
@@ -83,19 +85,6 @@ spec:
       toPorts:
         - ports:
             - port: "15008"
-              protocol: TCP
-    - toServices:
-        - k8sService: { namespace: default, serviceName: distribution }
-      toPorts:
-        - ports:
-            - port: "5000"
-              protocol: TCP
-    - toServices:
-        - k8sService: { namespace: default, serviceName: distribution }
-        - k8sService: { namespace: default, serviceName: distribution-auth }
-      toPorts:
-        - ports:
-            - port: "5001"
               protocol: TCP
     - toServices:
         - k8sService: { namespace: default, serviceName: forgejo-postgres-r }

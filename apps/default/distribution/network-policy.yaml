@@ -1,4 +1,6 @@
 ---
+# The ambient waypoint is the normal service path. Forgejo's unmeshed Actions
+# runner also gets narrow direct access for CI image pushes and token requests.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -19,6 +21,12 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
             gateway.networking.k8s.io/gateway-name: envoy-internal
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: forgejo-runners
+            k8s:app.kubernetes.io/name: forgejo-runner
       toPorts:
         - ports:
             - port: "5000"
@@ -89,6 +97,12 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
             gateway.networking.k8s.io/gateway-name: envoy-internal
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: forgejo-runners
+            k8s:app.kubernetes.io/name: forgejo-runner
       toPorts:
         - ports:
             - port: "5001"
