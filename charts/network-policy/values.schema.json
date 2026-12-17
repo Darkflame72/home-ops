@@ -262,14 +262,31 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["namespace", "selector", "port"],
+                  "required": ["port"],
                   "additionalProperties": false,
                   "properties": {
                     "namespace": {"type": "string", "minLength": 1},
                     "selector": {"$ref": "#/definitions/labels"},
+                    "sources": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "required": ["namespace", "selector"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "namespace": {"type": "string", "minLength": 1},
+                          "selector": {"$ref": "#/definitions/labels"}
+                        }
+                      }
+                    },
                     "port": {"type": "string", "pattern": "^[0-9]+$"},
                     "protocol": {"type": "string", "enum": ["TCP", "UDP", "ANY"]}
-                  }
+                  },
+                  "oneOf": [
+                    {"required": ["sources"], "not": {"required": ["namespace"]}},
+                    {"required": ["namespace", "selector"], "not": {"required": ["sources"]}}
+                  ]
                 }
               },
               "ingressEntities": {

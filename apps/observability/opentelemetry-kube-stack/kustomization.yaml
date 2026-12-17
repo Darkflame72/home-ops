@@ -8,5 +8,4 @@ resources:
   - ./external-secret.yaml
   - ./httproute.yaml
   - ./control-plane-collector.yaml
-  - ./daemon-collector-ingress.ciliumnetworkpolicy.yaml
   - ./daemon-collector-authorizationpolicy.yaml

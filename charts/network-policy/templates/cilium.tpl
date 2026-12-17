@@ -302,11 +302,21 @@ spec:
     {{- end }}
     {{- range .ingressEndpoints }}
     - fromEndpoints:
+        {{- if .sources }}
+        {{- range .sources }}
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: {{ .namespace }}
             {{- range $key, $value := .selector }}
             k8s:{{ $key }}: {{ $value | quote }}
             {{- end }}
+        {{- end }}
+        {{- else }}
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ .namespace }}
+            {{- range $key, $value := .selector }}
+            k8s:{{ $key }}: {{ $value | quote }}
+            {{- end }}
+        {{- end }}
       toPorts:
         - ports:
             - port: {{ .port | quote }}
