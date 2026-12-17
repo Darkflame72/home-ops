@@ -12,7 +12,6 @@ spec:
   project: home-ops
   sources:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
-      path: apps/kube-system/snapshot-controller
       targetRevision: main
       ref: repo
     - repoURL: ghcr.io/piraeusdatastore/helm-charts
@@ -22,6 +21,13 @@ spec:
         releaseName: snapshot-controller
         valueFiles:
           - $repo/apps/kube-system/snapshot-controller/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: snapshot-controller-network
+        valueFiles:
+          - $repo/apps/kube-system/snapshot-controller/network.yaml
   destination:
     name: in-cluster
     namespace: kube-system
