@@ -1,0 +1,31 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: rook-ceph-operator-egress-default-deny
+      selector:
+        app: rook-ceph-operator
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+        - entity: host
+          ports:
+            - port: "3300"
+            - port: "6789"
+            - port: "6804"
+        - entity: remote-node
+          ports:
+            - port: "3300"
+            - port: "6789"
+            - port: "6804"
+        - entity: kube-apiserver
+          ports:
+            - port: "3300"
+            - port: "6789"
+            - port: "6804"

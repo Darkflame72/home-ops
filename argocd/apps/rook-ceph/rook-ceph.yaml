@@ -12,7 +12,6 @@ spec:
   project: home-ops
   sources:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
-      path: apps/rook-ceph/operator
       targetRevision: main
       ref: repo
     - repoURL: ghcr.io/rook
@@ -22,6 +21,13 @@ spec:
         releaseName: rook-ceph
         valueFiles:
           - $repo/apps/rook-ceph/operator/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: rook-ceph-network
+        valueFiles:
+          - $repo/apps/rook-ceph/operator/network.yaml
   destination:
     name: in-cluster
     namespace: rook-ceph

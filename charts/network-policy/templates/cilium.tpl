@@ -178,6 +178,7 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
+          {{ if not .dnsUnrestricted }}
           rules:
             dns:
               {{- $dnsPatterns := $.Values.cilium.dns.clusterPatterns }}
@@ -194,6 +195,7 @@ spec:
               {{- range .dnsNames }}
               - matchName: {{ . | quote }}
               {{- end }}
+          {{ end }}
     {{- end }}
     {{- range .egressEndpoints }}
     - toEndpoints:
