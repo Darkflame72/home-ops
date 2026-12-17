@@ -1,0 +1,23 @@
+---
+# The operator reconciles Dragonfly resources through the Kubernetes API;
+# health and metrics are served inbound.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: dragonfly-operator-egress-default-deny
+  namespace: database
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: dragonfly-operator
+      k8s:app.kubernetes.io/name: dragonfly-operator
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
