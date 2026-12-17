@@ -73,6 +73,7 @@ portal:
       memory: 64Mi
 
 core:
+  serviceAccountName: harbor-core
   existingSecret: harbor-core-keys
   existingXsrfSecret: harbor-core-keys
   secretName: harbor-token-ca
@@ -84,6 +85,7 @@ core:
       memory: 512Mi
 
 jobservice:
+  serviceAccountName: harbor-jobservice
   existingSecret: harbor-jobservice-keys
   resources:
     requests:
@@ -93,6 +95,7 @@ jobservice:
       memory: 512Mi
 
 registry:
+  serviceAccountName: harbor-registry
   existingSecret: harbor-registry-keys
   credentials:
     existingSecret: harbor-registry-credentials

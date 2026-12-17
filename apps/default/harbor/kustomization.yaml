@@ -9,6 +9,7 @@ resources:
   - ./jobservice-egress.ciliumnetworkpolicy.yaml
   - ./registry-egress.ciliumnetworkpolicy.yaml
   - ./trivy-serviceaccount.yaml
+  - ./telemetry-serviceaccounts.yaml
   - ./trivy-egress.yaml
   - ./postgres-egress.ciliumnetworkpolicy.yaml
   - ./redis-egress.ciliumnetworkpolicy.yaml
