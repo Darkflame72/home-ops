@@ -82,7 +82,7 @@ CoreDNS serves in-cluster names. Its upstream forwarders are configured in `apps
 
 ## Network Policy
 
-Cilium enforces L3/L4 policy for every pod. Istio ambient provides workload identity and mTLS where enabled; waypoints provide service-level authorization. Use Hubble and application health checks before and after policy changes. Keep required DNS, API, database, telemetry, backup, probe, and external paths explicit. Cert-manager controller egress is scoped to its API, ACME, Cloudflare, and DNS-over-HTTPS dependencies; its webhook is limited to DNS and the API. ExternalDNS is scoped to the Kubernetes API and `api.cloudflare.com:443` for the configured `darkflame.dev` zone.
+Cilium enforces L3/L4 policy for every pod. Istio ambient provides workload identity and mTLS where enabled; waypoints provide service-level authorization. Use Hubble and application health checks before and after policy changes. Keep required DNS, API, database, telemetry, backup, probe, and external paths explicit. Cert-manager controller egress is scoped to its API, ACME, Cloudflare, and DNS-over-HTTPS dependencies; its webhook is limited to DNS and the API. ExternalDNS is scoped to the Kubernetes API and `api.cloudflare.com:443` for the configured `darkflame.dev` zone. Cloudflare Tunnel egress is limited to DNS, the external Envoy origin, and QUIC/UDP 7844 to Cloudflare edges.
 
 ## Off-cluster Network
 
