@@ -1,0 +1,322 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: argocd-server-egress
+      selector:
+        app.kubernetes.io/instance: argocd
+        app.kubernetes.io/name: argocd-server
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEndpoints:
+        - namespace: argocd
+          selector:
+            app: redis-ha-haproxy
+            release: argocd
+          port: "6379"
+        - namespace: default
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+            gateway.networking.k8s.io/gateway-class-name: istio-waypoint
+          port: "15008"
+        - namespace: istio-egress
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
+      egressFQDNs:
+        - hosts:
+            - id.darkflame.dev
+            - id.darkflame.dev.argocd.svc.cluster.local
+            - id.darkflame.dev.svc.cluster.local
+            - id.darkflame.dev.cluster.local
+            - external.darkflame.dev
+            - github.com
+            - github.com.argocd.svc.cluster.local
+            - github.com.svc.cluster.local
+            - github.com.cluster.local
+            - release-assets.githubusercontent.com
+            - release-assets.githubusercontent.com.argocd.svc.cluster.local
+            - release-assets.githubusercontent.com.svc.cluster.local
+            - release-assets.githubusercontent.com.cluster.local
+          port: "443"
+    - name: argocd-server-ingress
+      selector:
+        app.kubernetes.io/instance: argocd
+        app.kubernetes.io/name: argocd-server
+      defaultDeny:
+        ingress: true
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - port: "15008"
+          sources:
+            - namespace: network
+              selector:
+                gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            - namespace: network
+              selector:
+                gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+            - namespace: argocd
+              selector:
+                app.kubernetes.io/name: argocd-mcp
+            - namespace: observability
+              selector:
+                app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+      ingressCIDRs:
+        - cidrs:
+            - 169.254.7.127/32
+          ports:
+            - port: "8080"
+    - name: argocd-application-controller-egress
+      selector:
+        app.kubernetes.io/instance: argocd
+        app.kubernetes.io/name: argocd-application-controller
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: names
+      dnsNames:
+        - argocd-repo-server.argocd.svc.cluster.local.argocd.svc.cluster.local
+        - argocd-repo-server.argocd.svc.cluster.local.svc.cluster.local
+        - argocd-repo-server.argocd.svc.cluster.local.cluster.local
+        - argocd-repo-server.argocd.svc.cluster.local
+        - argocd-redis-ha-haproxy.argocd.svc.cluster.local.argocd.svc.cluster.local
+        - argocd-redis-ha-haproxy.argocd.svc.cluster.local.svc.cluster.local
+        - argocd-redis-ha-haproxy.argocd.svc.cluster.local.cluster.local
+        - argocd-redis-ha-haproxy.argocd.svc.cluster.local
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressEndpoints:
+        - namespace: argocd
+          selector:
+            app.kubernetes.io/name: argocd-repo-server
+          port: "8081"
+        - namespace: argocd
+          selector:
+            app: redis-ha-haproxy
+          port: "6379"
+    - name: argocd-application-controller-ingress
+      selector:
+        app.kubernetes.io/instance: argocd
+        app.kubernetes.io/name: argocd-application-controller
+      defaultDeny:
+        ingress: true
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+          port: "8082"
+      ingressEntities:
+        - entity: host
+          ports:
+            - port: "8082"
+    - name: argocd-applicationset-egress
+      selector:
+        app.kubernetes.io/instance: argocd
+        app.kubernetes.io/name: argocd-applicationset-controller
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+    - name: argocd-applicationset-ingress
+      selector:
+        app.kubernetes.io/instance: argocd
+        app.kubernetes.io/name: argocd-applicationset-controller
+      defaultDeny:
+        ingress: true
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+          port: "8080"
+    - name: argocd-repo-server-egress
+      selector:
+        app.kubernetes.io/instance: argocd
+        app.kubernetes.io/name: argocd-repo-server
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEntities:
+        - entity: world
+          ports:
+            - port: "443"
+      egressEndpoints:
+        - namespace: argocd
+          selector:
+            app: redis-ha-haproxy
+          port: "6379"
+    - name: argocd-repo-server-ingress
+      selector:
+        app.kubernetes.io/instance: argocd
+        app.kubernetes.io/name: argocd-repo-server
+      defaultDeny:
+        ingress: true
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - namespace: argocd
+          selector:
+            app.kubernetes.io/name: argocd-application-controller
+          port: "8081"
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+          port: "8084"
+      ingressEntities:
+        - entity: host
+          ports:
+            - port: "8084"
+    - name: argocd-redis-server-egress-default-deny
+      selector:
+        app: redis-ha
+        release: argocd
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEndpoints:
+        - namespace: argocd
+          selector:
+            app: redis-ha
+            release: argocd
+          port: "6379"
+        - namespace: argocd
+          selector:
+            app: redis-ha
+            release: argocd
+          port: "26379"
+    - name: argocd-redis-server-ingress
+      selector:
+        app: redis-ha
+        release: argocd
+      defaultDeny:
+        ingress: true
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - port: "6379"
+          sources:
+            - namespace: argocd
+              selector:
+                app: redis-ha-haproxy
+                release: argocd
+            - namespace: argocd
+              selector:
+                app: redis-ha
+                release: argocd
+        - port: "26379"
+          sources:
+            - namespace: argocd
+              selector:
+                app: redis-ha-haproxy
+                release: argocd
+            - namespace: argocd
+              selector:
+                app: redis-ha
+                release: argocd
+      ingressEntities:
+        - entity: host
+          ports:
+            - port: "6379"
+    - name: argocd-redis-haproxy-egress
+      selector:
+        app: redis-ha-haproxy
+        release: argocd
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEndpoints:
+        - namespace: argocd
+          selector:
+            app: redis-ha
+            release: argocd
+          port: "6379"
+        - namespace: argocd
+          selector:
+            app: redis-ha
+            release: argocd
+          port: "26379"
+    - name: argocd-redis-haproxy-ingress
+      selector:
+        app: redis-ha-haproxy
+        release: argocd
+      defaultDeny:
+        ingress: true
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - namespace: argocd
+          selector:
+            app.kubernetes.io/name: argocd-server
+          port: "6379"
+        - namespace: argocd
+          selector:
+            app.kubernetes.io/name: argocd-application-controller
+          port: "6379"
+        - namespace: argocd
+          selector:
+            app.kubernetes.io/name: argocd-repo-server
+          port: "6379"
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+          port: "9101"
+      ingressEntities:
+        - entity: host
+          ports:
+            - port: "8888"
+    - name: argocd-notifications-egress
+      selector:
+        app.kubernetes.io/instance: argocd
+        app.kubernetes.io/name: argocd-notifications-controller
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: names
+      dnsNames:
+        - api.github.com.argocd.svc.cluster.local
+        - api.github.com.svc.cluster.local
+        - api.github.com.cluster.local
+        - api.github.com
+        - opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.argocd.svc.cluster.local
+        - opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.svc.cluster.local
+        - opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.cluster.local
+        - opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressFQDNs:
+        - hosts:
+            - api.github.com
+            - api.github.com.argocd.svc.cluster.local
+            - api.github.com.svc.cluster.local
+            - api.github.com.cluster.local
+          port: "443"
+      egressEndpoints:
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-gateway-collector
+          port: "4318"
+peerAuthentication:
+  additional:
+    - name: argocd-server-strict-mtls
+      selector:
+        app.kubernetes.io/name: argocd-server

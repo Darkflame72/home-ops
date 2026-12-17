@@ -287,7 +287,7 @@ spec:
         {{- end }}
   {{- end }}
   ingress:
-    {{- if and (not .ingressEndpoints) (not .ingressEntities) }}
+    {{- if and (not .ingressEndpoints) (not .ingressEntities) (not .ingressCIDRs) }}
     []
     {{- end }}
     {{- range .ingressEntities }}
@@ -321,5 +321,17 @@ spec:
         - ports:
             - port: {{ .port | quote }}
               protocol: {{ default "TCP" .protocol }}
+    {{- end }}
+    {{- range .ingressCIDRs }}
+    - fromCIDR:
+        {{- range .cidrs }}
+        - {{ . | quote }}
+        {{- end }}
+      toPorts:
+        - ports:
+            {{- range .ports }}
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
+            {{- end }}
     {{- end }}
 {{- end }}
