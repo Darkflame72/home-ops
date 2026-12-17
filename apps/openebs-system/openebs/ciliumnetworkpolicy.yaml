@@ -1,0 +1,24 @@
+---
+# The provisioner uses its in-cluster Kubernetes client for node and PV
+# operations. Hubble shows no other egress dependency.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: localpv-provisioner-egress-default-deny
+  namespace: openebs-system
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app: localpv-provisioner
+      k8s:component: localpv-provisioner
+      k8s:release: openebs
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
