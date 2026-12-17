@@ -146,8 +146,22 @@ metadata:
   namespace: {{ $.Release.Namespace }}
 spec:
   endpointSelector:
+    {{- if .selectorExpressions }}
+    matchExpressions:
+      {{- range .selectorExpressions }}
+      - key: k8s:{{ .key }}
+        operator: {{ .operator }}
+        {{- if .values }}
+        values:
+          {{- range .values }}
+          - {{ . | quote }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+    {{- else }}
     matchLabels:
 {{ toYaml .selector | indent 6 }}
+    {{- end }}
   enableDefaultDeny:
     ingress: {{ .defaultDeny.ingress }}
     egress: {{ .defaultDeny.egress }}

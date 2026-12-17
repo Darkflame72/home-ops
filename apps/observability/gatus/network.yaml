@@ -51,6 +51,27 @@ cilium:
         - port: "443"
         - port: "6443"
   additionalPolicies:
+    - name: observability-egress-default-deny
+      selector: {}
+      selectorExpressions:
+        - key: app
+          operator: NotIn
+          values: [grafana]
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [grafana-operator, grafana-mcp]
+        - key: app.kubernetes.io/instance
+          operator: NotIn
+          values: [gatus]
+        - key: app.kubernetes.io/instance
+          operator: NotIn
+          values: [blackbox-exporter]
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: cluster
+      egressEntities:
+        - entity: cluster
     - name: grafana-operator-dashboard-egress
       selector:
         app.kubernetes.io/instance: grafana-operator

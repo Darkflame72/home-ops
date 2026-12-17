@@ -177,6 +177,19 @@
             "properties": {
               "name": {"type": "string", "minLength": 1},
               "selector": {"$ref": "#/definitions/labels"},
+              "selectorExpressions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["key", "operator"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {"type": "string", "minLength": 1},
+                    "operator": {"type": "string", "enum": ["In", "NotIn", "Exists", "DoesNotExist"]},
+                    "values": {"type": "array", "items": {"type": "string"}}
+                  }
+                }
+              },
               "defaultDeny": {
                 "type": "object",
                 "required": ["ingress", "egress"],
