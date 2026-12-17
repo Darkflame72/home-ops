@@ -9,7 +9,7 @@ cilium:
       defaultDeny:
         ingress: false
         egress: true
-      dnsUnrestricted: true
+      dnsProfile: unrestricted
       egressEndpoints:
         - namespace: falco
           selector:
