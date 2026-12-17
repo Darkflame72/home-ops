@@ -1,0 +1,49 @@
+namespace: default
+selector:
+  app.kubernetes.io/instance: skills-mcp
+  app.kubernetes.io/name: skills-mcp
+resourceNames:
+  cilium: skills-mcp-default-deny
+  peerAuthentication: skills-mcp-strict-mtls
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: true
+    egress: true
+  egress:
+    - hosts:
+        - chatgpt.com
+        - chatgpt.com.default.svc.cluster.local
+      port: "443"
+  egressEndpoints:
+    - namespace: default
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+    - namespace: istio-egress
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
+    - namespace: observability
+      selector:
+        app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+      port: "15008"
+  ingress:
+    - name: internal-gateway
+      namespace: network
+      selectorKey: gateway.networking.k8s.io/gateway-name
+      selectorValue: envoy-internal
+peerAuthentication:
+  enabled: true
+authorization:
+  allowResourceName: skills-mcp-allowed-callers
+  workloadAllow:
+    - name: internal-gateway
+      principal: cluster.local/ns/network/sa/envoy-internal
+      port: "8080"
+  serviceDeny:
+    - service: skills-mcp
+      resourceName: skills-mcp-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-internal
+      ports: ["80"]
