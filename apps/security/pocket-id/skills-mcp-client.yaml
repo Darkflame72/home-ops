@@ -9,6 +9,7 @@ spec:
   clientID: skills
   callbackUrls:
     - https://skills.darkflame.dev/api/v1/auth/callback
+    - https://skills.darkflame.dev/oauth/callback
   launchUrl: https://skills.darkflame.dev
   isPublic: true
   deviceCodeEnabled: false
