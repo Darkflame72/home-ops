@@ -37,6 +37,15 @@ spec:
         - matchLabels:
             k8s:app.kubernetes.io/managed-by: cloudnative-pg
             k8s:cnpg.io/podRole: instance
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: In
+              values:
+                - comms
+                - default
+                - media
+                - observability
+                - security
       toPorts:
         - ports:
             - port: "8000"
