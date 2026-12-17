@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/exosomatic/skills-mcp/main/charts/skills-mcp/values.schema.json
 image:
   repository: ghcr.io/exosomatic/skills-mcp
-  tag: "sha-1a94a80@sha256:b6982b38d8ab19cb049227117e1b43e6aac1b0a4fbe61004f242460e815ff09b"
+  tag: "sha-103a7fe@sha256:051795111f22195e923f5d4a6a4d3f975b53300b8eadd6fd365fd7a75953acf4"
 
 replicaCount: 1
 
