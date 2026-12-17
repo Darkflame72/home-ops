@@ -1,5 +1,4 @@
-selector:
-  app: anubis-forgejo
+selector: {}
 cilium:
   enabled: false
   dns:
@@ -106,12 +105,15 @@ cilium:
             - port: "80"
             - port: "443"
 authorization:
-  workloadDeny:
-    - resourceName: anubis-forgejo-deny-unapproved-callers
+  serviceDeny:
+    - service: anubis-forgejo
+      resourceName: anubis-forgejo-deny-unapproved-callers
       principals:
         - cluster.local/ns/network/sa/envoy-external
       ports: ["80"]
 peerAuthentication:
   enabled: true
+  selector:
+    app: anubis-forgejo
 resourceNames:
   peerAuthentication: anubis-forgejo-strict-mtls
