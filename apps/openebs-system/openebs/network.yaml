@@ -1,0 +1,17 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: localpv-provisioner-egress-default-deny
+      selector:
+        app: localpv-provisioner
+        component: localpv-provisioner
+        release: openebs
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "6443"

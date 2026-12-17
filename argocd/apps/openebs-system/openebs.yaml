@@ -12,7 +12,6 @@ spec:
   project: home-ops
   sources:
     - repoURL: "https://github.com/Darkflame72/home-ops.git"
-      path: apps/openebs-system/openebs
       targetRevision: main
       ref: repo
     - repoURL: ghcr.io/openebs/charts
@@ -22,6 +21,13 @@ spec:
         releaseName: openebs
         valueFiles:
           - $repo/apps/openebs-system/openebs/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: openebs-network
+        valueFiles:
+          - $repo/apps/openebs-system/openebs/network.yaml
   destination:
     name: in-cluster
     namespace: openebs-system
