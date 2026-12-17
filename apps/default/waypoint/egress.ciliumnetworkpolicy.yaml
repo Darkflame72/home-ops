@@ -1,0 +1,128 @@
+# The shared service waypoint forwards to default namespace Services. Allow
+# HBONE to meshed backends, direct ports for workloads opted out of ambient,
+# and the observed DNS, API, Istiod and telemetry paths.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-waypoint-egress-default-deny
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:gateway.networking.k8s.io/gateway-name: waypoint
+  enableDefaultDeny:
+    egress: true
+    ingress: false
+  ingress: []
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.*.cluster.local"
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-system
+            k8s:app: istiod
+      toPorts:
+        - ports:
+            - port: "15012"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    - toServices:
+        - k8sService: { namespace: default, serviceName: anubis-forgejo }
+        - k8sService: { namespace: default, serviceName: atuin }
+        - k8sService: { namespace: default, serviceName: bar-assistant-backend }
+        - k8sService: { namespace: default, serviceName: bar-assistant-frontend }
+        - k8sService: { namespace: default, serviceName: bentopdf }
+        - k8sService: { namespace: default, serviceName: dmarc-report-viewer }
+        - k8sService: { namespace: default, serviceName: echo-server }
+        - k8sService: { namespace: default, serviceName: excalidraw }
+        - k8sService: { namespace: default, serviceName: forgejo-http }
+        - k8sService: { namespace: default, serviceName: forgejo-ssh }
+        - k8sService: { namespace: default, serviceName: harbor-core }
+        - k8sService: { namespace: default, serviceName: harbor-exporter }
+        - k8sService: { namespace: default, serviceName: harbor-jobservice }
+        - k8sService: { namespace: default, serviceName: harbor-portal }
+        - k8sService: { namespace: default, serviceName: harbor-registry }
+        - k8sService: { namespace: default, serviceName: harbor-trivy }
+        - k8sService: { namespace: default, serviceName: miniflux }
+        - k8sService: { namespace: default, serviceName: nextcloud }
+        - k8sService: { namespace: default, serviceName: skills-mcp }
+        - k8sService: { namespace: default, serviceName: smtp-relay }
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    - toServices:
+        - k8sService: { namespace: default, serviceName: distribution }
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
+    - toServices:
+        - k8sService: { namespace: default, serviceName: distribution }
+        - k8sService: { namespace: default, serviceName: distribution-auth }
+      toPorts:
+        - ports:
+            - port: "5001"
+              protocol: TCP
+    - toServices:
+        - k8sService: { namespace: default, serviceName: forgejo-postgres-r }
+        - k8sService: { namespace: default, serviceName: forgejo-postgres-ro }
+        - k8sService: { namespace: default, serviceName: forgejo-postgres-rw }
+        - k8sService: { namespace: default, serviceName: harbor-postgres-r }
+        - k8sService: { namespace: default, serviceName: harbor-postgres-ro }
+        - k8sService: { namespace: default, serviceName: harbor-postgres-rw }
+        - k8sService: { namespace: default, serviceName: miniflux-postgres-r }
+        - k8sService: { namespace: default, serviceName: miniflux-postgres-ro }
+        - k8sService: { namespace: default, serviceName: miniflux-postgres-rw }
+        - k8sService: { namespace: default, serviceName: nextcloud-postgres-r }
+        - k8sService: { namespace: default, serviceName: nextcloud-postgres-ro }
+        - k8sService: { namespace: default, serviceName: nextcloud-postgres-rw }
+        - k8sService: { namespace: default, serviceName: skills-postgres-r }
+        - k8sService: { namespace: default, serviceName: skills-postgres-ro }
+        - k8sService: { namespace: default, serviceName: skills-postgres-rw }
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toServices:
+        - k8sService: { namespace: default, serviceName: bar-assistant-redis }
+        - k8sService: { namespace: default, serviceName: forgejo-redis }
+        - k8sService: { namespace: default, serviceName: harbor-redis }
+        - k8sService: { namespace: default, serviceName: nextcloud-redis }
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
