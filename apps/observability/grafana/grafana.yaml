@@ -17,10 +17,11 @@ spec:
     auth.anonymous:
       enabled: "false"
     auth:
+      disable_login_form: "true"
       signout_redirect_url: "https://id.darkflame.dev/api/oidc/end-session"
       oauth_auto_login: "true"
     auth.basic:
-      enabled: "true"
+      enabled: "false"
     auth.generic_oauth:
       name: Pocket ID
       enabled: "true"
