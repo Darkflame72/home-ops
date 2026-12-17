@@ -1,0 +1,15 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: barman-cloud-egress-default-deny
+      selector:
+        app.kubernetes.io/name: plugin-barman-cloud
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "6443"
