@@ -1,0 +1,16 @@
+selector: {}
+cilium:
+  enabled: false
+  additionalPolicies:
+    - name: runner-scale-set-controller-egress-default-deny
+      selector:
+        app.kubernetes.io/name: gha-rs-controller
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
