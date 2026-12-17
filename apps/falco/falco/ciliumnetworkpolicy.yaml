@@ -45,3 +45,9 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    - toFQDNs:
+        - matchName: ghcr.io.falco.svc.cluster.local
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
