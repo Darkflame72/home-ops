@@ -13,24 +13,87 @@ spec:
     ingress: true
     egress: false
   ingress:
-    # OTLP receivers are cluster-internal producers from both meshed and
-    # unmeshed namespaces. The port scope keeps the bypassed inbound path small.
-    - fromEntities:
-        - cluster
+    # Ambient traffic reaches the bypassed receiver over HBONE. Keep the
+    # source service accounts explicit at the Cilium L3/L4 boundary.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: agents
+            k8s:io.cilium.k8s.policy.serviceaccount: agentgateway-proxy
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: agents
+            k8s:io.cilium.k8s.policy.serviceaccount: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            k8s:io.cilium.k8s.policy.serviceaccount: gotosocial
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            k8s:io.cilium.k8s.policy.serviceaccount: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:io.cilium.k8s.policy.serviceaccount: harbor-core
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:io.cilium.k8s.policy.serviceaccount: harbor-jobservice
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:io.cilium.k8s.policy.serviceaccount: harbor-registry
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:io.cilium.k8s.policy.serviceaccount: harbor-trivy
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:io.cilium.k8s.policy.serviceaccount: skills-mcp
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            k8s:io.cilium.k8s.policy.serviceaccount: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-egress
+            k8s:io.cilium.k8s.policy.serviceaccount: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            k8s:io.cilium.k8s.policy.serviceaccount: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:io.cilium.k8s.policy.serviceaccount: envoy-external
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:io.cilium.k8s.policy.serviceaccount: envoy-internal
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:io.cilium.k8s.policy.serviceaccount: grafana-sa
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:io.cilium.k8s.policy.serviceaccount: opentelemetry-kube-stack-collector-collector
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: renovate
+            k8s:io.cilium.k8s.policy.serviceaccount: waypoint
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
+            k8s:io.cilium.k8s.policy.serviceaccount: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    # Direct OTLP gRPC producers that do not traverse Ambient.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-system
+            k8s:app: istiod
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: policy
+            k8s:io.cilium.k8s.policy.serviceaccount: kyverno-admission-controller
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-egress
+            k8s:io.cilium.k8s.policy.serviceaccount: waypoint
       toPorts:
         - ports:
             - port: "4317"
-              protocol: TCP
-            - port: "4318"
-              protocol: TCP
-            # Ambient senders use HBONE to reach the receiver even though
-            # inbound capture is bypassed at the collector pod.
-            - port: "15008"
               protocol: TCP
     # The central collector scrapes each daemon collector's self-telemetry.
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
+            k8s:io.cilium.k8s.policy.serviceaccount: opentelemetry-kube-stack-collector-collector
       toPorts:
         - ports:
             - port: "8888"
