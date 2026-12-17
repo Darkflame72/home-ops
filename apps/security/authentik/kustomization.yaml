@@ -13,6 +13,7 @@ resources:
   - ./peer-authentication.yaml
   - ./workload-egress.ciliumnetworkpolicy.yaml
   - ./httproute-oauth2-trailing-slash-fix.yaml
+  - ./httproute-internal.yaml
 configMapGenerator:
   - name: authentik-blueprints
     files:
