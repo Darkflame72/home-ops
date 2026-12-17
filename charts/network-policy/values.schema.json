@@ -208,11 +208,24 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["namespace", "selector", "port"],
+                  "required": ["selector", "port"],
                   "additionalProperties": false,
                   "properties": {
                     "namespace": {"type": "string", "minLength": 1},
                     "selector": {"$ref": "#/definitions/labels"},
+                    "selectorExpressions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["key", "operator"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "key": {"type": "string", "minLength": 1},
+                          "operator": {"type": "string", "enum": ["In", "NotIn", "Exists", "DoesNotExist"]},
+                          "values": {"type": "array", "items": {"type": "string"}}
+                        }
+                      }
+                    },
                     "port": {"type": "string", "pattern": "^[0-9]+$"},
                     "protocol": {"type": "string", "enum": ["TCP", "UDP", "ANY"]}
                   }

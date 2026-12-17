@@ -199,10 +199,25 @@ spec:
     {{- range .egressEndpoints }}
     - toEndpoints:
         - matchLabels:
+            {{- if .namespace }}
             k8s:io.kubernetes.pod.namespace: {{ .namespace }}
+            {{- end }}
             {{- range $key, $value := .selector }}
             k8s:{{ $key }}: {{ $value | quote }}
             {{- end }}
+          {{- if .selectorExpressions }}
+          matchExpressions:
+            {{- range .selectorExpressions }}
+            - key: k8s:{{ .key }}
+              operator: {{ .operator }}
+              {{- if .values }}
+              values:
+                {{- range .values }}
+                - {{ . | quote }}
+                {{- end }}
+              {{- end }}
+            {{- end }}
+          {{- end }}
       toPorts:
         - ports:
             - port: {{ .port | quote }}

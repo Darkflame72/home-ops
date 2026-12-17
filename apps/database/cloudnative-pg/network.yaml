@@ -2,6 +2,36 @@ selector: {}
 cilium:
   enabled: false
   additionalPolicies:
+    - name: cloudnative-pg-operator-egress-default-deny
+      selector:
+        app.kubernetes.io/instance: cloudnative-pg
+        app.kubernetes.io/name: cloudnative-pg
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsUnrestricted: true
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "6443"
+      egressEndpoints:
+        - selector:
+            app.kubernetes.io/managed-by: cloudnative-pg
+            cnpg.io/podRole: instance
+          selectorExpressions:
+            - key: io.kubernetes.pod.namespace
+              operator: In
+              values:
+                - comms
+                - default
+                - media
+                - observability
+                - security
+          port: "8000"
+        - namespace: database
+          selector:
+            app.kubernetes.io/name: plugin-barman-cloud
+          port: "9090"
     - name: barman-cloud-egress-default-deny
       selector:
         app.kubernetes.io/name: plugin-barman-cloud
