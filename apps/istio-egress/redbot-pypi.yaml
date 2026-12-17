@@ -1,6 +1,6 @@
 ---
-# Redbot checks PyPI and fetches release metadata/files while starting. Keep
-# those dependencies on the shared waypoint and grant them only to Redbot.
+# Redbot and Renovate check PyPI metadata and fetch release files. Keep those
+# dependencies on the shared waypoint and grant them only to those callers.
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
@@ -12,6 +12,7 @@ spec:
     - files.pythonhosted.org
   exportTo:
     - comms
+    - renovate
   location: MESH_EXTERNAL
   ports:
     - number: 443
@@ -35,6 +36,7 @@ spec:
         - source:
             principals:
               - cluster.local/ns/comms/sa/redbot
+              - cluster.local/ns/renovate/sa/default
       to:
         - operation:
             ports:
