@@ -23,6 +23,13 @@ spec:
         releaseName: excalidraw
         valueFiles:
           - $repo/apps/default/excalidraw/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: excalidraw-network
+        valueFiles:
+          - $repo/apps/default/excalidraw/network.yaml
   destination:
     name: in-cluster
     namespace: default
