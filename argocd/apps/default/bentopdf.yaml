@@ -23,6 +23,13 @@ spec:
         releaseName: bentopdf
         valueFiles:
           - $repo/apps/default/bentopdf/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: bentopdf-network
+        valueFiles:
+          - $repo/apps/default/bentopdf/network.yaml
   destination:
     name: in-cluster
     namespace: default

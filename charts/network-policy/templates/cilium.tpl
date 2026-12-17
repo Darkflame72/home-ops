@@ -1,0 +1,43 @@
+{{- if .Values.cilium.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ default (printf "%s-default-deny" (include "network-policy.name" .)) .Values.resourceNames.cilium }}
+  namespace: {{ .Values.namespace }}
+spec:
+  endpointSelector:
+    matchLabels:
+{{ include "network-policy.labels" . | indent 6 }}
+  enableDefaultDeny:
+    ingress: {{ .Values.cilium.defaultDeny.ingress }}
+    egress: {{ .Values.cilium.defaultDeny.egress }}
+  egress:
+  {{- if .Values.cilium.dns.enabled }}
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ .Values.cilium.dns.namespace }}
+            {{- range $key, $value := .Values.cilium.dns.selector }}
+            k8s:{{ $key }}: {{ $value | quote }}
+            {{- end }}
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              {{- range .Values.cilium.dns.patterns }}
+              - matchPattern: {{ . | quote }}
+              {{- end }}
+  {{- end }}
+  ingress:
+    {{- range .Values.cilium.ingress }}
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ .namespace }}
+            k8s:{{ .selectorKey }}: {{ .selectorValue | quote }}
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    {{- end }}
+{{- end }}

@@ -1,0 +1,27 @@
+namespace: default
+selector:
+  app.kubernetes.io/instance: bentopdf
+  app.kubernetes.io/name: bentopdf
+resourceNames:
+  cilium: bentopdf-default-deny
+  peerAuthentication: bentopdf-strict-mtls
+cilium:
+  enabled: true
+  ingress:
+    - name: external-gateway
+      namespace: network
+      selectorKey: gateway.networking.k8s.io/gateway-name
+      selectorValue: envoy-external
+peerAuthentication:
+  enabled: true
+authorization:
+  workloadAllow:
+    - name: external-gateway
+      principal: cluster.local/ns/network/sa/envoy-external
+      port: "8080"
+  serviceDeny:
+    - service: bentopdf
+      resourceName: bentopdf-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-external
+      ports: ["8080"]
