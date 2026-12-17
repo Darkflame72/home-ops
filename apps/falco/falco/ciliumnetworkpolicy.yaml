@@ -33,3 +33,9 @@ spec:
         - ports:
             - port: "2801"
               protocol: TCP
+    - toFQDNs:
+        - matchName: falcosecurity.github.io
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
