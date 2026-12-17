@@ -1,0 +1,30 @@
+namespace: comms
+selector:
+  app.kubernetes.io/controller: element
+  app.kubernetes.io/instance: phanpy
+  app.kubernetes.io/name: phanpy
+resourceNames:
+  cilium: phanpy-egress-default-deny
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    - name: external-gateway
+      namespace: network
+      selectorKey: gateway.networking.k8s.io/gateway-name
+      selectorValue: envoy-external
+authorization:
+  serviceAllow:
+    - service: phanpy
+      resourceName: phanpy-allow-external-gateway
+      principals:
+        - cluster.local/ns/network/sa/envoy-external
+      ports: ["80"]
+  serviceDeny:
+    - service: phanpy
+      resourceName: phanpy-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-external
+      ports: ["80"]
