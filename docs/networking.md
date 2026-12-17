@@ -34,13 +34,10 @@ replicas. Two shared gateways are defined in the `network` namespace:
 The Envoy proxy pods are enrolled in the Istio ambient mesh with a pod-level label
 (`istio.io/dataplane-mode: ambient`, set through `EnvoyProxy` `pod.labels`). Traffic from Envoy to
 meshed backends is HBONE mTLS via ztunnel, and waypoints enforce authorization. The `network`
-namespace is not labeled, so cloudflared, external-dns and the other `network` pods stay unmeshed.
-`argocd-server` is also enrolled, with a pod-level label in `server.podLabels`. Its routes have a
-BackendTrafficPolicy that retries upstream resets, because Envoy otherwise reuses connections that
-ztunnel closes. Backends in unmeshed namespaces (for example `kopiur-system`, `games`) still receive
-plaintext from Envoy.
+namespace is not labeled, so infrastructure workloads that run there stay unmeshed. Backends in
+unmeshed namespaces still receive plaintext from Envoy.
 
-To publish an app, create an `HTTPRoute` that references one of these gateways and a hostname under
+To publish a service, create an `HTTPRoute` that references one of these gateways and a hostname under
 `darkflame.dev`. Attach it to the `https` listener.
 
 Envoy's telemetry is sent to the daemon OpenTelemetry collector, with tracing sampled at 100% at the
@@ -48,7 +45,7 @@ edge (the gateway collector then tail-samples; see [Observability](observability
 
 ## Public Access: Cloudflare Tunnel
 
-- `cloudflared` runs as a Deployment with two replicas, spread across nodes by pod anti-affinity.
+- The tunnel client runs as a Deployment with two replicas, spread across nodes by pod anti-affinity.
 - It uses QUIC with post-quantum key exchange enabled. Two replicas keep the tunnel up if one node's
   UDP path degrades.
 - Tunnel credentials come from an ExternalSecret (see [Secrets](secrets.md)).
@@ -82,7 +79,7 @@ CoreDNS serves in-cluster names. Its upstream forwarders are configured in `apps
 
 ## Network Policy
 
-Cilium enforces L3/L4 policy for every pod. Istio ambient provides workload identity and mTLS where enabled; waypoints provide service-level authorization. Use Hubble and application health checks before and after policy changes. Keep required DNS, API, database, telemetry, backup, probe, and external paths explicit. Certificate controllers are scoped to their API and issuance providers; the DNS controller is limited to the cluster API and configured provider API. Tunnel egress is limited to DNS, the external gateway origin, and QUIC/UDP 7844 to Cloudflare edges. Static web services without runtime dependencies allow cluster DNS and stateful replies to gateway traffic and host probes. Source-control services accept user-configured repository and integration URLs, so external destinations are not finite; direct egress is limited to TCP 80/443 and an Istio waypoint path. The central telemetry collector discovers scrape targets from pod annotations, ServiceMonitors, database labels, and Kubernetes/control-plane receivers; Hubble observes targets across namespaces and node addresses on varied ports, so its cluster-wide scrape reach stays open until those dynamic targets and ports can be preserved explicitly.
+Cilium enforces L3/L4 policy for every pod. Istio ambient provides workload identity and mTLS where enabled; waypoints provide service-level authorization. Use Hubble and service health checks before and after policy changes. Keep required DNS, API, database, telemetry, backup, probe, and external paths explicit. Certificate controllers are scoped to their API and issuance providers; the DNS controller is limited to the cluster API and configured provider API. Tunnel egress is limited to DNS, the external gateway origin, and QUIC/UDP 7844 to Cloudflare edges. Static web services without runtime dependencies allow cluster DNS and stateful replies to gateway traffic and host probes. Source-control services accept user-configured repository and integration URLs, so external destinations are not finite; direct egress is limited to TCP 80/443 and an Istio waypoint path. The central telemetry collector discovers scrape targets from pod annotations, ServiceMonitors, database labels, and Kubernetes/control-plane receivers; Hubble observes targets across namespaces and node addresses on varied ports, so its cluster-wide scrape reach stays open until those dynamic targets and ports can be preserved explicitly.
 
 ## Off-cluster Network
 
