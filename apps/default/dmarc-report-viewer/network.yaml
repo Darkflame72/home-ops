@@ -1,0 +1,35 @@
+namespace: default
+selector:
+  app.kubernetes.io/instance: dmarc-report-viewer
+  app.kubernetes.io/name: dmarc-report-viewer
+resourceNames:
+  cilium: dmarc-report-viewer-default-deny
+  peerAuthentication: dmarc-report-viewer-strict-mtls
+cilium:
+  enabled: true
+  egress:
+    - hosts:
+        - mail.darkflame.dev
+        - mail.darkflame.dev.default.svc.cluster.local
+        - mail.darkflame.dev.svc.cluster.local
+        - mail.darkflame.dev.cluster.local
+      port: "993"
+  ingress:
+    - name: internal-gateway
+      namespace: network
+      selectorKey: gateway.networking.k8s.io/gateway-name
+      selectorValue: envoy-internal
+peerAuthentication:
+  enabled: true
+authorization:
+  allowResourceName: dmarc-report-viewer-allowed-callers
+  workloadAllow:
+    - name: internal-gateway
+      principal: cluster.local/ns/network/sa/envoy-internal
+      port: "8080"
+  serviceDeny:
+    - service: dmarc-report-viewer
+      resourceName: dmarc-report-viewer-deny-unapproved-callers
+      principals:
+        - cluster.local/ns/network/sa/envoy-internal
+      ports: ["8080"]

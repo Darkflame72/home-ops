@@ -23,6 +23,13 @@ spec:
         releaseName: dmarc-report-viewer
         valueFiles:
           - $repo/apps/default/dmarc-report-viewer/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: dmarc-report-viewer-network
+        valueFiles:
+          - $repo/apps/default/dmarc-report-viewer/network.yaml
   destination:
     name: in-cluster
     namespace: default

@@ -28,6 +28,21 @@ spec:
               {{- range .Values.cilium.dns.patterns }}
               - matchPattern: {{ . | quote }}
               {{- end }}
+              {{- range $.Values.cilium.egress }}
+              {{- range .hosts }}
+              - matchName: {{ . | quote }}
+              {{- end }}
+              {{- end }}
+  {{- end }}
+  {{- range .Values.cilium.egress }}
+    - toFQDNs:
+        {{- range .hosts }}
+        - matchName: {{ . | quote }}
+        {{- end }}
+      toPorts:
+        - ports:
+            - port: {{ .port | quote }}
+              protocol: {{ default "TCP" .protocol }}
   {{- end }}
   ingress:
     {{- range .Values.cilium.ingress }}
