@@ -1,0 +1,23 @@
+# Headless in-cluster TLS endpoint for ambient ServiceEntries. This sends
+# waypoint traffic directly to the external Envoy gateway pods, so LAN clients
+# and mesh workloads avoid the Cloudflare edge while using the public route.
+apiVersion: v1
+kind: Service
+metadata:
+  name: envoy-external-mesh
+  namespace: network
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: false
+  selector:
+    app.kubernetes.io/component: proxy
+    app.kubernetes.io/managed-by: envoy-gateway
+    app.kubernetes.io/name: envoy
+    gateway.envoyproxy.io/owning-gateway-name: envoy-external
+    gateway.envoyproxy.io/owning-gateway-namespace: network
+    gateway.networking.k8s.io/gateway-name: envoy-external
+  ports:
+    - name: https
+      port: 443
+      targetPort: 10443
+      protocol: TCP

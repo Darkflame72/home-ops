@@ -6,3 +6,4 @@ resources:
   - ./config
   - ./grafanadashboard.yaml
   - ./internal-service.yaml
+  - ./external-service.yaml

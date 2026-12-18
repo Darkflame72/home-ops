@@ -23,8 +23,16 @@ cilium:
           port: "4317"
         - namespace: network
           selector:
+            gateway.networking.k8s.io/gateway-name: envoy-external
+          port: "15008"
+        - namespace: network
+          selector:
             gateway.networking.k8s.io/gateway-name: envoy-internal
           port: "15008"
+        - namespace: network
+          selector:
+            gateway.networking.k8s.io/gateway-name: envoy-external
+          port: "10443"
         - namespace: network
           selector:
             gateway.networking.k8s.io/gateway-name: envoy-internal

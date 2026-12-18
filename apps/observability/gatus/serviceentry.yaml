@@ -22,7 +22,6 @@ spec:
     - git.darkflame.dev
     - cd.darkflame.dev
     - auth.darkflame.dev
-    - id.darkflame.dev
     - thelounge.darkflame.dev
     - silo.darkflame.dev
     - sh.darkflame.dev
@@ -42,5 +41,7 @@ spec:
       protocol: TLS
   resolution: DNS
   location: MESH_EXTERNAL
+  exportTo:
+    - "."
   endpoints:
     - address: envoy-internal.network.svc.cluster.local
