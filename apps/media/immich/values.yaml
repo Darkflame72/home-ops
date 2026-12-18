@@ -15,7 +15,7 @@ controllers:
       main:
         image:
           # renovate: datasource=github-releases depName=immich-app/immich
-          tag: v3.4.3
+          tag: v4.0.0
         env:
           REDIS_HOSTNAME: immich-redis.media.svc.cluster.local
           REDIS_PORT: "6379"
@@ -23,6 +23,20 @@ controllers:
           # defaults to ::, returning HTTP 400 for both Prometheus endpoints.
           IMMICH_HOST: 0.0.0.0
           TZ: "Pacific/Auckland"
+          # Immich 4 supports layered configuration through IMMICH_CONFIG_*.
+          # Keep password login enabled until OAuth login is verified; disable
+          # it in a follow-up after confirming all existing accounts are linked.
+          IMMICH_CONFIG_OAUTH_ENABLED: "true"
+          IMMICH_CONFIG_OAUTH_AUTO_REGISTER: "true"
+          IMMICH_CONFIG_OAUTH_AUTO_LAUNCH: "true"
+          IMMICH_CONFIG_OAUTH_CLIENT_ID: immich-pocket-id
+          IMMICH_CONFIG_OAUTH_ISSUER_URL: https://id.darkflame.dev
+          IMMICH_CONFIG_OAUTH_SCOPE: openid email profile
+          IMMICH_CONFIG_OAUTH_CLIENT_SECRET:
+            valueFrom:
+              secretKeyRef:
+                name: immich-pocket-id-client
+                key: client-secret
           DB_URL:
             valueFrom:
               secretKeyRef:
