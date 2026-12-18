@@ -16,7 +16,7 @@ spec:
       ref: repo
     - repoURL: ghcr.io/rook
       chart: rook-ceph
-      targetRevision: 1.21.4
+      targetRevision: 1.21.5
       helm:
         releaseName: rook-ceph
         valueFiles:
