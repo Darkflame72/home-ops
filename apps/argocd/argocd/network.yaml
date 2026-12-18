@@ -14,6 +14,10 @@ cilium:
             app: redis-ha-haproxy
             release: argocd
           port: "6379"
+        - namespace: argocd
+          selector:
+            app.kubernetes.io/name: argocd-repo-server
+          port: "8081"
         - namespace: default
           selector:
             gateway.networking.k8s.io/gateway-name: waypoint
@@ -25,6 +29,7 @@ cilium:
           port: "15008"
       egressFQDNs:
         - hosts:
+            - argocd-repo-server.argocd.svc.cluster.local
             - id.darkflame.dev
             - id.darkflame.dev.argocd.svc.cluster.local
             - id.darkflame.dev.svc.cluster.local
@@ -170,6 +175,10 @@ cilium:
         - namespace: argocd
           selector:
             app.kubernetes.io/name: argocd-application-controller
+          port: "8081"
+        - namespace: argocd
+          selector:
+            app.kubernetes.io/name: argocd-server
           port: "8081"
         - namespace: observability
           selector:
