@@ -35,6 +35,10 @@ cilium:
           selector:
             gateway.networking.k8s.io/gateway-name: waypoint
           port: "15008"
+        - namespace: istio-egress
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
         - namespace: media
           selector:
             app: immich-redis
