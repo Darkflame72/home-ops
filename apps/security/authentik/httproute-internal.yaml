@@ -4,6 +4,8 @@ kind: HTTPRoute
 metadata:
   name: authentik-internal
   namespace: security
+  annotations:
+    gatus.home-operations.com/enabled: "false"
 spec:
   hostnames:
     - auth.darkflame.dev

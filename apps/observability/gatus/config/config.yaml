@@ -53,6 +53,22 @@ endpoints:
       - "[STATUS] == 200"
     alerts: *alerts
 
+  - name: authentik
+    group: internal
+    url: https://auth.darkflame.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts: *alerts
+
+  - name: pocket-id
+    group: internal
+    url: https://id.darkflame.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts: *alerts
+
   - name: argocd
     group: internal
     url: https://cd.darkflame.dev
