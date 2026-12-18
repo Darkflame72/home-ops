@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: opencloud-egress-default-deny
       selector:
@@ -9,23 +7,6 @@ cilium:
       defaultDeny:
         ingress: true
         egress: true
-      dnsNames:
-        - id.darkflame.dev
-        - id.darkflame.dev.opencloud.svc.cluster.local
-        - id.darkflame.dev.svc.cluster.local
-        - id.darkflame.dev.cluster.local
-        - raw.githubusercontent.com
-        - raw.githubusercontent.com.opencloud.svc.cluster.local
-        - raw.githubusercontent.com.svc.cluster.local
-        - raw.githubusercontent.com.cluster.local
-        - update.opencloud.eu
-        - update.opencloud.eu.opencloud.svc.cluster.local
-        - update.opencloud.eu.svc.cluster.local
-        - update.opencloud.eu.cluster.local
-        - opencloud.eu
-        - opencloud.eu.opencloud.svc.cluster.local
-        - opencloud.eu.svc.cluster.local
-        - opencloud.eu.cluster.local
       egressFQDNs:
         - hosts:
             - id.darkflame.dev

@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: cloudflare-dns-egress-default-deny
       selector:
@@ -10,9 +8,6 @@ cilium:
         ingress: false
         egress: true
       dnsProfile: both
-      dnsNames:
-        - api.cloudflare.com
-        - api.cloudflare.com.network.svc.cluster.local
       egressEntities:
         - entity: kube-apiserver
           ports:

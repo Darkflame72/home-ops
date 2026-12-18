@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: external-secrets-controller-egress
       selector:
@@ -10,11 +8,6 @@ cilium:
         ingress: false
         egress: true
       dnsProfile: names
-      dnsNames:
-        - eu.infisical.com
-        - eu.infisical.com.external-secrets.svc.cluster.local
-        - eu.infisical.com.svc.cluster.local
-        - eu.infisical.com.cluster.local
       egressEntities:
         - entity: kube-apiserver
           ports:

@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   dns:
     patterns:
       - "*.darkflame.dev"
@@ -29,9 +27,6 @@ cilium:
         egress: true
       dnsProfile: both
       dnsNames:
-        - acme-v02.api.letsencrypt.org
-        - acme-staging-v02.api.letsencrypt.org
-        - api.cloudflare.com
         - darkflame.dev
       egressEntities:
         - entity: kube-apiserver

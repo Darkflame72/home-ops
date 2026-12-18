@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: mimir-gateway-ingress
       selector:

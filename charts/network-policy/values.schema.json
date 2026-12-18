@@ -61,7 +61,6 @@
             "namespace": {"type": "string"},
             "selector": {"$ref": "#/definitions/labels"},
             "patterns": {"type": "array", "items": {"type": "string"}},
-            "clusterPatterns": {"type": "array", "items": {"type": "string"}},
             "hosts": {"type": "array", "items": {"type": "string"}}
           }
         },

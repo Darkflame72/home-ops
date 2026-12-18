@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: argocd-server-egress
       selector:
@@ -9,7 +7,7 @@ cilium:
       defaultDeny:
         ingress: false
         egress: true
-      dnsUnrestricted: true
+      dnsProfile: both
       egressEndpoints:
         - namespace: argocd
           selector:
@@ -290,10 +288,6 @@ cilium:
         egress: true
       dnsProfile: names
       dnsNames:
-        - api.github.com.argocd.svc.cluster.local
-        - api.github.com.svc.cluster.local
-        - api.github.com.cluster.local
-        - api.github.com
         - opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.argocd.svc.cluster.local
         - opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.svc.cluster.local
         - opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.cluster.local

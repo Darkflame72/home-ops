@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: runner-scale-set-controller-egress-default-deny
       selector:

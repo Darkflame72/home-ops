@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: rook-ceph-operator-egress-default-deny
       selector:

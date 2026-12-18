@@ -2,7 +2,6 @@ selector:
   app.kubernetes.io/instance: bar-assistant
   app.kubernetes.io/name: bar-assistant
 cilium:
-  enabled: false
   additionalPolicies:
     - name: bar-assistant-api-default-deny
       selector:
@@ -12,11 +11,6 @@ cilium:
       defaultDeny:
         ingress: true
         egress: true
-      dnsNames:
-        - id.darkflame.dev
-        - id.darkflame.dev.default.svc.cluster.local
-        - id.darkflame.dev.svc.cluster.local
-        - id.darkflame.dev.cluster.local
       egressFQDNs:
         - hosts:
             - id.darkflame.dev

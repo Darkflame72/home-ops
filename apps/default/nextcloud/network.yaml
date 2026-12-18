@@ -3,7 +3,6 @@ selector:
   app.kubernetes.io/instance: nextcloud
   app.kubernetes.io/name: nextcloud
 cilium:
-  enabled: false
   additionalPolicies:
     - name: nextcloud-app-ingress-default-deny
       selector:

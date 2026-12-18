@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: istio-egress-waypoint-egress
       selector:
@@ -10,31 +8,8 @@ cilium:
         egress: true
       dnsProfile: both
       dnsNames:
-        - discord.com
-        - discord.com.istio-egress.svc.cluster.local
-        - gateway.discord.gg
-        - gateway.discord.gg.istio-egress.svc.cluster.local
-        - pypi.org
-        - pypi.org.istio-egress.svc.cluster.local
-        - files.pythonhosted.org
-        - files.pythonhosted.org.istio-egress.svc.cluster.local
-        - docs.discord.red
-        - docs.discord.red.istio-egress.svc.cluster.local
-        - github.com
-        - github.com.istio-egress.svc.cluster.local
-        - api.github.com
-        - api.github.com.istio-egress.svc.cluster.local
-        - nodejs.org
-        - nodejs.org.istio-egress.svc.cluster.local
-        - gist.githubusercontent.com
-        - gist.githubusercontent.com.istio-egress.svc.cluster.local
-        - www.twitch.tv
-        - www.twitch.tv.istio-egress.svc.cluster.local
-        - raw.githubusercontent.com
         - id.darkflame.dev
         - id.darkflame.dev.istio-egress.svc.cluster.local
-        - api.themoviedb.org
-        - api4.thetvdb.com
         - auth.darkflame.dev
       egressEndpoints:
         - namespace: istio-system

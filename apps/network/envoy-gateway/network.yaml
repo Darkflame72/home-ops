@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: envoy-gateway-controller-egress-default-deny
       selector:

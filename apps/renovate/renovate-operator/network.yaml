@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: renovate-operator-egress-default-deny
       selector:
@@ -10,10 +8,6 @@ cilium:
         egress: true
       dnsProfile: both
       dnsNames:
-        - id.darkflame.dev
-        - id.darkflame.dev.renovate.svc.cluster.local
-        - id.darkflame.dev.svc.cluster.local
-        - id.darkflame.dev.cluster.local
         - git.darkflame.dev
         - git.darkflame.dev.renovate.svc.cluster.local
         - git.darkflame.dev.svc.cluster.local

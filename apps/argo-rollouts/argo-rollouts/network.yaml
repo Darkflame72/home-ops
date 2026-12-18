@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: argo-rollouts-egress-default-deny
       selector: {}

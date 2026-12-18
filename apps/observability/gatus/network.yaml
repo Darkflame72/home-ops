@@ -96,8 +96,6 @@ cilium:
         egress: false
       dnsProfile: names
       dnsNames:
-        - grafana.com
-        - grafana.com.observability.svc.cluster.local
         - grafana.com.svc.cluster.local
         - grafana.com.cluster.local
       egressFQDNs:

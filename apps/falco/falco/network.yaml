@@ -1,6 +1,4 @@
-selector: {}
 cilium:
-  enabled: false
   additionalPolicies:
     - name: falco-egress-default-deny
       selector:
@@ -10,13 +8,6 @@ cilium:
         ingress: false
         egress: true
       dnsProfile: both
-      dnsNames:
-        - ghcr.io
-        - ghcr.io.falco.svc.cluster.local
-        - pkg-containers.githubusercontent.com
-        - pkg-containers.githubusercontent.com.falco.svc.cluster.local
-        - tuf-repo-cdn.sigstore.dev
-        - tuf-repo-cdn.sigstore.dev.falco.svc.cluster.local
       egressEndpoints:
         - namespace: falco
           selector:

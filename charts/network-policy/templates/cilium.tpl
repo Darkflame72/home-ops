@@ -182,18 +182,18 @@ spec:
           {{ if not .dnsUnrestricted }}
           rules:
             dns:
-              {{- $dnsPatterns := $.Values.cilium.dns.clusterPatterns }}
-              {{- if eq .dnsProfile "application" }}
-              {{- $dnsPatterns = $.Values.cilium.dns.patterns }}
-              {{- else if eq .dnsProfile "both" }}
-              {{- $dnsPatterns = concat $.Values.cilium.dns.clusterPatterns $.Values.cilium.dns.patterns }}
-              {{- else if eq .dnsProfile "names" }}
+              {{- $dnsPatterns := $.Values.cilium.dns.patterns }}
+              {{- if eq .dnsProfile "names" }}
               {{- $dnsPatterns = list }}
               {{- end }}
               {{- range $dnsPatterns }}
               - matchPattern: {{ . | quote }}
               {{- end }}
-              {{- range .dnsNames }}
+              {{- $dnsNames := .dnsNames | default list }}
+              {{- range .egressFQDNs }}
+              {{- $dnsNames = concat $dnsNames .hosts }}
+              {{- end }}
+              {{- range (uniq $dnsNames) }}
               - matchName: {{ . | quote }}
               {{- end }}
           {{ end }}
