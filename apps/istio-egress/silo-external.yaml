@@ -163,6 +163,8 @@ spec:
             principals:
               - cluster.local/ns/media/sa/silo
               - cluster.local/ns/media/sa/immich-server
+              # Media workloads reach the egress waypoint through this chained waypoint.
+              - cluster.local/ns/media/sa/waypoint
               - cluster.local/ns/default/sa/default
               - cluster.local/ns/default/sa/bar-assistant
               - cluster.local/ns/default/sa/miniflux
