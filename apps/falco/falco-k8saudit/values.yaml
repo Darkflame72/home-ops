@@ -123,6 +123,11 @@ customRules:
         (ka.user.name = "system:serviceaccount:system-upgrade:tuppr" and ka.target.namespace = "system-upgrade" and ka.target.name = "tuppr-talosconfig") or
         (ka.user.name = "system:serviceaccount:default:skills-postgres" and ka.target.namespace = "default" and
           ka.target.name in ("skills-postgres-app", "skills-postgres-ca", "skills-postgres-replication", "skills-postgres-server", "skills-postgres-superuser", "pg-monitor-secret")) or
+        (ka.user.name = "system:serviceaccount:security:pocket-id-operator" and ka.target.namespace = "security" and
+          ka.target.name in ("mailcow-pocket-id-client", "kiali-pocket-id-client", "argocd-pocket-id-client", "renovate-pocket-id-client", "miniflux-pocket-id-client", "forgejo-pocket-id-client", "bar-assistant-pocket-id-client", "immich-pocket-id-client", "silo-pocket-id-client")) or
+        (ka.user.name = "system:serviceaccount:security:pocket-id-postgres" and ka.target.namespace = "security" and ka.target.name = "cnpg-backup-secret") or
+        (ka.user.name = "system:serviceaccount:argocd:argocd-application-controller" and ka.target.namespace = "security" and ka.target.name = "authentik") or
+        (ka.user.name = "system:serviceaccount:argocd:argocd-application-controller" and ka.target.namespace = "kube-system" and ka.target.name = "cilium-ca") or
         ka.user.name = "talos:admin"
     # Helm charts create their own ServiceAccounts, and the kubelet identity performs those creations.
     - macro: user_known_node_serviceaccount_creation
@@ -237,10 +242,6 @@ customRules:
         condition: append
       condition: and not user_known_controller_manager_serviceaccounts
     - rule: K8s Secret Get Successfully
-      override:
-        condition: append
-      condition: and not user_known_secret_get_activities
-    - rule: K8s Secret Get Unsuccessfully Tried
       override:
         condition: append
       condition: and not user_known_secret_get_activities
