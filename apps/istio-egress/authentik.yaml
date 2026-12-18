@@ -37,6 +37,9 @@ spec:
         - source:
             principals:
               - cluster.local/ns/default/sa/default
+              - cluster.local/ns/default/sa/forgejo
+              - cluster.local/ns/default/sa/nextcloud
+              - cluster.local/ns/default/sa/waypoint
               - cluster.local/ns/observability/sa/gatus
       to:
         - operation:

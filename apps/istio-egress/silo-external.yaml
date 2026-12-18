@@ -1,7 +1,7 @@
 ---
-# Silo's plugin catalog, Pocket ID issuer, and metadata APIs are stable TLS
-# destinations observed in the running workload.
-# Keep each host on the egress waypoint and bind access to Silo's workload SA.
+# Silo's plugin catalog and metadata APIs are stable TLS destinations observed
+# in the running workload. Pocket ID is shared by OIDC clients across the
+# cluster; keep it on the egress waypoint and authorize its callers by identity.
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
@@ -123,7 +123,7 @@ spec:
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
-  name: silo-pocket-id
+  name: pocket-id-oidc
   namespace: istio-egress
 spec:
   hosts:
@@ -135,6 +135,7 @@ spec:
     - comms
     - renovate
     - argocd
+    - opencloud
   location: MESH_EXTERNAL
   ports:
     - number: 443
@@ -149,13 +150,13 @@ spec:
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
-  name: allow-silo-pocket-id
+  name: allow-pocket-id-oidc-clients
   namespace: istio-egress
 spec:
   targetRefs:
     - group: networking.istio.io
       kind: ServiceEntry
-      name: silo-pocket-id
+      name: pocket-id-oidc
   action: ALLOW
   rules:
     - from:
@@ -163,16 +164,23 @@ spec:
             principals:
               - cluster.local/ns/media/sa/silo
               - cluster.local/ns/media/sa/immich-server
+              # Ambient workloads reach the egress waypoint through their namespace waypoint.
+              - cluster.local/ns/media/sa/waypoint
               - cluster.local/ns/default/sa/default
               - cluster.local/ns/default/sa/bar-assistant
+              - cluster.local/ns/default/sa/forgejo
               - cluster.local/ns/default/sa/miniflux
+              - cluster.local/ns/default/sa/waypoint
               - cluster.local/ns/default/sa/skills-mcp
               - cluster.local/ns/observability/sa/grafana-sa
               - cluster.local/ns/observability/sa/kiali
               - cluster.local/ns/observability/sa/gatus
               - cluster.local/ns/comms/sa/gotosocial
+              - cluster.local/ns/comms/sa/waypoint
               - cluster.local/ns/renovate/sa/renovate-operator-renovate-operator
+              - cluster.local/ns/renovate/sa/waypoint
               - cluster.local/ns/argocd/sa/argocd-server
+              - cluster.local/ns/opencloud/sa/opencloud
       to:
         - operation:
             ports:

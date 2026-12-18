@@ -18,6 +18,11 @@ cilium:
             - opencloud.eu
             - opencloud.eu.opencloud.svc.cluster.local
           port: "443"
+      egressEndpoints:
+        - namespace: istio-egress
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
       ingressEndpoints:
         - namespace: network
           selector:
