@@ -43,8 +43,11 @@ To publish a service, create an `HTTPRoute` that references one of these gateway
 Server-side OIDC clients keep their public issuer hostname. Istio `ServiceEntry` objects route
 `id.darkflame.dev` through the egress waypoint directly to the in-cluster `envoy-external` TLS
 service, avoiding the Cloudflare edge while preserving the public route and hostname. Pi-hole
-publishes external-gateway routes to the LAN gateway target so LAN clients also bypass Cloudflare.
-`auth.darkflame.dev` uses the internal gateway route for its authorized in-cluster clients.
+publishes Gateway API routes directly to the matching LAN gateway address: external routes use
+`envoy-external`, while internal-only routes use `envoy-internal`. The `home-operations.com/pihole`
+label selects the intended route when a hostname is attached to both gateways. LAN clients therefore
+bypass Cloudflare without losing DNS for internal-only services. `auth.darkflame.dev` uses the
+internal gateway route for its authorized in-cluster clients.
 
 Envoy's telemetry is sent to the daemon OpenTelemetry collector, with tracing sampled at 100% at the
 edge (the gateway collector then tail-samples; see [Observability](observability.md)).

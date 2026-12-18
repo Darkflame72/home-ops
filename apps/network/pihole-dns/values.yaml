@@ -13,7 +13,10 @@ extraArgs:
   # Change this to the actual address of your Pi-hole web server
   - --pihole-server=https://192.168.1.2
   - --pihole-tls-skip-verify
+  # LAN clients go directly to the external Envoy load balancer, not Cloudflare.
   - --gateway-name=envoy-external
+  - --default-targets=10.0.60.13
+  - --force-default-targets
   - --label-filter=home-operations.com/pihole!=ignore
 triggerLoopOnEvent: true
 # IMPORTANT: If you have records that you manage manually in Pi-hole, set

@@ -1,0 +1,53 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/argoproj.io/application_v1alpha1.json
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pihole-dns-internal
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: home-ops
+  sources:
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: apps/network/pihole-dns-internal
+      targetRevision: main
+      ref: repo
+    - repoURL: registry.k8s.io/external-dns/charts
+      chart: external-dns
+      targetRevision: 1.24.0
+      helm:
+        releaseName: pihole-dns-internal
+        skipCrds: true
+        valueFiles:
+          - $repo/apps/network/pihole-dns-internal/values.yaml
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: pihole-dns-internal-network
+        valueFiles:
+          - $repo/apps/network/pihole-dns-internal/network.yaml
+  destination:
+    name: in-cluster
+    namespace: network
+  syncPolicy:
+    automated:
+      allowEmpty: false
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - ServerSideApply=true
+      - PruneLast=true
+      - RespectIgnoreDifferences=true

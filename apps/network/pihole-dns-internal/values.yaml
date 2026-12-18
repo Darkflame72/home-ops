@@ -1,0 +1,33 @@
+---
+# Internal-only gateway routes resolve directly to the LAN Envoy address.
+fullnameOverride: pihole-dns-internal
+provider:
+  name: pihole
+env:
+  - name: PIHOLE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: &secret pihole-dns-secret
+        key: api-token
+extraArgs:
+  - --pihole-server=https://192.168.1.2
+  - --pihole-tls-skip-verify
+  - --gateway-name=envoy-internal
+  - --default-targets=10.0.60.12
+  - --force-default-targets
+  - --label-filter=home-operations.com/pihole!=ignore
+triggerLoopOnEvent: true
+policy: upsert-only
+sources: ["gateway-httproute"]
+registry: noop
+domainFilters: ["darkflame.dev"]
+resources:
+  requests:
+    cpu: 10m
+    memory: 112Mi
+  limits:
+    memory: 448Mi
+serviceMonitor:
+  enabled: true
+podAnnotations:
+  secret.reloader.stakater.com/reload: *secret

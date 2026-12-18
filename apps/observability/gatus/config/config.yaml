@@ -42,9 +42,9 @@ endpoints:
     alerts: *alerts
 
   # These hostnames are dual-homed, so the sidecar's guarded DNS check can't
-  # monitor the internal route (they legitimately resolve publicly). Resolve
-  # via pihole to probe the envoy-internal path directly (for forgejo this
-  # also bypasses anubis).
+  # select a route. Pi-hole directs LAN clients to the chosen gateway. Forgejo
+  # uses envoy-internal here to bypass Anubis; Pocket ID is mesh-routed to the
+  # external gateway by its shared ServiceEntry.
   - name: forgejo
     group: internal
     url: https://git.darkflame.dev
