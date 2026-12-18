@@ -162,6 +162,7 @@ spec:
         - source:
             principals:
               - cluster.local/ns/media/sa/silo
+              - cluster.local/ns/media/sa/immich-server
               - cluster.local/ns/default/sa/default
               - cluster.local/ns/default/sa/bar-assistant
               - cluster.local/ns/default/sa/miniflux

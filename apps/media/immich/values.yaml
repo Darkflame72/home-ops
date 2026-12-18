@@ -69,6 +69,12 @@ machine-learning:
       globalMounts:
         - readOnly: true
 server:
+  persistence:
+    cache:
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      storageClass: "ceph-block"
+      size: 10Gi
   controllers:
     main:
       strategy: Recreate
