@@ -6,7 +6,7 @@ metadata:
 spec:
   schedule: "0 3 * * *"
   # renovate: datasource=docker depName=renovate/renovate
-  image: ghcr.io/renovatebot/renovate:45.43.2@sha256:d07df53b6057cd53919e23d1c20938dd7d0fd35a2c557b9550ea73fafbe00346
+  image: ghcr.io/renovatebot/renovate:45.43.8@sha256:5e0094e6475f75c880fe4f9d8576b2ca9a9944e186e1cf5ebf4864e14325edcf
   secretRef: renovate-secret
   # GitHub is used as an unauthenticated datasource for changelogs and Python
   # runtime metadata; inject a PAT when configured in Infisical. Keep optional
