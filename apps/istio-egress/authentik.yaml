@@ -17,7 +17,7 @@ spec:
       protocol: TLS
   resolution: DNS
   endpoints:
-    - address: envoy-external-mesh.network.svc.cluster.local
+    - address: envoy-internal-mesh.network.svc.cluster.local
       ports:
         tls: 10443
 ---
@@ -40,6 +40,7 @@ spec:
               - cluster.local/ns/default/sa/forgejo
               - cluster.local/ns/default/sa/nextcloud
               - cluster.local/ns/default/sa/waypoint
+              - cluster.local/ns/istio-egress/sa/waypoint
               - cluster.local/ns/observability/sa/gatus
       to:
         - operation:
