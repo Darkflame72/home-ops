@@ -121,7 +121,6 @@ spec:
                 {
                   "from": [
                     {"source": {"principals": [
-                      "cluster.local/ns/comms/sa/ghost",
                       "cluster.local/ns/comms/sa/gotosocial",
                       "cluster.local/ns/comms/sa/gotosocial-postgres",
                       "cluster.local/ns/comms/sa/phanpy",
@@ -255,7 +254,6 @@ spec:
                 {
                   "from": [
                     {"source": {"principals": [
-                      "cluster.local/ns/comms/sa/ghost",
                       "cluster.local/ns/comms/sa/gotosocial",
                       "cluster.local/ns/comms/sa/gotosocial-postgres",
                       "cluster.local/ns/comms/sa/phanpy",

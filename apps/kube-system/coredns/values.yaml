@@ -79,7 +79,7 @@ servers:
         # address and fail outright instead of falling back to v4. Short-
         # circuit AAAA for the whole zone with NODATA so only the
         # (reachable) A record is ever returned. Confirmed live 2026-08-09
-        # investigating gatus false-positive alerts for renovate/ghost/
+        # investigating gatus false-positive alerts for renovate/
         # authentik-server/kromgo/grafana/kagent-ui.
         parameters: IN AAAA darkflame.dev
       - name: forward
