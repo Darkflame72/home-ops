@@ -18,7 +18,7 @@ spec:
       ref: repo
     - repoURL: ghcr.io/immich-app/immich-charts
       chart: immich
-      targetRevision: 0.13.4
+      targetRevision: 0.14.0
       helm:
         releaseName: immich
         skipSchemaValidation: true
