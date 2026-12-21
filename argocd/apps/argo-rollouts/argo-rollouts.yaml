@@ -16,7 +16,7 @@ spec:
       ref: repo
     - repoURL: ghcr.io/argoproj/argo-helm
       chart: argo-rollouts
-      targetRevision: 2.44.1
+      targetRevision: 2.44.2
       helm:
         releaseName: argo-rollouts
         valueFiles:
