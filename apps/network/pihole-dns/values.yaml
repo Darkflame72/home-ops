@@ -17,7 +17,7 @@ extraArgs:
   - --gateway-name=envoy-external
   - --default-targets=10.0.60.13
   - --force-default-targets
-  - --label-filter=home-operations.com/pihole!=ignore
+  - --label-filter=home-operations.com/pihole!=ignore,home-operations.com/pihole!=internal
 triggerLoopOnEvent: true
 # IMPORTANT: If you have records that you manage manually in Pi-hole, set
 # the policy to upsert-only so they do not get deleted.
