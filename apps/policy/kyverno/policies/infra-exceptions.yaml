@@ -864,3 +864,29 @@ spec:
         object.metadata.namespace == 'observability' &&
         (object.metadata.name.startsWith('control-plane-collector') ||
          object.metadata.name.startsWith('opentelemetry-kube-stack-'))
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: infisical-ingress-nginx-admission-hooks
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      The Infisical chart's one-off ingress-nginx admission certificate hooks
+      use a digest-pinned certgen image and omit container resource requests.
+      Scope the exceptions to those two named hook Jobs in the security
+      namespace only.
+spec:
+  policyRefs:
+    - name: require-image-registry-allowlist
+      kind: ValidatingPolicy
+    - name: require-requests-limits
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: exact-infisical-admission-jobs
+      expression: >-
+        object.metadata.namespace == 'security' &&
+        object.metadata.name in [
+          'infisical-ingress-nginx-admission-create',
+          'infisical-ingress-nginx-admission-patch'
+        ]
