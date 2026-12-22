@@ -90,6 +90,11 @@ oauth2-proxy:
     set-authorization-header: true
 
 ui:
+  additionalForwardedHeaders:
+    - x-forwarded-user
+    - x-forwarded-email
+    - x-forwarded-groups
+    - x-forwarded-preferred-username
   route:
     enabled: false
   httpRoute:
