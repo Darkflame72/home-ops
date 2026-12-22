@@ -47,6 +47,10 @@ cilium:
       dnsProfile: both
       dnsNames:
         - id.darkflame.dev
+      egressFQDNs:
+        - hosts:
+            - id.darkflame.dev
+          port: "443"
       egressEndpoints:
         - namespace: kagent
           selector:
