@@ -32,6 +32,10 @@ cilium:
           selector:
             app.kubernetes.io/name: forgejo-runner
           port: "3000"
+        - namespace: forgejo-jobs
+          selector:
+            app.kubernetes.io/name: forgejo-runner-job
+          port: "3000"
     - name: anubis-forgejo-default-deny
       selector:
         app: anubis-forgejo
