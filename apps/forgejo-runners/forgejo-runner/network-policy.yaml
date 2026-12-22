@@ -8,8 +8,8 @@
 # runner only long-polls forgejo-http outbound. Egress is DNS + Forgejo's
 # API (needed to pick up jobs/report status, see external-secret.yaml) +
 # Kubernetes API (needed by the job-pod backend's namespace-scoped Role) +
-# unrestricted internet for whatever a given job pulls/curls; everything
-# else in-cluster (kube-apiserver, database, infisical, etc.) is denied.
+# unrestricted internet for whatever a given job pulls/curls; other in-cluster
+# services (database, infisical, etc.) remain denied.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -40,9 +40,11 @@ spec:
             - port: "3000"
               protocol: TCP
     - toEntities:
-        - host
+        - kube-apiserver
       toPorts:
         - ports:
+            - port: "443"
+              protocol: TCP
             - port: "6443"
               protocol: TCP
     - toEntities:
