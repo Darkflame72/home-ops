@@ -136,6 +136,7 @@ spec:
     - renovate
     - argocd
     - opencloud
+    - kagent
   location: MESH_EXTERNAL
   ports:
     - number: 443
@@ -181,6 +182,7 @@ spec:
               - cluster.local/ns/renovate/sa/waypoint
               - cluster.local/ns/argocd/sa/argocd-server
               - cluster.local/ns/opencloud/sa/opencloud
+              - cluster.local/ns/kagent/sa/kagent-oauth2-proxy
       to:
         - operation:
             ports:
