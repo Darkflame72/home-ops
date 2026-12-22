@@ -7,9 +7,8 @@ metadata:
 spec:
   provider:
     infisical:
-      # In-cluster ESO traffic goes straight to the Infisical API Service.
-      # Human and CLI traffic still uses the internal Envoy hostname.
-      hostAPI: http://infisical.security.svc.cluster.local:8080
+      # Route through the internal Envoy so Infisical sees its trusted gateway identity.
+      hostAPI: https://infisical.darkflame.dev
       auth:
         universalAuthCredentials:
           clientId:
