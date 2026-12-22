@@ -1,5 +1,6 @@
 selector:
-  app: infisical
+  app: infisical-standalone
+  component: infisical
   release: infisical
 resourceNames:
   cilium: infisical-egress
