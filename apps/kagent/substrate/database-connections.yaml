@@ -123,6 +123,13 @@ spec:
       containers:
         - name: create-connection-secrets
           image: alpine/k8s:1.37.4
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
           command:
             - /bin/sh
             - -ec
