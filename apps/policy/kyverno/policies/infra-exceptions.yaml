@@ -611,6 +611,8 @@ spec:
          (object.metadata.name.startsWith('forgejo-redis') ||
           object.metadata.name.startsWith('nextcloud-redis') ||
           object.metadata.name.startsWith('bar-assistant-redis'))) ||
+        (object.metadata.namespace == 'security' &&
+         object.metadata.name == 'infisical-redis') ||
         (object.metadata.namespace == 'media' &&
          (object.metadata.name.startsWith('immich-redis') ||
           object.metadata.name.startsWith('silo-redis')))
