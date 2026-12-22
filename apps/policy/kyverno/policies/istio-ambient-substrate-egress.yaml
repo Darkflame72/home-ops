@@ -1,0 +1,42 @@
+---
+# Substrate's egress gateway calls the internal Agentgateway Service. The
+# agents namespace enforces inbound AuthorizationPolicies against SPIFFE
+# principals, so enroll this one caller in ambient to give it a stable
+# workload identity. Keep the rest of ate-system outside the mesh.
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: istio-ambient-substrate-egress
+  annotations:
+    policies.kyverno.io/title: Istio Ambient Substrate Egress Identity
+    policies.kyverno.io/category: Istio
+    policies.kyverno.io/description: >-
+      Enrolls only Substrate's atenet-egress Pods in ambient mesh so the
+      Agentgateway AuthorizationPolicies can match their SPIFFE identity.
+spec:
+  autogen:
+    podControllers:
+      controllers: []
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["pods"]
+  matchConditions:
+    - name: substrate-egress-pod
+      expression: >-
+        object.metadata.namespace == "ate-system" &&
+        object.metadata.?labels["app"].orValue("") == "atenet-egress"
+  evaluation:
+    mutateExisting:
+      enabled: false
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            metadata: Object.metadata{
+              labels: {"istio.io/dataplane-mode": "ambient"}
+            }
+          }
