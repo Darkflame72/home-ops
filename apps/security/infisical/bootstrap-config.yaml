@@ -53,7 +53,10 @@ data:
       let data = {};
       try { data = response.text ? JSON.parse(response.text) : {}; } catch {}
       if (allow404 && response.status === 404) return null;
-      if (response.status < 200 || response.status >= 300) throw new Error(`${method} ${path} failed (${response.status})`);
+      if (response.status < 200 || response.status >= 300) {
+        const serverMessage = typeof data.message === "string" ? data.message : "";
+        throw new Error(`${method} ${path} failed (${response.status})${serverMessage ? `: ${serverMessage}` : ""}`);
+      }
       return data;
     }
 
@@ -240,6 +243,7 @@ data:
           allowedNamespaces: namespace,
           allowedNames: "external-secrets",
           kubernetesHost: "https://kubernetes.default.svc",
+          caCert: "",
           verifyTlsCertificate: false,
           tokenReviewMode: "api",
           accessTokenTTL: 7200,
