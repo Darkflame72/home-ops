@@ -11,6 +11,16 @@ cilium:
       egressEndpoints:
         - namespace: kube-system
           selector:
+            k8s-app: kube-dns
+          port: "53"
+          protocol: UDP
+        - namespace: kube-system
+          selector:
+            k8s-app: kube-dns
+          port: "53"
+          protocol: TCP
+        - namespace: kube-system
+          selector:
             app.kubernetes.io/name: spegel
             app.kubernetes.io/instance: spegel
           port: "5000"
