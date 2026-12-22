@@ -31,7 +31,18 @@ spec:
                     seccompProfile: Object.spec.template.spec.securityContext.seccompProfile{
                       type: "RuntimeDefault"
                     }
-                  }
+                  },
+                  containers: [
+                    Object.spec.template.spec.containers{
+                      name: "agentgateway",
+                      securityContext: Object.spec.template.spec.containers.securityContext{
+                        allowPrivilegeEscalation: false,
+                        capabilities: Object.spec.template.spec.containers.securityContext.capabilities{
+                          drop: ["ALL"]
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }

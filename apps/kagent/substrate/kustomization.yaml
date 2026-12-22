@@ -1,6 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./ate-api-authentication.yaml
   - ./external-secret.yaml
   - ./database-connections.yaml
   - ./kyverno-security-policy.yaml

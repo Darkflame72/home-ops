@@ -14,6 +14,10 @@ data:
     CREATE SCHEMA IF NOT EXISTS substrate AUTHORIZATION substrate_owner;
     ALTER SCHEMA kagent OWNER TO kagent_owner;
     ALTER SCHEMA substrate OWNER TO substrate_owner;
+    ALTER ROLE kagent_owner_user IN DATABASE kagent SET search_path TO kagent;
+    ALTER ROLE kagent_readwrite_user IN DATABASE kagent SET search_path TO kagent;
+    ALTER ROLE substrate_owner_user IN DATABASE kagent SET search_path TO substrate;
+    ALTER ROLE substrate_readwrite_user IN DATABASE kagent SET search_path TO substrate;
     GRANT USAGE ON SCHEMA kagent TO kagent_readwrite_user;
     GRANT USAGE ON SCHEMA substrate TO substrate_readwrite_user;
     ALTER DEFAULT PRIVILEGES FOR ROLE kagent_owner IN SCHEMA kagent GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO kagent_readwrite_user;
