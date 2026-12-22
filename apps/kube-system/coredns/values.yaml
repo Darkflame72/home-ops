@@ -82,6 +82,13 @@ servers:
         # investigating gatus false-positive alerts for renovate/
         # authentik-server/kromgo/grafana/kagent-ui.
         parameters: IN AAAA darkflame.dev
+      - name: hosts
+        # Infisical is exposed through the private internal Envoy gateway.
+        # Resolve its public hostname to the in-cluster gateway VIP so ESO
+        # can keep TLS host verification and route through Envoy.
+        configBlock: |-
+          10.0.60.12 infisical.darkflame.dev
+          fallthrough
       - name: forward
         # darkflame.dev has private-only records (e.g. cr.darkflame.dev)
         # that only exist in Pi-hole, not public DNS — the default `.` zone
