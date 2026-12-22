@@ -14,8 +14,8 @@ spec:
   rules:
     - from:
         - source:
-            principals:
-              - cluster.local/ns/ate-system/sa/atenet-egress
+            namespaces:
+              - ate-system
       to:
         - operation:
             ports:

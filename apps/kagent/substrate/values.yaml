@@ -14,11 +14,6 @@ ateApi:
 atenetRouter:
   ingressAllowedSPIFFEIDs:
     - spiffe://cluster.local/ns/kagent/sa/kagent-controller
-atenetEgress:
-  # Give calls through the agents namespace waypoint a verifiable source
-  # principal for the Agentgateway Service AuthorizationPolicy.
-  podLabels:
-    istio.io/dataplane-mode: ambient
 credentialProvider:
   namespacePolicies:
     - atespace: kagent
