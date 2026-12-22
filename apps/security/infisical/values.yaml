@@ -4,6 +4,7 @@ infisical:
   name: infisical
   fullnameOverride: infisical
   replicaCount: 2
+  rolloutOnEveryRender: false
   kubeSecretRef: infisical-runtime
   resources:
     requests:
@@ -21,12 +22,6 @@ infisical:
         secretKeyRef:
           name: infisical-redis-auth
           key: REDIS_URL
-  resources:
-    requests:
-      cpu: 100m
-      memory: 256Mi
-    limits:
-      memory: 1Gi
 postgresql:
   enabled: false
   useExistingPostgresSecret:
