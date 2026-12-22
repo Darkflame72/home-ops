@@ -78,11 +78,12 @@ oauth2-proxy:
   config:
     existingSecret: kagent-oauth2-proxy
   extraEnv:
+    - name: OIDC_ISSUER_URL
+      value: https://id.darkflame.dev
     - name: UPSTREAM_URL
       value: http://kagent-ui:8080
   extraArgs:
     provider: oidc
-    issuer-url: https://id.darkflame.dev
     redirect-url: https://kagent.darkflame.dev/oauth2/callback
     scope: "openid profile email groups"
     email-domain: "*"
