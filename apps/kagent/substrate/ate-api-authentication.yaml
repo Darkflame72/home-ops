@@ -16,5 +16,3 @@ data:
         issuer: https://10.0.60.10:6443
         audiences:
           - api.ate-system.svc
-        certificateAuthorityFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-        discoveryTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
