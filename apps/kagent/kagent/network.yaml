@@ -50,7 +50,13 @@ cilium:
       egressFQDNs:
         - hosts:
             - id.darkflame.dev
+            - id.darkflame.dev.kagent.svc.cluster.local
+            - id.darkflame.dev.svc.cluster.local
+            - id.darkflame.dev.cluster.local
             - external.darkflame.dev
+            - external.darkflame.dev.kagent.svc.cluster.local
+            - external.darkflame.dev.svc.cluster.local
+            - external.darkflame.dev.cluster.local
           port: "443"
       egressEndpoints:
         - namespace: kagent
