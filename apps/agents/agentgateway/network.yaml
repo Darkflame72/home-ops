@@ -70,7 +70,7 @@ cilium:
       ingressEndpoints:
         - namespace: ate-system
           selector:
-            app.kubernetes.io/name: atenet-egress
+            app: atenet-egress
           port: "80"
         - namespace: network
           selector:
