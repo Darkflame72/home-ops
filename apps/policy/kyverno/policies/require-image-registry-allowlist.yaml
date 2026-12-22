@@ -19,8 +19,8 @@ metadata:
       registry.istio.io, mirror.gcr.io, ecr-public.aws.com,
       cr.agentgateway.dev, cr.fluentbit.io, code.forgejo.org, and our own
       cr.darkflame.dev. The Forgejo Kubernetes backend plugin repository
-      registry.erwanleboucher.dev/eleboucher/runner-k8s-plugin:13.3.1 is also
-      allowed at its pinned digest. Bare-name Docker Hub shorthand
+      registry.erwanleboucher.dev/eleboucher/runner-k8s-plugin is also
+      allowed when pinned by digest. Bare-name Docker Hub shorthand
       (e.g. "renovate/renovate:43", no explicit registry host) is allowed —
       it's already implicitly docker.io, which is already trusted; this
       cluster has 5 such images live (docker, grafana/mcp-grafana,
@@ -39,7 +39,7 @@ spec:
   variables:
     - name: allowedRegistry
       expression: >-
-        '^(ghcr\\.io|quay\\.io|docker\\.io|registry\\.k8s\\.io|reg\\.kyverno\\.io|registry\\.istio\\.io|mirror\\.gcr\\.io|ecr-public\\.aws\\.com|cr\\.agentgateway\\.dev|cr\\.fluentbit\\.io|code\\.forgejo\\.org|cr\\.darkflame\\.dev)/|^registry\\.erwanleboucher\\.dev/eleboucher/runner-k8s-plugin:13\\.3\\.1@sha256:aac23e72f9c9ace12b1b2236c00f5169cb965d4457e27ca26c5410e9dd7b5fdc$'
+        '^(ghcr\\.io|quay\\.io|docker\\.io|registry\\.k8s\\.io|reg\\.kyverno\\.io|registry\\.istio\\.io|mirror\\.gcr\\.io|ecr-public\\.aws\\.com|cr\\.agentgateway\\.dev|cr\\.fluentbit\\.io|code\\.forgejo\\.org|cr\\.darkflame\\.dev)/|^registry\\.erwanleboucher\\.dev/eleboucher/runner-k8s-plugin(:[^@]+)?@sha256:[0-9a-f]{64}$'
     - name: hasExplicitRegistry
       expression: "'^[^/]+[.:][^/]*/'"
     - name: allContainers
