@@ -18,4 +18,11 @@ cilium:
         - selector:
             app.kubernetes.io/name: dragonfly
             app.kubernetes.io/part-of: dragonfly
+          selectorExpressions:
+            - key: io.kubernetes.pod.namespace
+              operator: In
+              values:
+                - default
+                - media
+                - security
           port: "9999"
