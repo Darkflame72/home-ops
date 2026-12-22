@@ -46,7 +46,7 @@ cilium:
       egressEndpoints:
         - namespace: ate-system
           selector:
-            app.kubernetes.io/name: ate-idp-server
+            app: ate-idp-server
           port: "443"
         - namespace: observability
           selector:
