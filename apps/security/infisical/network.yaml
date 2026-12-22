@@ -9,9 +9,6 @@ cilium:
   defaultDeny:
     ingress: false
     egress: true
-  dnsProfile: both
-  dnsNames:
-    - _infisical-verification.darkflame.dev
   egressEndpoints:
     - namespace: default
       selector:
@@ -47,3 +44,15 @@ cilium:
         - 35.71.190.59/32
       ports:
         - port: "443"
+  additionalPolicies:
+    - name: infisical-domain-verification-dns
+      selector:
+        app: infisical-standalone
+        component: infisical
+        release: infisical
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: names
+      dnsNames:
+        - _infisical-verification.darkflame.dev
