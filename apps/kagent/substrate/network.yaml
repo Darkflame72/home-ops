@@ -5,6 +5,17 @@ resourceNames:
 cilium:
   enabled: true
   additionalPolicies:
+    - name: substrate-controller-to-api
+      selector:
+        app: ate-controller
+      defaultDeny:
+        ingress: false
+        egress: false
+      egressEndpoints:
+        - namespace: ate-system
+          selector:
+            app: ate-api-server
+          port: "443"
     - name: substrate-api-to-atelet
       selector:
         app: ate-api-server
