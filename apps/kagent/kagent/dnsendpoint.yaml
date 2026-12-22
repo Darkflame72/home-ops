@@ -1,0 +1,13 @@
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: kagent-internal
+  namespace: kagent
+  labels:
+    home-operations.com/pihole: internal
+spec:
+  endpoints:
+    - dnsName: kagent.darkflame.dev
+      recordType: CNAME
+      targets:
+        - internal.darkflame.dev

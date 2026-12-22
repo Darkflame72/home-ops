@@ -14,11 +14,10 @@ extraArgs:
   - --pihole-tls-skip-verify
   - --gateway-name=envoy-internal
   - --default-targets=10.0.60.12
-  - --force-default-targets
   - --label-filter=home-operations.com/pihole!=ignore
 triggerLoopOnEvent: true
 policy: upsert-only
-sources: ["gateway-httproute"]
+sources: ["gateway-httproute", "crd"]
 registry: noop
 domainFilters: ["darkflame.dev"]
 resources:

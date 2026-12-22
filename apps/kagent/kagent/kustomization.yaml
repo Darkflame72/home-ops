@@ -3,4 +3,5 @@ kind: Kustomization
 resources:
   - ./external-secret.yaml
   - ./httproute.yaml
+  - ./dnsendpoint.yaml
   - ./sre-agent.yaml
