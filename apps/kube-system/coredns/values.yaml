@@ -87,8 +87,8 @@ servers:
         # Infisical is exposed through the private internal Envoy gateway.
         # This CNAME keeps the gateway target dynamic across cluster rebuilds.
         configBlock: |-
-          match "^infisical\\.darkflame\\.dev\\.$"
-          answer "infisical.darkflame.dev 60 IN CNAME envoy-internal.network.svc.cluster.local"
+          match "^infisical[.]darkflame[.]dev[.]$"
+          answer "infisical.darkflame.dev. 60 IN CNAME envoy-internal.network.svc.cluster.local."
           fallthrough
       - name: forward
         # darkflame.dev has private-only records (e.g. cr.darkflame.dev)
