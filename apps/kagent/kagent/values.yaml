@@ -81,6 +81,7 @@ oauth2-proxy:
       value: http://kagent-ui:8080
   extraArgs:
     provider: oidc
+    code-challenge-method: S256
     redirect-url: https://kagent.darkflame.dev/oauth2/callback
     scope: "openid profile email groups"
     email-domain: "*"
