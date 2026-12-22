@@ -25,6 +25,8 @@ substrateWorkerPool:
   template:
     labels:
       home-ops.darkflame.dev/worker-pool: kagent-default
+    annotations:
+      home-ops.darkflame.dev/policy-exception: kagent-sre-worker-root
     resources:
       requests:
         cpu: 100m
