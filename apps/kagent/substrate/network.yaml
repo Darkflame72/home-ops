@@ -5,6 +5,16 @@ resourceNames:
 cilium:
   enabled: true
   additionalPolicies:
+    - name: substrate-atelet-gvisor-assets
+      selector:
+        app: atelet
+      defaultDeny:
+        ingress: false
+        egress: false
+      egressFQDNs:
+        - hosts:
+            - storage.googleapis.com
+          port: "443"
     - name: substrate-controller-to-api
       selector:
         app: ate-controller
