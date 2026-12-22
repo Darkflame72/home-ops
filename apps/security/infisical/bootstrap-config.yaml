@@ -182,17 +182,21 @@ data:
       const cloudToken = cloudLogin.accessToken;
       if (!cloudToken) throw new Error("Cloud Universal Auth returned no token");
 
-      const identityValue = await api(
-        cloudBase,
-        `/v4/secrets/eso-identity-id?projectId=${cloudProjectId}&environment=prod&secretPath=%2Finfisical&viewSecretValue=true`,
-        "GET",
-        cloudToken,
-        undefined,
-        true,
-      );
-      if (identityValue?.secret?.secretValue) {
+      const cloudBootstrap = {};
+      for (const key of ["eso-identity-id", "eso-client-id", "eso-client-secret"]) {
+        const result = await api(
+          cloudBase,
+          `/v4/secrets/${key}?projectId=${cloudProjectId}&environment=prod&secretPath=%2Finfisical&viewSecretValue=true`,
+          "GET",
+          cloudToken,
+          undefined,
+          true,
+        );
+        cloudBootstrap[key] = result?.secret?.secretValue || "";
+      }
+      if (cloudBootstrap["eso-identity-id"] && cloudBootstrap["eso-client-id"] && cloudBootstrap["eso-client-secret"]) {
         await deleteKubeSecret(bootstrapSecretName);
-        console.log("On-prem ESO identity already registered; restored database is ready for ESO auth");
+        console.log("On-prem ESO Universal Auth credentials are registered; restored database is ready for ESO auth");
         return;
       }
 
@@ -238,18 +242,26 @@ data:
       }
       if (!identity?.id) throw new Error("Could not find or create the local ESO machine identity");
 
-      if (!identity.authMethods?.includes("kubernetes-auth")) {
-        await api(localBase, `/v1/auth/kubernetes-auth/identities/${identity.id}`, "POST", rootToken, {
-          allowedNamespaces: namespace,
-          allowedNames: "external-secrets",
-          kubernetesHost: "https://kubernetes.default.svc",
-          caCert: "",
-          verifyTlsCertificate: false,
-          tokenReviewMode: "api",
+      let universalAuth = await api(localBase, `/v1/auth/universal-auth/identities/${identity.id}`, "GET", rootToken, undefined, true);
+      if (!universalAuth) {
+        universalAuth = await api(localBase, `/v1/auth/universal-auth/identities/${identity.id}`, "POST", rootToken, {
           accessTokenTTL: 7200,
           accessTokenMaxTTL: 7200,
         });
       }
+      const clientId = universalAuth.identityUniversalAuth?.clientId || universalAuth.clientId || cloudBootstrap["eso-client-id"];
+      if (!clientId) throw new Error("On-prem Infisical did not return an ESO Universal Auth client ID");
+
+      let clientSecret = cloudBootstrap["eso-client-secret"];
+      if (!clientSecret) {
+        const createdSecret = await api(localBase, `/v1/auth/universal-auth/identities/${identity.id}/client-secrets`, "POST", rootToken, {
+          description: "External Secrets Operator",
+          ttl: 0,
+          numUsesLimit: 0,
+        });
+        clientSecret = createdSecret.clientSecret;
+      }
+      if (!clientSecret) throw new Error("On-prem Infisical did not return an ESO Universal Auth client secret");
 
       const sourceResponse = await api(
         cloudBase,
@@ -347,16 +359,24 @@ data:
       await api(localBase, "/v1/sso/oidc/config", existingOidc ? "PATCH" : "POST", rootToken, oidcConfig);
       await api(localBase, "/v1/organization/sso-settings", "PATCH", rootToken, { trustSsoEmails: true });
 
-      await api(cloudBase, "/v4/secrets/eso-identity-id", "POST", cloudToken, {
-        projectId: cloudProjectId,
-        environment: "prod",
-        secretPath: "/infisical",
-        secretValue: identity.id,
-        type: "shared",
-        secretComment: "Non-secret ID for the on-prem ESO Kubernetes Auth identity; restored with the Infisical CNPG backup.",
-      });
+      for (const [key, secretValue, secretComment] of [
+        ["eso-client-id", clientId, "Universal Auth client ID for on-prem ESO; restored with the Infisical CNPG backup."],
+        ["eso-client-secret", clientSecret, "Universal Auth client secret for on-prem ESO; restored with the Infisical CNPG backup."],
+        ["eso-identity-id", identity.id, "On-prem ESO machine identity ID; restored with the Infisical CNPG backup."],
+      ]) {
+        if (!cloudBootstrap[key]) {
+          await api(cloudBase, `/v4/secrets/${key}`, "POST", cloudToken, {
+            projectId: cloudProjectId,
+            environment: "prod",
+            secretPath: "/infisical",
+            secretValue,
+            type: "shared",
+            secretComment,
+          });
+        }
+      }
       await deleteKubeSecret(bootstrapSecretName);
-      console.log(`Bootstrapped on-prem Infisical, seeded ${sourceSecrets.length} Cloud secrets, configured OIDC, and registered ESO identity`);
+      console.log(`Bootstrapped on-prem Infisical, seeded ${sourceSecrets.length} Cloud secrets, configured OIDC, and registered ESO Universal Auth`);
     }
 
     main().catch((error) => {
