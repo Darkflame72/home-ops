@@ -22,6 +22,10 @@ cilium:
           selector:
             app.kubernetes.io/name: agentgateway
           port: "9978"
+        - namespace: agents
+          selector:
+            app.kubernetes.io/name: agentgateway-proxy
+          port: "15008"
         - namespace: observability
           selector:
             app.kubernetes.io/instance: observability.opentelemetry-kube-stack-daemon
@@ -72,6 +76,10 @@ cilium:
           selector:
             app: atenet-egress
           port: "80"
+        - namespace: agents
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
         - namespace: network
           selector:
             gateway.networking.k8s.io/gateway-name: envoy-internal
