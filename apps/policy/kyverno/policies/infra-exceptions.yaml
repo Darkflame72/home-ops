@@ -883,10 +883,13 @@ spec:
     - name: require-requests-limits
       kind: ValidatingPolicy
   matchConditions:
-    - name: exact-infisical-admission-jobs
+    - name: exact-infisical-admission-job-pods
       expression: >-
         object.metadata.namespace == 'security' &&
-        object.metadata.name in [
+        (object.metadata.?labels['batch.kubernetes.io/job-name'].orValue('') in [
           'infisical-ingress-nginx-admission-create',
           'infisical-ingress-nginx-admission-patch'
-        ]
+        ] || object.metadata.?labels['job-name'].orValue('') in [
+          'infisical-ingress-nginx-admission-create',
+          'infisical-ingress-nginx-admission-patch'
+        ])
