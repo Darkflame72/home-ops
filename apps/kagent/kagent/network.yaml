@@ -20,24 +20,48 @@ cilium:
           port: "8080"
         - namespace: kagent
           selector:
+            app.kubernetes.io/component: ui
+          port: "15008"
+        - namespace: kagent
+          selector:
             app.kubernetes.io/name: kagent-tools
           port: "8084"
+        - namespace: kagent
+          selector:
+            app.kubernetes.io/name: kagent-tools
+          port: "15008"
         - namespace: ate-system
           selector:
             app: ate-api-server
           port: "443"
         - namespace: ate-system
           selector:
+            app: ate-api-server
+          port: "15008"
+        - namespace: ate-system
+          selector:
             app: ate-idp-server
           port: "8443"
         - namespace: ate-system
           selector:
+            app: ate-idp-server
+          port: "15008"
+        - namespace: ate-system
+          selector:
             app: atenet-router
           port: "8443"
+        - namespace: ate-system
+          selector:
+            app: atenet-router
+          port: "15008"
         - namespace: observability
           selector:
             app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
           port: "4317"
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+          port: "15008"
     - name: kagent-ui-egress
       selector:
         app.kubernetes.io/component: ui
@@ -50,6 +74,10 @@ cilium:
           selector:
             app.kubernetes.io/component: controller
           port: "8083"
+        - namespace: kagent
+          selector:
+            app.kubernetes.io/component: controller
+          port: "15008"
     - name: kagent-oauth2-proxy-egress
       selector:
         app.kubernetes.io/name: oauth2-proxy
@@ -75,6 +103,10 @@ cilium:
           selector:
             app.kubernetes.io/component: ui
           port: "8080"
+        - namespace: kagent
+          selector:
+            app.kubernetes.io/component: ui
+          port: "15008"
         - namespace: istio-egress
           selector:
             gateway.networking.k8s.io/gateway-name: waypoint
