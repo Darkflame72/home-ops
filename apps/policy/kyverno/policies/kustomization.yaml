@@ -20,6 +20,7 @@ resources:
   # istio-ambient-namespace-labels.yaml for full rollout history.
   - ./istio-ambient-namespace-labels.yaml
   - ./istio-ambient-otel-collector-exclude.yaml
+  - ./istio-ambient-substrate-egress.yaml
   - ./istio-default-authz.yaml
   - ./istio-waypoint-resources.yaml
   - ./require-drop-all-capabilities.yaml

@@ -43,6 +43,7 @@ spec:
                       "cluster.local/ns/agents/sa/agentgateway",
                       "cluster.local/ns/agents/sa/agentgateway-proxy",
                       "cluster.local/ns/agents/sa/waypoint",
+                      "cluster.local/ns/ate-system/sa/atenet-egress",
                       "cluster.local/ns/network/sa/cloudflare-dns",
                       "cluster.local/ns/network/sa/cloudflare-tunnel",
                       "cluster.local/ns/network/sa/envoy-external",
