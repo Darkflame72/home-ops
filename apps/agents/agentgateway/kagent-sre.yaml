@@ -4,8 +4,9 @@ metadata:
   name: substrate-idp-jwks
   namespace: agents
 spec:
-  host: idp.ate-system.svc
-  port: 443
+  static:
+    host: idp.ate-system.svc
+    port: 443
   policies:
     tls:
       sni: idp.ate-system.svc

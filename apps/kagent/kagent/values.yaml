@@ -4,13 +4,6 @@ config:
       mode: trusted-proxy
       userIdClaim: email
     grpcReflection: false
-  database:
-    owner:
-      role: kagent_owner
-    readWrite:
-      role: kagent_readwrite
-    schema: kagent
-
 database:
   postgres:
     bundled:
@@ -19,7 +12,6 @@ database:
       name: kagent-postgres-app
       key: uri
     readWriteConnectionStringSecretRef:
-      name: kagent-postgres-readwrite
       key: readWriteConnectionString
 
 providers:
@@ -35,9 +27,6 @@ substrateWorkerPool:
 
 harnesses:
   enabled: true
-  snapshotLocation: s3://ate-snapshots/kagent/
-  kagent:
-    enabled: true
   codex:
     enabled: false
   claude:
@@ -47,7 +36,6 @@ examples:
   enabled: false
 
 kagent-tools:
-  enabled: true
   tools:
     enabledTools:
       - k8s
@@ -55,7 +43,6 @@ kagent-tools:
       - --read-only
   rbac:
     readOnly: true
-    allowSecrets: false
 
 oauth2-proxy:
   enabled: true
