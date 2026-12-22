@@ -18,6 +18,10 @@ cilium:
             cnpg.io/cluster: kagent-postgres
           port: "5432"
       ingressEndpoints:
+        - namespace: database
+          selector:
+            app.kubernetes.io/name: cloudnative-pg
+          port: "8000"
         - namespace: kagent
           selector:
             cnpg.io/cluster: kagent-postgres
