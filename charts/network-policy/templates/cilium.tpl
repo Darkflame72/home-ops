@@ -65,6 +65,9 @@ spec:
         - ports:
             {{- range .ports }}
             - port: {{ .port | quote }}
+              {{- if .endPort }}
+              endPort: {{ .endPort }}
+              {{- end }}
               protocol: {{ default "TCP" .protocol }}
             {{- end }}
       {{- end }}
@@ -100,6 +103,9 @@ spec:
         - ports:
             {{- range .ports }}
             - port: {{ .port | quote }}
+              {{- if .endPort }}
+              endPort: {{ .endPort }}
+              {{- end }}
               protocol: {{ default "TCP" .protocol }}
             {{- end }}
   {{- end }}
@@ -258,6 +264,9 @@ spec:
         - ports:
             {{- range .ports }}
             - port: {{ .port | quote }}
+              {{- if .endPort }}
+              endPort: {{ .endPort }}
+              {{- end }}
               protocol: {{ default "TCP" .protocol }}
             {{- end }}
       {{- end }}

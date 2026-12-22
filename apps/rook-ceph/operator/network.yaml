@@ -16,12 +16,14 @@ cilium:
           ports:
             - port: "3300"
             - port: "6789"
-            - port: "6804"
+            - port: "6800"
+              endPort: 7568
         - entity: remote-node
           ports:
             - port: "3300"
             - port: "6789"
-            - port: "6804"
+            - port: "6800"
+              endPort: 7568
         - entity: kube-apiserver
           ports:
             - port: "3300"
