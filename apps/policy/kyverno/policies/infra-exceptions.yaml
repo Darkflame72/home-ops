@@ -909,7 +909,6 @@ spec:
     - name: forgejo-kata-jobs
       expression: >-
         object.metadata.namespace == 'forgejo-jobs' &&
-        object.metadata.?labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner-job' &&
         ((object.kind == 'Job' &&
           object.spec.?template.?spec.?runtimeClassName.orValue('') == 'kata') ||
          (object.kind == 'Pod' &&
@@ -941,7 +940,6 @@ spec:
     - name: forgejo-kata-job-dind
       expression: >-
         object.metadata.namespace == 'forgejo-jobs' &&
-        object.metadata.?labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner-job' &&
         ((object.kind == 'Job' &&
           object.spec.?template.?spec.?runtimeClassName.orValue('') == 'kata') ||
          (object.kind == 'Pod' &&
