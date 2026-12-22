@@ -30,6 +30,7 @@ spec:
       drop: ["ALL"]
   args:
     - --proactor_threads=1
+    - --default_lua_flags=allow-undeclared-keys
   resources:
     requests:
       cpu: 10m
