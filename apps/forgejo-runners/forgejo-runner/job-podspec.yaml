@@ -1,0 +1,28 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: forgejo-runner-job-podspec
+  namespace: forgejo-runners
+data:
+  podspec-microvm.yaml: |
+    runtimeClassName: kata
+    automountServiceAccountToken: false
+    restartPolicy: Never
+    containers:
+      - name: main
+        image: catthehacker/ubuntu:act-latest
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            cpu: "4"
+            memory: 8Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+          seccompProfile:
+            type: RuntimeDefault

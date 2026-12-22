@@ -4,3 +4,5 @@ customization:
       - siderolabs/i915
       - siderolabs/intel-ucode
       - siderolabs/mei
+      # VM-backed Kubernetes pods for untrusted Forgejo Actions jobs.
+      - siderolabs/kata-containers

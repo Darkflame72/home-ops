@@ -840,7 +840,6 @@ spec:
         object.metadata.namespace == 'observability' &&
         object.metadata.name.startsWith('opentelemetry-kube-stack-daemon-collector')
 ---
----
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
@@ -889,3 +888,25 @@ spec:
         object.spec.containers.exists(c,
           c.image == 'k8s.gcr.io/ingress-nginx/kube-webhook-certgen:v1.1.1@sha256:64d8c73dca984af206adf9d6d7e46aa550362b1d7a01f3a0a91b20cc67868660'
         )
+---
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: forgejo-kata-job-root
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      Forgejo job commands may need root inside their Kata guest (for example,
+      to install packages). The exception is limited to disposable job pods
+      created by the Forgejo runner in the isolated forgejo-jobs namespace;
+      it does not grant host or container privilege.
+spec:
+  policyRefs:
+    - name: require-run-as-nonroot
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: forgejo-kata-jobs
+      expression: >-
+        object.metadata.namespace == 'forgejo-jobs' &&
+        object.metadata.?labels['app.kubernetes.io/managed-by'].orValue('') == 'forgejo-runner'
