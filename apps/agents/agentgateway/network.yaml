@@ -79,6 +79,10 @@ cilium:
         - namespace: agents
           selector:
             gateway.networking.k8s.io/gateway-name: waypoint
+          port: "80"
+        - namespace: agents
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
           port: "15008"
         - namespace: network
           selector:
