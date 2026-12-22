@@ -97,7 +97,7 @@ data:
     async function infisicalReady() {
       for (let attempt = 0; attempt < 180; attempt += 1) {
         try {
-          const response = await fetch(`${localBase}/status`);
+          const response = await fetch(`${localBase}/api/status`);
           if (response.ok) return;
         } catch {}
         await pause(10000);
