@@ -17,33 +17,10 @@ spec:
     - name: substrate-agentgateway-deployments
       expression: object.metadata.name in ['atenet-egress', 'atenet-router']
   mutations:
-    - patchType: ApplyConfiguration
-      applyConfiguration:
+    - patchType: JSONPatch
+      jsonPatch:
         expression: >-
-          Object{
-            spec: Object.spec{
-              template: Object.spec.template{
-                spec: Object.spec.template.spec{
-                  securityContext: Object.spec.template.spec.securityContext{
-                    runAsNonRoot: true,
-                    runAsUser: 10001,
-                    runAsGroup: 10001,
-                    seccompProfile: Object.spec.template.spec.securityContext.seccompProfile{
-                      type: "RuntimeDefault"
-                    }
-                  },
-                  containers: [
-                    Object.spec.template.spec.containers{
-                      name: "agentgateway",
-                      securityContext: Object.spec.template.spec.containers.securityContext{
-                        allowPrivilegeEscalation: false,
-                        capabilities: Object.spec.template.spec.containers.securityContext.capabilities{
-                          drop: ["ALL"]
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          }
+          [
+            JSONPatch{op: "add", path: "/spec/template/spec/securityContext", value: json.unmarshal('{"runAsNonRoot":true,"runAsUser":10001,"runAsGroup":10001,"seccompProfile":{"type":"RuntimeDefault"}}')},
+            JSONPatch{op: "add", path: "/spec/template/spec/containers/0/securityContext", value: json.unmarshal('{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}')}
+          ]
