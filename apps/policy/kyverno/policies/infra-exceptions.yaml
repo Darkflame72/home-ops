@@ -77,6 +77,27 @@ spec:
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
+  name: kagent-sre-worker-root
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      The pinned kagent 1.1.0 chart creates gVisor worker Pods without a
+      securityContext override. Exempt only the generated Pod with the
+      SRE WorkerPool's unique template label; resource checks remain active.
+spec:
+  policyRefs:
+    - name: require-run-as-nonroot
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: exact-sre-worker-pool
+      expression: >-
+        object.metadata.namespace == 'kagent' &&
+        object.metadata.?labels['home-ops.darkflame.dev/worker-pool'].orValue('') == 'kagent-default'
+
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
   name: dragonfly-capabilities-required
   namespace: policy
   annotations:
