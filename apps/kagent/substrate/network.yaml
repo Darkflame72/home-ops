@@ -1,4 +1,5 @@
-selector: {}
+selector:
+  io.kubernetes.pod.namespace: ate-system
 resourceNames:
   cilium: substrate-egress
 cilium:
