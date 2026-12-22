@@ -6,8 +6,6 @@ config:
     grpcReflection: false
 database:
   postgres:
-    bundled:
-      enabled: false
     ownerConnectionStringSecretRef:
       name: kagent-postgres-app
       key: uri
