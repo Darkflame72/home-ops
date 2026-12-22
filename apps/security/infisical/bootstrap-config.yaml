@@ -262,23 +262,11 @@ data:
         clientSecret = createdSecret.clientSecret;
       }
       if (!clientSecret) throw new Error("On-prem Infisical did not return an ESO Universal Auth client secret");
-
-      for (const [key, secretValue, secretComment] of [
-        ["eso-client-id", clientId, "Universal Auth client ID for on-prem ESO; restored with the Infisical CNPG backup."],
-        ["eso-client-secret", clientSecret, "Universal Auth client secret for on-prem ESO; restored with the Infisical CNPG backup."],
-      ]) {
-        if (!cloudBootstrap[key]) {
-          await api(cloudBase, `/v4/secrets/${key}`, "POST", cloudToken, {
-            projectId: cloudProjectId,
-            environment: "prod",
-            secretPath: "/infisical",
-            secretValue,
-            type: "shared",
-            secretComment,
-          });
-          cloudBootstrap[key] = secretValue;
-        }
-      }
+      await saveKubeSecret("infisical-onprem-bootstrap-credentials", {
+        identityId: identity.id,
+        clientId,
+        clientSecret,
+      });
 
       const sourceResponse = await api(
         cloudBase,
@@ -395,16 +383,6 @@ data:
       await api(localBase, "/v1/sso/oidc/config", existingOidc ? "PATCH" : "POST", rootToken, oidcConfig);
       await api(localBase, "/v1/organization/sso-settings", "PATCH", rootToken, { trustSsoEmails: true });
 
-      if (!cloudBootstrap["eso-identity-id"]) {
-        await api(cloudBase, "/v4/secrets/eso-identity-id", "POST", cloudToken, {
-          projectId: cloudProjectId,
-          environment: "prod",
-          secretPath: "/infisical",
-          secretValue: identity.id,
-          type: "shared",
-          secretComment: "On-prem ESO machine identity ID; restored with the Infisical CNPG backup.",
-        });
-      }
       await deleteKubeSecret(bootstrapSecretName);
       console.log(`Bootstrapped on-prem Infisical, seeded ${sourceSecrets.length} Cloud secrets, configured OIDC, and registered ESO Universal Auth`);
     }
