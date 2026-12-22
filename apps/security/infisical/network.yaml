@@ -47,12 +47,15 @@ cilium:
           ports:
             - port: "443"
             - port: "6443"
+      egressEndpoints:
+        - namespace: security
+          selector:
+            app: infisical-standalone
+            component: infisical
+            release: infisical
+          port: "8080"
       egressFQDNs:
         - hosts:
             - eu.infisical.com
-            - infisical.darkflame.dev
-            - infisical.darkflame.dev.external-secrets.svc.cluster.local
-            - infisical.darkflame.dev.svc.cluster.local
-            - infisical.darkflame.dev.cluster.local
             - api.cloudflare.com
           port: "443"
