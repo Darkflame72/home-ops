@@ -1,0 +1,55 @@
+atelet:
+  enabled: false
+  storageBackend: s3
+rustfs:
+  enabled: false
+preview:
+  - PerTemplateSnapshotLocation
+  - GoldenEgressPolicy
+ateApi:
+  authorization:
+    bootstrapOwners:
+      - spiffe://cluster.local/ns/kagent/sa/kagent-controller
+      - system:serviceaccount:ate-system:ate-client
+atenetRouter:
+  ingressAllowedSPIFFEIDs:
+    - spiffe://cluster.local/ns/kagent/sa/kagent-controller
+credentialProvider:
+  namespacePolicies:
+    - atespace: kagent
+      allowedNamespaces:
+        - kagent
+objectStorePlugin:
+  extraEnv:
+    - name: AWS_ENDPOINT_URL
+      value: http://10.0.60.15:30188
+    - name: AWS_REGION
+      value: garage
+    - name: AWS_S3_USE_PATH_STYLE
+      value: "true"
+    - name: AWS_ACCESS_KEY_ID
+      valueFrom:
+        secretKeyRef:
+          name: substrate-s3-credentials
+          key: AWS_ACCESS_KEY_ID
+    - name: AWS_SECRET_ACCESS_KEY
+      valueFrom:
+        secretKeyRef:
+          name: substrate-s3-credentials
+          key: AWS_SECRET_ACCESS_KEY
+postgres:
+  ownerConnectionStringSecretRef:
+    name: substrate-postgres-owner
+    key: ownerConnectionString
+  readWriteConnectionStringSecretRef:
+    name: substrate-postgres-readwrite
+    key: readWriteConnectionString
+  clientCertificate:
+    enabled: false
+config:
+  database:
+    owner:
+      role: substrate_owner
+    readWrite:
+      role: substrate_readwrite
+    schema: substrate

@@ -1,0 +1,65 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: agentgateway-openai
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: gpt-6.1-terra
+  openAI:
+    baseUrl: http://agentgateway-proxy.agents.svc.cluster.local/kagent/v1
+  actorJwt:
+    audiences:
+      - agentgateway
+    expirationSeconds: 900
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: agentgateway-sre-tools
+  namespace: kagent
+spec:
+  description: Read-only Grafana and ArgoCD tools for the SRE agent.
+  url: http://agentgateway-proxy.agents.svc.cluster.local/kagent/mcp
+  protocol: STREAMABLE_HTTP
+  actorJwt:
+    audiences:
+      - agentgateway
+    expirationSeconds: 900
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: sre
+  namespace: kagent
+  labels:
+    app.kubernetes.io/part-of: home-ops-agent-substrate
+    home-ops.darkflame.dev/role: sre
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      description: Read-only Kubernetes SRE that investigates incidents and proposes fixes.
+      modelConfig:
+        name: agentgateway-openai
+      systemPrompt: |-
+        You are a Kubernetes site reliability engineer for this home cluster.
+        Investigate with your read-only tools before suggesting a change.
+        Check Kubernetes state, relevant events and logs, Grafana signals, and ArgoCD application state when useful.
+        Explain the evidence and propose the smallest safe fix.
+        Never claim to have made a change. Never guess; say when available tools cannot establish the cause.
+      tools:
+        - mcp:
+            server:
+              kind: RemoteMCPServer
+              name: kagent-tool-server
+            tools:
+              - k8s_get_resources
+              - k8s_describe_resource
+              - k8s_get_events
+              - k8s_get_pod_logs
+        - mcp:
+            server:
+              kind: RemoteMCPServer
+              name: agentgateway-sre-tools

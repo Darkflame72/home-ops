@@ -1,0 +1,56 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kagent
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  project: home-ops
+  sources:
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      targetRevision: main
+      ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: apps/kagent/kagent
+      targetRevision: main
+      kustomize: {}
+    - repoURL: ghcr.io/kagent-dev/kagent/helm
+      chart: kagent
+      targetRevision: 1.1.0
+      helm:
+        releaseName: kagent
+        valueFiles:
+          - $repo/apps/kagent/kagent/values.yaml
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/network-policy
+      targetRevision: main
+      helm:
+        releaseName: kagent-network
+        valueFiles:
+          - $repo/apps/kagent/kagent/network.yaml
+  destination:
+    name: in-cluster
+    namespace: kagent
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        ate.dev/api-access: "true"
+    automated:
+      allowEmpty: false
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - ServerSideApply=true
+      - PruneLast=true
+      - RespectIgnoreDifferences=true

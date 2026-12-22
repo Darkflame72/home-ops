@@ -1,0 +1,101 @@
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: substrate-idp-jwks
+  namespace: agents
+spec:
+  host: idp.ate-system.svc
+  port: 443
+  policies:
+    tls:
+      sni: idp.ate-system.svc
+      caCertificateRefs:
+        - name: substrate-service-dns-ca
+          kind: Secret
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kagent-model
+  namespace: agents
+spec:
+  parentRefs:
+    - name: agentgateway-proxy
+      namespace: agents
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /kagent/v1
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /v1
+      backendRefs:
+        - name: llm-backend
+          group: agentgateway.dev
+          kind: AgentgatewayBackend
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: kagent-model-actor-auth
+  namespace: agents
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kagent-model
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: https://idp.ate-system.svc
+          audiences:
+            - agentgateway
+          jwks:
+            remote:
+              backendRef:
+                group: agentgateway.dev
+                kind: AgentgatewayBackend
+                name: substrate-idp-jwks
+                port: 443
+              jwksPath: /openid/v1/jwks
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - "jwt['actor.ate.dev'].atespace == 'kagent'"
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: kagent-sre-tools-actor-auth
+  namespace: agents
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kagent-sre-tools
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: https://idp.ate-system.svc
+          audiences:
+            - agentgateway
+          jwks:
+            remote:
+              backendRef:
+                group: agentgateway.dev
+                kind: AgentgatewayBackend
+                name: substrate-idp-jwks
+                port: 443
+              jwksPath: /openid/v1/jwks
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - "jwt['actor.ate.dev'].atespace == 'kagent'"

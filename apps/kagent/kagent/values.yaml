@@ -1,0 +1,88 @@
+config:
+  server:
+    auth:
+      mode: trusted-proxy
+      userIdClaim: email
+    grpcReflection: false
+  database:
+    owner:
+      role: kagent_owner
+    readWrite:
+      role: kagent_readwrite
+    schema: kagent
+
+database:
+  postgres:
+    bundled:
+      enabled: false
+    ownerConnectionStringSecretRef:
+      name: kagent-postgres-app
+      key: uri
+    readWriteConnectionStringSecretRef:
+      name: kagent-postgres-readwrite
+      key: readWriteConnectionString
+
+providers:
+  default: ""
+
+controller:
+  substrateClientCertificate:
+    enabled: true
+
+substrateWorkerPool:
+  create: true
+  workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.1.0
+
+harnesses:
+  enabled: true
+  snapshotLocation: s3://ate-snapshots/kagent/
+  kagent:
+    enabled: true
+  codex:
+    enabled: false
+  claude:
+    enabled: false
+
+examples:
+  enabled: false
+
+kagent-tools:
+  enabled: true
+  tools:
+    enabledTools:
+      - k8s
+    args:
+      - --read-only
+  rbac:
+    readOnly: true
+    allowSecrets: false
+
+oauth2-proxy:
+  enabled: true
+  config:
+    existingSecret: kagent-oauth2-proxy
+  extraEnv:
+    - name: OIDC_ISSUER_URL
+      value: https://id.darkflame.dev
+    - name: OIDC_REDIRECT_URL
+      value: https://kagent.darkflame.dev/oauth2/callback
+    - name: UPSTREAM_URL
+      value: http://kagent-ui:8080
+  extraArgs:
+    provider: oidc
+    scope: "openid profile email groups"
+    email-domain: "*"
+    cookie-secure: true
+    pass-authorization-header: true
+    set-authorization-header: true
+
+ui:
+  route:
+    enabled: false
+  httpRoute:
+    enabled: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault

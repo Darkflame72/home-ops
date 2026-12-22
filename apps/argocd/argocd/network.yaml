@@ -64,6 +64,9 @@ cilium:
             - namespace: argocd
               selector:
                 app.kubernetes.io/name: argocd-mcp
+            - namespace: argocd
+              selector:
+                app.kubernetes.io/name: argocd-mcp-readonly
             - namespace: observability
               selector:
                 app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector

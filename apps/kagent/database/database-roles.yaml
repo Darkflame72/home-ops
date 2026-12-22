@@ -1,0 +1,110 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: kagent-owner-role
+  namespace: kagent
+spec:
+  cluster:
+    name: kagent-postgres
+  name: kagent_owner
+  login: false
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: kagent-readwrite-role
+  namespace: kagent
+spec:
+  cluster:
+    name: kagent-postgres
+  name: kagent_readwrite
+  login: false
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: kagent-readwrite-user
+  namespace: kagent
+spec:
+  cluster:
+    name: kagent-postgres
+  name: kagent_readwrite_user
+  login: true
+  inRoles:
+    - kagent_readwrite
+  password:
+    mode: generate
+    criteria:
+      length: 48
+      digits: 12
+      symbols: 0
+      allowRepeat: true
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: substrate-owner-role
+  namespace: kagent
+spec:
+  cluster:
+    name: kagent-postgres
+  name: substrate_owner
+  login: false
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: substrate-owner-user
+  namespace: kagent
+spec:
+  cluster:
+    name: kagent-postgres
+  name: substrate_owner_user
+  login: true
+  inRoles:
+    - substrate_owner
+  password:
+    mode: generate
+    criteria:
+      length: 48
+      digits: 12
+      symbols: 0
+      allowRepeat: true
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: substrate-readwrite-role
+  namespace: kagent
+spec:
+  cluster:
+    name: kagent-postgres
+  name: substrate_readwrite
+  login: false
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: substrate-readwrite-user
+  namespace: kagent
+spec:
+  cluster:
+    name: kagent-postgres
+  name: substrate_readwrite_user
+  login: true
+  inRoles:
+    - substrate_readwrite
+  password:
+    mode: generate
+    criteria:
+      length: 48
+      digits: 12
+      symbols: 0
+      allowRepeat: true
+  databaseRoleReclaimPolicy: retain

@@ -1,0 +1,58 @@
+cilium:
+  additionalPolicies:
+    - name: kagent-controller-egress
+      selector:
+        app.kubernetes.io/name: kagent-controller
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: both
+      egressEntities:
+        - entity: kube-apiserver
+      egressEndpoints:
+        - namespace: kagent
+          selector:
+            cnpg.io/cluster: kagent-postgres
+          port: "5432"
+        - namespace: kagent
+          selector:
+            app.kubernetes.io/name: kagent-ui
+          port: "8080"
+        - namespace: ate-system
+          selector:
+            app.kubernetes.io/name: ate-api-server
+          port: "8443"
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+          port: "4317"
+    - name: kagent-ui-egress
+      selector:
+        app.kubernetes.io/name: kagent-ui
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: both
+      egressEndpoints:
+        - namespace: kagent
+          selector:
+            app.kubernetes.io/name: kagent-controller
+          port: "8083"
+    - name: kagent-oauth2-proxy-egress
+      selector:
+        app.kubernetes.io/name: oauth2-proxy
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: both
+      dnsNames:
+        - id.darkflame.dev
+      egressEndpoints:
+        - namespace: kagent
+          selector:
+            app.kubernetes.io/name: kagent-ui
+          port: "8080"
+        - namespace: istio-egress
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"

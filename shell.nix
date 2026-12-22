@@ -94,6 +94,51 @@ let
     };
   };
 
+  # kubectl-ate is the Agent Substrate kubectl plugin, published as a release binary.
+  # Keep it on the same release as the Substrate Helm charts in argocd/apps/kagent.
+  kubectlAteVersion = "1.1.0";
+  kubectlAtePlatforms = {
+    x86_64-linux = {
+      target = "linux-amd64";
+      sha256 = "249ad8d16424c61bc03a941f47212de70288a212407b95084d058532bced320e";
+    };
+    aarch64-linux = {
+      target = "linux-arm64";
+      sha256 = "82f06112165fc7256b7721fbced6b10bce70caa815ff6e85c4d34e52cc0aeca0";
+    };
+    x86_64-darwin = {
+      target = "darwin-amd64";
+      sha256 = "1491a704dbf2d28afc61edcd82b2c2debed9116d32dd54eadbb5982e134de58a";
+    };
+    aarch64-darwin = {
+      target = "darwin-arm64";
+      sha256 = "8cc3c176094a0f5654f961a357666286496032720862b690f69065e5f9a5f25d";
+    };
+  };
+  kubectlAtePlatform = kubectlAtePlatforms.${pkgs.stdenv.hostPlatform.system};
+
+  kubectl-ate = pkgs.stdenv.mkDerivation {
+    pname = "kubectl-ate";
+    version = kubectlAteVersion;
+
+    src = pkgs.fetchurl {
+      url = "https://github.com/agent-substrate/substrate/releases/download/v${kubectlAteVersion}/kubectl-ate-${kubectlAtePlatform.target}";
+      sha256 = kubectlAtePlatform.sha256;
+    };
+
+    dontUnpack = true;
+    dontBuild = true;
+
+    installPhase = ''
+      install -Dm755 $src $out/bin/kubectl-ate
+    '';
+
+    meta = {
+      description = "kubectl plugin for managing Agent Substrate";
+      homepage = "https://github.com/agent-substrate/substrate";
+    };
+  };
+
 in
 pkgs.mkShell {
   packages = [
@@ -113,6 +158,7 @@ pkgs.mkShell {
     pkgs.kubectl-cnpg
     pkgs.kubectl-rook-ceph
     pkgs.kubectl-view-secret
+    kubectl-ate
     pkgs.infisical
     pkgs.yq-go
     pkgs.prek

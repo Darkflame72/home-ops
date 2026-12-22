@@ -85,6 +85,7 @@ configs:
       p, role:mcp-agent, applications, action/argoproj.io/Rollout/abort, */*, allow
       p, role:mcp-agent, logs, get, */*, allow
       g, argocd-mcp, role:mcp-agent
+      g, argocd-mcp-readonly, role:readonly
       g, argocd-admins, role:admin
   cm:
     statusbadge.enabled: "true"
@@ -102,6 +103,7 @@ configs:
     # Local admin is disabled: administrators sign in through Pocket ID SSO.
     admin.enabled: "false"
     accounts.argocd-mcp: apiKey
+    accounts.argocd-mcp-readonly: apiKey
     resource.customizations.ignoreDifferences.external-secrets.io_ExternalSecret: |
       jqPathExpressions:
         - .spec.refreshInterval

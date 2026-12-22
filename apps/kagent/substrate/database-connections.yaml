@@ -1,0 +1,166 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kagent-postgres-connections
+  namespace: ate-system
+automountServiceAccountToken: true
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kagent-postgres-connection-source
+  namespace: kagent
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames:
+      - kagent-readwrite-user-password
+      - substrate-owner-user-password
+      - substrate-readwrite-user-password
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kagent-postgres-connection-source
+  namespace: kagent
+subjects:
+  - kind: ServiceAccount
+    name: kagent-postgres-connections
+    namespace: ate-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kagent-postgres-connection-source
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kagent-postgres-connection-target
+  namespace: kagent
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["kagent-postgres-readwrite"]
+    verbs: ["get", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kagent-postgres-connection-target
+  namespace: kagent
+subjects:
+  - kind: ServiceAccount
+    name: kagent-postgres-connections
+    namespace: ate-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kagent-postgres-connection-target
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: substrate-postgres-connection-target
+  namespace: ate-system
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames:
+      - substrate-postgres-owner
+      - substrate-postgres-readwrite
+    verbs: ["get", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: substrate-postgres-connection-target
+  namespace: ate-system
+subjects:
+  - kind: ServiceAccount
+    name: kagent-postgres-connections
+    namespace: ate-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: substrate-postgres-connection-target
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kagent-postgres-connections
+  namespace: ate-system
+  labels:
+    app.kubernetes.io/component: database-connection-bootstrap
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 8
+  template:
+    spec:
+      serviceAccountName: kagent-postgres-connections
+      automountServiceAccountToken: true
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: connection-uris
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+      containers:
+        - name: create-connection-secrets
+          image: alpine/k8s:1.37.4
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              wait_for_secret() {
+                while ! kubectl -n kagent get secret "$1" >/dev/null 2>&1; do sleep 5; done
+              }
+              read_password() {
+                kubectl -n kagent get secret "$1" -o jsonpath='{.data.password}' | base64 -d
+              }
+              wait_for_secret kagent-readwrite-user-password
+              wait_for_secret substrate-owner-user-password
+              wait_for_secret substrate-readwrite-user-password
+
+              kagent_readwrite_password="$(read_password kagent-readwrite-user-password)"
+              substrate_owner_password="$(read_password substrate-owner-user-password)"
+              substrate_readwrite_password="$(read_password substrate-readwrite-user-password)"
+
+              umask 077
+              printf '%s' "postgresql://kagent_readwrite_user:${kagent_readwrite_password}@kagent-postgres-rw.kagent.svc.cluster.local:5432/kagent?sslmode=disable" > /tmp/kagent-readwrite-uri
+              printf '%s' "postgresql://substrate_owner_user:${substrate_owner_password}@kagent-postgres-rw.kagent.svc.cluster.local:5432/kagent?sslmode=disable" > /tmp/substrate-owner-uri
+              printf '%s' "postgresql://substrate_readwrite_user:${substrate_readwrite_password}@kagent-postgres-rw.kagent.svc.cluster.local:5432/kagent?sslmode=disable" > /tmp/substrate-readwrite-uri
+
+              kubectl -n kagent create secret generic kagent-postgres-readwrite \
+                --from-file=readWriteConnectionString=/tmp/kagent-readwrite-uri \
+                --dry-run=client -o yaml | kubectl apply -f -
+              kubectl -n ate-system create secret generic substrate-postgres-owner \
+                --from-file=ownerConnectionString=/tmp/substrate-owner-uri \
+                --dry-run=client -o yaml | kubectl apply -f -
+              kubectl -n ate-system create secret generic substrate-postgres-readwrite \
+                --from-file=readWriteConnectionString=/tmp/substrate-readwrite-uri \
+                --dry-run=client -o yaml | kubectl apply -f -
+              rm -f /tmp/kagent-readwrite-uri /tmp/substrate-owner-uri /tmp/substrate-readwrite-uri
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: connection-uris
+              mountPath: /tmp

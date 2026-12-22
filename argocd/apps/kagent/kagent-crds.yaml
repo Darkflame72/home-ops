@@ -1,0 +1,59 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kagent-crds
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: home-ops
+  sources:
+    - repoURL: ghcr.io/kagent-dev/kagent/helm
+      chart: kagent-crds
+      targetRevision: 1.1.0
+      helm:
+        releaseName: kagent-crds
+  destination:
+    name: in-cluster
+    namespace: kagent
+  syncPolicy:
+    automated:
+      allowEmpty: false
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - PruneLast=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: substrate-crds
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: home-ops
+  sources:
+    - repoURL: ghcr.io/kagent-dev/substrate/helm
+      chart: substrate-crds
+      targetRevision: 1.1.0
+      helm:
+        releaseName: substrate-crds
+  destination:
+    name: in-cluster
+    namespace: ate-system
+  syncPolicy:
+    automated:
+      allowEmpty: false
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - PruneLast=true

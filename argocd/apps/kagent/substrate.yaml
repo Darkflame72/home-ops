@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: substrate
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+spec:
+  project: home-ops
+  sources:
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      targetRevision: main
+      ref: repo
+    - repoURL: ghcr.io/kagent-dev/substrate/helm
+      chart: substrate
+      targetRevision: 1.1.0
+      helm:
+        releaseName: substrate
+        valueFiles:
+          - $repo/apps/kagent/substrate/values.yaml
+  destination:
+    name: in-cluster
+    namespace: ate-system
+  syncPolicy:
+    automated:
+      allowEmpty: false
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - PruneLast=true

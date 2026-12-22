@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./httproute.yaml
   - ./mcp.yaml
+  - ./kagent-sre.yaml
   - ./llm.yaml
   - ./external-secret.yaml
   - ./tracing.yaml

@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kagent-postgres-role-bootstrap
+  namespace: kagent
+  labels:
+    app.kubernetes.io/component: database-schema-bootstrap
+data:
+  roles.sql: |
+    \set ON_ERROR_STOP on
+    GRANT kagent_owner TO kagent_owner_user;
+    CREATE SCHEMA IF NOT EXISTS kagent AUTHORIZATION kagent_owner;
+    CREATE SCHEMA IF NOT EXISTS substrate AUTHORIZATION substrate_owner;
+    ALTER SCHEMA kagent OWNER TO kagent_owner;
+    ALTER SCHEMA substrate OWNER TO substrate_owner;
+    GRANT USAGE ON SCHEMA kagent TO kagent_readwrite_user;
+    GRANT USAGE ON SCHEMA substrate TO substrate_readwrite_user;
+    ALTER DEFAULT PRIVILEGES FOR ROLE kagent_owner IN SCHEMA kagent GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO kagent_readwrite_user;
+    ALTER DEFAULT PRIVILEGES FOR ROLE kagent_owner IN SCHEMA kagent GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO kagent_readwrite_user;
+    ALTER DEFAULT PRIVILEGES FOR ROLE substrate_owner IN SCHEMA substrate GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO substrate_readwrite_user;
+    ALTER DEFAULT PRIVILEGES FOR ROLE substrate_owner IN SCHEMA substrate GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO substrate_readwrite_user;
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kagent-postgres-role-bootstrap
+  namespace: kagent
+  labels:
+    app.kubernetes.io/component: database-schema-bootstrap
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 20
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: psql
+          image: ghcr.io/cloudnative-pg/postgresql:18.6
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              until pg_isready -h kagent-postgres-rw.kagent.svc.cluster.local -U "$POSTGRES_USER" -d kagent; do sleep 5; done
+              until [ "$(psql "host=kagent-postgres-rw.kagent.svc.cluster.local port=5432 dbname=kagent user=$POSTGRES_USER sslmode=disable" -Atqc "SELECT count(*) FROM pg_roles WHERE rolname IN ('kagent_owner','kagent_readwrite','kagent_readwrite_user','substrate_owner','substrate_owner_user','substrate_readwrite','substrate_readwrite_user')" 2>/dev/null || true)" = "7" ]; do sleep 5; done
+              psql "host=kagent-postgres-rw.kagent.svc.cluster.local port=5432 dbname=kagent user=$POSTGRES_USER sslmode=disable" \
+                --no-psqlrc --set=ON_ERROR_STOP=1 \
+                --file=/bootstrap/roles.sql
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: kagent-postgres-superuser
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kagent-postgres-superuser
+                  key: password
+          volumeMounts:
+            - name: bootstrap
+              mountPath: /bootstrap
+              readOnly: true
+      volumes:
+        - name: bootstrap
+          configMap:
+            name: kagent-postgres-role-bootstrap

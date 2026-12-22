@@ -1,0 +1,45 @@
+cilium:
+  additionalPolicies:
+    - name: kagent-postgres-isolation
+      selector:
+        cnpg.io/cluster: kagent-postgres
+      defaultDeny:
+        ingress: true
+        egress: true
+      dnsProfile: both
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressEndpoints:
+        - namespace: kagent
+          selector:
+            cnpg.io/cluster: kagent-postgres
+          port: "5432"
+      ingressEndpoints:
+        - namespace: kagent
+          selector:
+            cnpg.io/cluster: kagent-postgres
+          port: "5432"
+        - namespace: kagent
+          selector:
+            app.kubernetes.io/name: kagent-controller
+          port: "5432"
+        - namespace: ate-system
+          selector:
+            app.kubernetes.io/name: ate-api-server
+          port: "5432"
+        - namespace: kagent
+          selector:
+            job-name: kagent-postgres-role-bootstrap
+          port: "5432"
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
+          port: "9187"
+      egressCIDRs:
+        - cidrs: [10.0.60.15/32]
+          ports:
+            - port: "30188"
+              protocol: TCP

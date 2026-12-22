@@ -1,0 +1,81 @@
+controllers:
+  argocd-mcp-readonly:
+    containers:
+      app:
+        image:
+          repository: ghcr.io/argoproj-labs/mcp-for-argocd
+          tag: v0.9.1@sha256:93dd25194e0d34c4364deda3c907e39049d2023f84f262005359d529e46e0ff9
+        command: ["node", "dist/index.js"]
+        args: ["http", "--stateless", "--port", "3001"]
+        env:
+          ARGOCD_BASE_URL: http://argocd-server.argocd.svc.cluster.local
+          ARGOCD_API_TOKEN:
+            valueFrom:
+              secretKeyRef:
+                name: argocd-mcp-readonly-secret
+                key: api_token
+          MCP_BIND_ADDRESS: "0.0.0.0"
+          MCP_AUTH_TOKEN:
+            valueFrom:
+              secretKeyRef:
+                name: argocd-mcp-readonly-secret
+                key: mcp_auth_token
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 256Mi
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 3001
+              initialDelaySeconds: 5
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 3001
+              initialDelaySeconds: 5
+              periodSeconds: 10
+              timeoutSeconds: 1
+              failureThreshold: 3
+defaultPodOptions:
+  labels:
+    istio.io/dataplane-mode: ambient
+  serviceAccountName: argocd-mcp-readonly
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+serviceAccount:
+  create: true
+  name: argocd-mcp-readonly
+service:
+  app:
+    annotations:
+      agentgateway.dev/mcp-path: /mcp
+    ports:
+      http:
+        port: 3001
+        appProtocol: agentgateway.dev/mcp
+persistence:
+  tmp:
+    type: emptyDir
