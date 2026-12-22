@@ -21,9 +21,18 @@ spec:
               protocol: ANY
           rules:
             dns:
+              - matchPattern: "*.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.*.*.svc.cluster.local"
+              - matchPattern: "*.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.cluster.local"
+              - matchPattern: "*.*.*.*.*.cluster.local"
               - matchName: eu.infisical.com
               - matchName: api.cloudflare.com
-              - matchName: envoy-internal.network.svc.cluster.local
     - toFQDNs:
         - matchName: eu.infisical.com
         - matchName: api.cloudflare.com
