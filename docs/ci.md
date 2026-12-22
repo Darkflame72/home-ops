@@ -14,6 +14,20 @@ live in `.github/workflows/`. Read a failing check before merging.
 | **Build OpenTelemetry Collector** | OTel image changes and manual dispatch | Builds the custom image on PRs; publishes it to GHCR after merge |
 | **Docs** | PRs and pushes that touch docs | Strict Zensical build; pushes to `main` also deploy the site |
 
+## Forgejo Actions Runners
+
+Forgejo Actions jobs can use the `microvm-ubuntu` runner label to run in disposable Kubernetes job
+pods using Talos Kata with Cloud Hypervisor. These pods are created in the `forgejo-jobs` namespace
+by the Forgejo Kubernetes backend plugin, receive no Kubernetes service-account token, and have
+restricted cluster egress. The existing Docker-backed labels remain available for workflows that
+still need DinD.
+
+The microVM lane requires the `kata-containers` Talos system extension and the `kata` RuntimeClass
+on worker nodes. Adding the extension to `talos/schematic.yaml` requires building and rolling out
+the updated Talos node image before jobs using `runs-on: microvm-ubuntu` can run. Verify the
+extension and RuntimeClass on workers, then run a smoke workflow that checks the guest kernel differs
+from the host kernel before migrating workflows.
+
 ```mermaid
 flowchart LR
     PR["Pull request"] --> LINT["Lint<br/>prek"]
