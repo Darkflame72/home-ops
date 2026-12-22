@@ -29,6 +29,11 @@ cilium:
           services:
             - envoy-internal
           port: "443"
+      egressEndpoints:
+        - namespace: network
+          selector:
+            gateway.networking.k8s.io/gateway-name: envoy-internal
+          port: "10443"
     - name: external-secrets-cert-controller-egress
       selector:
         app.kubernetes.io/instance: external-secrets
