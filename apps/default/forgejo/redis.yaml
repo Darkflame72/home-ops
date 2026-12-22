@@ -15,6 +15,12 @@ spec:
   podMetadata:
     labels:
       istio.io/dataplane-mode: none
+  # The namespace-wide waypoint cannot proxy this raw Redis service to a
+  # pod that is opted out of ambient. Keep Redis traffic on the direct
+  # cluster path so Forgejo can establish RESP connections.
+  serviceSpec:
+    labels:
+      istio.io/use-waypoint: none
   podSecurityContext:
     seccompProfile:
       type: RuntimeDefault
