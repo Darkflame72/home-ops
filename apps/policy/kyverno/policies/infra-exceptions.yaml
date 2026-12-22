@@ -908,7 +908,9 @@ spec:
   matchConditions:
     - name: forgejo-kata-jobs
       expression: >-
-        object.metadata.namespace == 'forgejo-jobs'
+        object.metadata.namespace == 'forgejo-jobs' &&
+        object.spec.?runtimeClassName.orValue('') == 'kata' &&
+        object.metadata.?labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner-job'
 
 ---
 apiVersion: policies.kyverno.io/v1
@@ -932,7 +934,11 @@ spec:
       kind: ValidatingPolicy
     - name: require-seccomp-runtimedefault
       kind: ValidatingPolicy
+    - name: require-requests-limits
+      kind: ValidatingPolicy
   matchConditions:
     - name: forgejo-kata-job-dind
       expression: >-
-        object.metadata.namespace == 'forgejo-jobs'
+        object.metadata.namespace == 'forgejo-jobs' &&
+        object.spec.?runtimeClassName.orValue('') == 'kata' &&
+        object.metadata.?labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner-job'
