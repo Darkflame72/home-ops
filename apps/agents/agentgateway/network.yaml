@@ -96,3 +96,16 @@ cilium:
           selector:
             app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
           port: "15008"
+    - name: agentgateway-controller-idp-egress
+      selector:
+        app.kubernetes.io/instance: agentgateway
+        app.kubernetes.io/name: agentgateway
+      defaultDeny:
+        ingress: false
+        egress: false
+      dnsEnabled: false
+      egressEndpoints:
+        - namespace: ate-system
+          selector:
+            app: ate-idp-server
+          port: "443"
