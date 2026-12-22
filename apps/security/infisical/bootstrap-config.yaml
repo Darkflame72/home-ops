@@ -263,6 +263,23 @@ data:
       }
       if (!clientSecret) throw new Error("On-prem Infisical did not return an ESO Universal Auth client secret");
 
+      for (const [key, secretValue, secretComment] of [
+        ["eso-client-id", clientId, "Universal Auth client ID for on-prem ESO; restored with the Infisical CNPG backup."],
+        ["eso-client-secret", clientSecret, "Universal Auth client secret for on-prem ESO; restored with the Infisical CNPG backup."],
+      ]) {
+        if (!cloudBootstrap[key]) {
+          await api(cloudBase, `/v4/secrets/${key}`, "POST", cloudToken, {
+            projectId: cloudProjectId,
+            environment: "prod",
+            secretPath: "/infisical",
+            secretValue,
+            type: "shared",
+            secretComment,
+          });
+          cloudBootstrap[key] = secretValue;
+        }
+      }
+
       const sourceResponse = await api(
         cloudBase,
         `/v4/secrets?projectId=${cloudProjectId}&environment=prod&secretPath=%2F&recursive=true&viewSecretValue=true&includeImports=false&includePersonalOverrides=false`,
@@ -284,6 +301,25 @@ data:
       }
 
       for (const [secretPath, secrets] of byPath) {
+        const parts = secretPath.split("/").filter(Boolean);
+        let parentPath = "/";
+        for (const name of parts) {
+          const folderList = await api(
+            localBase,
+            `/v2/folders?projectId=${project.id}&environment=prod&path=${encodeURIComponent(parentPath)}&recursive=false`,
+            "GET",
+            rootToken,
+          );
+          if (!(folderList.folders || []).some((folder) => folder.name === name)) {
+            await api(localBase, "/v2/folders", "POST", rootToken, {
+              projectId: project.id,
+              environment: "prod",
+              name,
+              path: parentPath,
+            });
+          }
+          parentPath = `${parentPath === "/" ? "" : parentPath}/${name}`;
+        }
         const destination = await api(
           localBase,
           `/v4/secrets?projectId=${project.id}&environment=prod&secretPath=${encodeURIComponent(secretPath)}&recursive=false&viewSecretValue=true&includeImports=false`,
@@ -359,21 +395,15 @@ data:
       await api(localBase, "/v1/sso/oidc/config", existingOidc ? "PATCH" : "POST", rootToken, oidcConfig);
       await api(localBase, "/v1/organization/sso-settings", "PATCH", rootToken, { trustSsoEmails: true });
 
-      for (const [key, secretValue, secretComment] of [
-        ["eso-client-id", clientId, "Universal Auth client ID for on-prem ESO; restored with the Infisical CNPG backup."],
-        ["eso-client-secret", clientSecret, "Universal Auth client secret for on-prem ESO; restored with the Infisical CNPG backup."],
-        ["eso-identity-id", identity.id, "On-prem ESO machine identity ID; restored with the Infisical CNPG backup."],
-      ]) {
-        if (!cloudBootstrap[key]) {
-          await api(cloudBase, `/v4/secrets/${key}`, "POST", cloudToken, {
-            projectId: cloudProjectId,
-            environment: "prod",
-            secretPath: "/infisical",
-            secretValue,
-            type: "shared",
-            secretComment,
-          });
-        }
+      if (!cloudBootstrap["eso-identity-id"]) {
+        await api(cloudBase, "/v4/secrets/eso-identity-id", "POST", cloudToken, {
+          projectId: cloudProjectId,
+          environment: "prod",
+          secretPath: "/infisical",
+          secretValue: identity.id,
+          type: "shared",
+          secretComment: "On-prem ESO machine identity ID; restored with the Infisical CNPG backup.",
+        });
       }
       await deleteKubeSecret(bootstrapSecretName);
       console.log(`Bootstrapped on-prem Infisical, seeded ${sourceSecrets.length} Cloud secrets, configured OIDC, and registered ESO Universal Auth`);
