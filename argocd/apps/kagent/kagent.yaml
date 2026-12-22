@@ -38,7 +38,6 @@ spec:
     managedNamespaceMetadata:
       labels:
         ate.dev/api-access: "true"
-        istio.io/dataplane-mode: ambient
     automated:
       allowEmpty: false
       prune: true
