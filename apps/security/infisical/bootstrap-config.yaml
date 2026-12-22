@@ -1,0 +1,317 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: infisical-bootstrap-script
+  namespace: external-secrets
+data:
+  bootstrap.mjs: |
+    // The existing Cloud Universal Auth identity must be able to read the
+    // bootstrap secrets and create /infisical/eso-identity-id. That ID is
+    // written once and lets a rebuilt cluster authenticate ESO before local
+    // Infisical is available.
+    import fs from "node:fs";
+    import https from "node:https";
+
+    const cloudBase = "https://eu.infisical.com/api";
+    const localBase = "https://infisical.darkflame.dev/api";
+    const cloudProjectId = "505f9f01-f908-4d25-af4b-87ccea9b8896";
+    const projectSlug = "home-ops-iu-g0";
+    const namespace = "external-secrets";
+    const bootstrapSecretName = "infisical-bootstrap-admin";
+    const idSecretName = "infisical-onprem-identity-bootstrap";
+    const k8Token = fs.readFileSync("/var/run/secrets/kubernetes.io/serviceaccount/token", "utf8").trim();
+    const k8Ca = fs.readFileSync("/var/run/secrets/kubernetes.io/serviceaccount/ca.crt");
+    const k8Host = `https://${process.env.KUBERNETES_SERVICE_HOST}:${process.env.KUBERNETES_SERVICE_PORT_HTTPS}`;
+
+    function pause(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    async function api(base, path, method = "GET", token, body, allow404 = false) {
+      const response = await fetch(`${base}${path}`, {
+        method,
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(body ? { "Content-Type": "application/json" } : {}),
+        },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+      const text = await response.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch {}
+      if (allow404 && response.status === 404) return null;
+      if (!response.ok) throw new Error(`${method} ${path} failed (${response.status})`);
+      return data;
+    }
+
+    function kube(method, path, body, allow404 = false) {
+      return new Promise((resolve, reject) => {
+        const request = https.request(`${k8Host}${path}`, {
+          method,
+          ca: k8Ca,
+          headers: {
+            Authorization: `Bearer ${k8Token}`,
+            ...(body ? { "Content-Type": "application/json" } : {}),
+          },
+        }, (response) => {
+          let text = "";
+          response.setEncoding("utf8");
+          response.on("data", (chunk) => { text += chunk; });
+          response.on("end", () => {
+            let data = {};
+            try { data = text ? JSON.parse(text) : {}; } catch {}
+            if (allow404 && response.statusCode === 404) return resolve(null);
+            if (response.statusCode < 200 || response.statusCode >= 300) {
+              return reject(new Error(`Kubernetes ${method} ${path} failed (${response.statusCode})`));
+            }
+            resolve(data);
+          });
+        });
+        request.on("error", reject);
+        if (body) request.write(JSON.stringify(body));
+        request.end();
+      });
+    }
+
+    async function saveKubeSecret(name, values) {
+      const path = `/api/v1/namespaces/${namespace}/secrets/${name}`;
+      const existing = await kube("GET", path, undefined, true);
+      const data = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, Buffer.from(value).toString("base64")]));
+      const secret = {
+        apiVersion: "v1",
+        kind: "Secret",
+        metadata: { name, namespace },
+        type: "Opaque",
+        data,
+      };
+      await kube(existing ? "PUT" : "POST", existing ? path : `/api/v1/namespaces/${namespace}/secrets`, secret);
+    }
+
+    async function deleteKubeSecret(name) {
+      await kube("DELETE", `/api/v1/namespaces/${namespace}/secrets/${name}`, {
+        apiVersion: "v1",
+        kind: "DeleteOptions",
+      }, true);
+    }
+
+    async function infisicalReady() {
+      for (let attempt = 0; attempt < 180; attempt += 1) {
+        try {
+          const response = await fetch(`${localBase}/status`);
+          if (response.ok) return;
+        } catch {}
+        await pause(10000);
+      }
+      throw new Error("On-prem Infisical did not become ready within 30 minutes");
+    }
+
+    async function ensureDnsRecord(record) {
+      const headers = { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" };
+      const zonesResponse = await fetch("https://api.cloudflare.com/client/v4/zones?name=darkflame.dev", { headers });
+      const zones = await zonesResponse.json();
+      if (!zonesResponse.ok || !zones.success || !zones.result?.length) throw new Error("Cloudflare zone lookup failed");
+      const zoneId = zones.result[0].id;
+      const recordsUrl = `https://api.cloudflare.com/client/v4/zones/${zoneId}/dns_records?type=TXT&name=${encodeURIComponent(record.name)}`;
+      const listedResponse = await fetch(recordsUrl, { headers });
+      const listed = await listedResponse.json();
+      if (!listedResponse.ok || !listed.success) throw new Error("Cloudflare TXT lookup failed");
+      const current = listed.result?.[0];
+      if (current?.content === record.value) return;
+      const url = current ? `https://api.cloudflare.com/client/v4/zones/${zoneId}/dns_records/${current.id}` : `https://api.cloudflare.com/client/v4/zones/${zoneId}/dns_records`;
+      const response = await fetch(url, {
+        method: current ? "PUT" : "POST",
+        headers,
+        body: JSON.stringify({ type: "TXT", name: record.name, content: record.value, ttl: 120, proxied: false }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error("Cloudflare TXT update failed");
+    }
+
+    async function main() {
+      const cloudLogin = await api(cloudBase, "/v1/auth/universal-auth/login", "POST", undefined, {
+        clientId: process.env.CLOUD_CLIENT_ID,
+        clientSecret: process.env.CLOUD_CLIENT_SECRET,
+      });
+      const cloudToken = cloudLogin.accessToken;
+      if (!cloudToken) throw new Error("Cloud Universal Auth returned no token");
+
+      const identityValue = await api(
+        cloudBase,
+        `/v4/secrets/eso-identity-id?projectId=${cloudProjectId}&environment=prod&secretPath=%2Finfisical&viewSecretValue=true`,
+        "GET",
+        cloudToken,
+        undefined,
+        true,
+      );
+      if (identityValue?.secret?.secretValue) {
+        await deleteKubeSecret(bootstrapSecretName);
+        console.log("On-prem ESO identity already registered; restored database is ready for ESO auth");
+        return;
+      }
+
+      await infisicalReady();
+      const rootSecret = await kube("GET", `/api/v1/namespaces/${namespace}/secrets/${bootstrapSecretName}`, undefined, true);
+      let rootToken = rootSecret?.data?.token ? Buffer.from(rootSecret.data.token, "base64").toString("utf8") : "";
+      if (!rootToken) {
+        const bootstrap = await api(localBase, "/v1/admin/bootstrap", "POST", undefined, {
+          email: "leon@darkflame.dev",
+          password: process.env.ADMIN_PASSWORD,
+          organization: "Home Ops",
+          setupToken: process.env.INSTANCE_SETUP_TOKEN,
+        });
+        rootToken = bootstrap.identity?.credentials?.token;
+        if (!rootToken) throw new Error("Infisical bootstrap response did not include its admin identity token");
+        await saveKubeSecret(bootstrapSecretName, { token: rootToken });
+      }
+
+      const projectsResponse = await api(localBase, "/v1/projects", "GET", rootToken);
+      let project = projectsResponse.projects?.find((item) => item.slug === projectSlug);
+      if (!project) {
+        const created = await api(localBase, "/v1/projects", "POST", rootToken, {
+          projectName: "Home Ops",
+          projectDescription: "Self-hosted application secrets",
+          slug: projectSlug,
+          type: "secret-manager",
+          template: "default",
+          shouldCreateDefaultEnvs: true,
+        });
+        project = created.project;
+      }
+      if (!project?.id) throw new Error("Could not find or create the local Home Ops project");
+
+      const identitiesResponse = await api(localBase, `/v1/projects/${project.id}/identities?limit=100&search=external-secrets`, "GET", rootToken);
+      let identity = identitiesResponse.identities?.find((item) => item.name === "external-secrets");
+      if (!identity) {
+        const created = await api(localBase, `/v1/projects/${project.id}/identities`, "POST", rootToken, {
+          name: "external-secrets",
+          hasDeleteProtection: true,
+          roles: [{ role: "viewer", isTemporary: false }],
+        });
+        identity = created.identity;
+      }
+      if (!identity?.id) throw new Error("Could not find or create the local ESO machine identity");
+
+      if (!identity.authMethods?.includes("kubernetes-auth")) {
+        await api(localBase, `/v1/auth/kubernetes-auth/identities/${identity.id}`, "POST", rootToken, {
+          allowedNamespaces: namespace,
+          allowedNames: "external-secrets",
+          kubernetesHost: "https://kubernetes.default.svc",
+          verifyTlsCertificate: false,
+          tokenReviewMode: "api",
+          accessTokenTTL: 7200,
+          accessTokenMaxTTL: 7200,
+        });
+      }
+
+      const sourceResponse = await api(
+        cloudBase,
+        `/v4/secrets?projectId=${cloudProjectId}&environment=prod&secretPath=%2F&recursive=true&viewSecretValue=true&includeImports=false&includePersonalOverrides=false`,
+        "GET",
+        cloudToken,
+      );
+      const sourceSecrets = (sourceResponse.secrets || []).filter((secret) => {
+        const path = secret.secretPath || "/";
+        if (path === "/cloudnative-pg" || path.startsWith("/cloudnative-pg/")) return false;
+        if ((path === "/infisical" || path.startsWith("/infisical/")) && secret.secretKey !== "pocket-id-client-secret") return false;
+        if (/^(postgres|redis).*password$/i.test(secret.secretKey)) return false;
+        return !secret.secretValueHidden;
+      });
+      const byPath = new Map();
+      for (const secret of sourceSecrets) {
+        const secretPath = secret.secretPath || "/";
+        if (!byPath.has(secretPath)) byPath.set(secretPath, []);
+        byPath.get(secretPath).push(secret);
+      }
+
+      for (const [secretPath, secrets] of byPath) {
+        const destination = await api(
+          localBase,
+          `/v4/secrets?projectId=${project.id}&environment=prod&secretPath=${encodeURIComponent(secretPath)}&recursive=false&viewSecretValue=true&includeImports=false`,
+          "GET",
+          rootToken,
+        );
+        const existing = new Map((destination.secrets || []).map((item) => [item.secretKey, item]));
+        const create = [];
+        for (const secret of secrets) {
+          const current = existing.get(secret.secretKey);
+          if (!current) {
+            create.push({
+              secretKey: secret.secretKey,
+              secretValue: secret.secretValue,
+              secretComment: secret.secretComment || "",
+              skipMultilineEncoding: Boolean(secret.skipMultilineEncoding),
+            });
+          } else if (current.secretValue !== secret.secretValue) {
+            await api(localBase, `/v4/secrets/${encodeURIComponent(secret.secretKey)}`, "PATCH", rootToken, {
+              projectId: project.id,
+              environment: "prod",
+              secretPath,
+              secretValue: secret.secretValue,
+              skipMultilineEncoding: Boolean(secret.skipMultilineEncoding),
+            });
+          }
+        }
+        for (let offset = 0; offset < create.length; offset += 100) {
+          await api(localBase, "/v4/secrets/batch", "POST", rootToken, {
+            projectId: project.id,
+            environment: "prod",
+            secretPath,
+            secrets: create.slice(offset, offset + 100),
+          });
+        }
+      }
+
+      const pocketSecret = (sourceResponse.secrets || []).find((secret) => secret.secretPath === "/infisical" && secret.secretKey === "pocket-id-client-secret");
+      if (!pocketSecret?.secretValue) throw new Error("Cloud project is missing the Pocket ID client secret");
+
+      const domainResponse = await api(localBase, "/v1/email-domains", "GET", rootToken);
+      let emailDomain = domainResponse.emailDomains?.find((item) => item.domain === "darkflame.dev");
+      if (!emailDomain) {
+        const created = await api(localBase, "/v1/email-domains", "POST", rootToken, { domain: "darkflame.dev" });
+        emailDomain = created.emailDomain;
+      }
+      if (emailDomain.status !== "verified") {
+        await ensureDnsRecord(emailDomain.verificationRecord);
+        let verified = false;
+        for (let attempt = 0; attempt < 30; attempt += 1) {
+          try {
+            const result = await api(localBase, `/v1/email-domains/${emailDomain.id}/verify`, "POST", rootToken, {});
+            if (result.emailDomain?.status === "verified" || result.emailDomain?.verifiedAt) {
+              verified = true;
+              break;
+            }
+          } catch {}
+          await pause(10000);
+        }
+        if (!verified) throw new Error("Infisical email-domain TXT verification did not complete");
+      }
+
+      const oidcConfig = {
+        configurationType: "discoveryURL",
+        discoveryURL: "https://id.darkflame.dev/.well-known/openid-configuration",
+        clientId: "infisical-pocket-id",
+        clientSecret: pocketSecret.secretValue,
+        isActive: true,
+        allowedEmailDomains: "darkflame.dev",
+        jwtSignatureAlgorithm: "RS256",
+      };
+      const existingOidc = await api(localBase, "/v1/sso/oidc/config", "GET", rootToken, undefined, true);
+      await api(localBase, "/v1/sso/oidc/config", existingOidc ? "PATCH" : "POST", rootToken, oidcConfig);
+      await api(localBase, "/v1/organization/sso-settings", "PATCH", rootToken, { trustSsoEmails: true });
+
+      await api(cloudBase, "/v4/secrets/eso-identity-id", "POST", cloudToken, {
+        projectId: cloudProjectId,
+        environment: "prod",
+        secretPath: "/infisical",
+        secretValue: identity.id,
+        type: "shared",
+        secretComment: "Non-secret ID for the on-prem ESO Kubernetes Auth identity; restored with the Infisical CNPG backup.",
+      });
+      await deleteKubeSecret(bootstrapSecretName);
+      console.log(`Bootstrapped on-prem Infisical, seeded ${sourceSecrets.length} Cloud secrets, configured OIDC, and registered ESO identity`);
+    }
+
+    main().catch((error) => {
+      console.error(error.message);
+      process.exitCode = 1;
+    });

@@ -1,0 +1,41 @@
+selector:
+  app: infisical
+  release: infisical
+resourceNames:
+  cilium: infisical-egress
+cilium:
+  enabled: true
+  defaultDeny:
+    ingress: false
+    egress: true
+  egressEndpoints:
+    - namespace: security
+      selector:
+        cnpg.io/cluster: infisical-postgres
+      port: "5432"
+    - namespace: security
+      selector:
+        app: infisical-redis
+        app.kubernetes.io/name: dragonfly
+        role: master
+      port: "6379"
+    - namespace: network
+      selector:
+        gateway.networking.k8s.io/gateway-name: envoy-internal
+      port: "443"
+  egressEntities:
+    - entity: kube-apiserver
+      ports:
+        - port: "443"
+        - port: "6443"
+  egressFQDNs:
+    - hosts:
+        - portal.infisical.com
+        - portal.infisical.com.security.svc.cluster.local
+        - portal.infisical.com.svc.cluster.local
+        - portal.infisical.com.cluster.local
+        - id.darkflame.dev
+        - id.darkflame.dev.security.svc.cluster.local
+        - id.darkflame.dev.svc.cluster.local
+        - id.darkflame.dev.cluster.local
+      port: "443"

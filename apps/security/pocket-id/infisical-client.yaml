@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: infisical
+  namespace: security
+spec:
+  name: Infisical
+  clientID: infisical-pocket-id
+  callbackUrls:
+    - https://infisical.darkflame.dev/api/v1/sso/oidc/callback
+  launchUrl: https://infisical.darkflame.dev
+  isPublic: false
+  accessTokenDurationMinutes: 5
+  refreshTokenDurationMinutes: 43200
+  clientSecretRef:
+    name: infisical-pocket-id-client
+    key: client-secret
+  secret:
+    enabled: false
+  tokenSigningAlg: RS256

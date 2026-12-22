@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./onprem-credentials.yaml
+  - ./bootstrap-external-secret.yaml
+  - ./redis-password-generator.yaml
+  - ./redis.yaml
+  - ./objectstore.yaml
+  - ./cluster.yaml
+  - ./bootstrap-config.yaml
+  - ./bootstrap-job.yaml
+  - ./scheduled-backup.yaml
+  - ./httproute.yaml
+# After the first Barman backup is verified, switch cluster.yaml to the
+# cluster-recovery.yaml resource so subsequent clean-cluster boots restore it.

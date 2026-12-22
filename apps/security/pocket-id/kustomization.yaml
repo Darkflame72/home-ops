@@ -48,6 +48,8 @@ resources:
   - ./immich-friends-group.yaml
   - ./immich-client-secret.yaml
   - ./immich-client.yaml
+  - ./infisical-client-secret.yaml
+  - ./infisical-client.yaml
   - ./cluster.yaml
   - ./database-monitor-permissions.yaml
   - ./objectstore.yaml

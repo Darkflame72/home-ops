@@ -1,0 +1,22 @@
+# Primary store for application secrets. The identity ID is bootstrapped once,
+# written to the Cloud bootstrap project, and restored with CNPG on rebuilds.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: infisical
+spec:
+  provider:
+    infisical:
+      hostAPI: https://infisical.darkflame.dev
+      auth:
+        kubernetesAuthCredentials:
+          identityId:
+            key: identityId
+            namespace: external-secrets
+            name: infisical-onprem-credentials
+      secretsScope:
+        projectSlug: home-ops-iu-g0
+        environmentSlug: prod
+        secretsPath: /
+        recursive: false
+        expandSecretReferences: false

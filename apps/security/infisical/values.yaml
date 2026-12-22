@@ -1,0 +1,30 @@
+# renovate: datasource=helm depName=infisical-standalone registryUrl=https://dl.cloudsmith.io/public/infisical/helm-charts/helm/charts/
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Infisical/infisical/main/helm-charts/infisical-standalone-postgres/values.schema.json
+infisical:
+  name: infisical
+  fullnameOverride: infisical
+  replicaCount: 2
+  kubeSecretRef: infisical-runtime
+  service:
+    type: ClusterIP
+  extraEnv:
+    - name: SITE_URL
+      value: https://infisical.darkflame.dev
+    - name: REDIS_URL
+      valueFrom:
+        secretKeyRef:
+          name: infisical-redis-auth
+          key: REDIS_URL
+postgresql:
+  enabled: false
+  useExistingPostgresSecret:
+    enabled: true
+    existingConnectionStringSecret:
+      name: infisical-postgres-app
+      key: uri
+redis:
+  enabled: false
+ingress:
+  enabled: false
+nginx:
+  enabled: false

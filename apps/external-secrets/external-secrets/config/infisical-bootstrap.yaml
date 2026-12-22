@@ -1,0 +1,23 @@
+# Bootstrap-only credentials. Application secrets stay on the normal Cloud store
+# until the local Infisical project has been created and seeded.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: infisical-bootstrap
+  namespace: external-secrets
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: infisical-cloud
+  target:
+    name: infisical-bootstrap-runtime
+  data:
+    - secretKey: ADMIN_PASSWORD
+      remoteRef:
+        key: /infisical/bootstrap-admin-password
+    - secretKey: INSTANCE_SETUP_TOKEN
+      remoteRef:
+        key: /infisical/instance-setup-token
+    - secretKey: CLOUDFLARE_API_TOKEN
+      remoteRef:
+        key: /cloudflare/api-token

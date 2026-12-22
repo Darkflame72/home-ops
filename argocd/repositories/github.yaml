@@ -9,7 +9,7 @@ spec:
   refreshInterval: 15m
   secretStoreRef:
     kind: ClusterSecretStore
-    name: infisical
+    name: infisical-cloud
 
   target:
     name: github-repo-credentials
