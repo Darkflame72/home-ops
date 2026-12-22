@@ -910,3 +910,35 @@ spec:
       expression: >-
         object.metadata.namespace == 'forgejo-jobs' &&
         object.metadata.?labels['app.kubernetes.io/managed-by'].orValue('') == 'forgejo-runner'
+
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: forgejo-kata-job-dind
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      A privileged Docker daemon is needed by Kata job pods that build or run
+      nested containers. This exception is limited to Forgejo-managed jobs
+      explicitly using the Kata runtime, keeping the privilege inside the
+      isolated guest rather than on a cluster node.
+spec:
+  policyRefs:
+    - name: disallow-privileged-containers
+      kind: ValidatingPolicy
+    - name: disallow-privilege-escalation
+      kind: ValidatingPolicy
+    - name: require-drop-all-capabilities
+      kind: ValidatingPolicy
+    - name: require-seccomp-runtimedefault
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: forgejo-kata-job-dind
+      expression: >-
+        object.metadata.namespace == 'forgejo-jobs' &&
+        object.metadata.?labels['app.kubernetes.io/managed-by'].orValue('') == 'forgejo-runner' &&
+        ((object.kind == 'Job' &&
+          object.spec.?template.?spec.?runtimeClassName.orValue('') == 'kata') ||
+         (object.kind == 'Pod' &&
+          object.spec.?runtimeClassName.orValue('') == 'kata'))
