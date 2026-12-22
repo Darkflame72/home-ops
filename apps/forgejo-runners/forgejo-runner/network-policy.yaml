@@ -20,6 +20,14 @@ spec:
   ingress:
     - fromEntities:
         - host
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: forgejo-jobs
+            app.kubernetes.io/name: forgejo-runner-job
+      toPorts:
+        - ports:
+            - port: "8089"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:

@@ -10,4 +10,5 @@ resources:
   - ./job-network-policy.yaml
   - ./external-secret.yaml
   - ./deployment.yaml
+  - ./cache-service.yaml
   - ./network-policy.yaml
