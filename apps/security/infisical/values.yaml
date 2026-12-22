@@ -21,6 +21,12 @@ infisical:
         secretKeyRef:
           name: infisical-redis-auth
           key: REDIS_URL
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
 postgresql:
   enabled: false
   useExistingPostgresSecret:
