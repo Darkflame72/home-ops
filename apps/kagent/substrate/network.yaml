@@ -17,6 +17,10 @@ cilium:
   egressEndpoints:
     - namespace: kagent
       selector:
+        cnpg.io/cluster: kagent-postgres
+      port: "5432"
+    - namespace: kagent
+      selector:
         app.kubernetes.io/component: controller
       port: "15008"
     - namespace: agents
