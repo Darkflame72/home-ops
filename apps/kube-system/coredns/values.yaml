@@ -82,12 +82,13 @@ servers:
         # investigating gatus false-positive alerts for renovate/
         # authentik-server/kromgo/grafana/kagent-ui.
         parameters: IN AAAA darkflame.dev
-      - name: hosts
+      - name: template
+        parameters: IN ANY darkflame.dev
         # Infisical is exposed through the private internal Envoy gateway.
-        # Resolve its public hostname to the in-cluster gateway VIP so ESO
-        # can keep TLS host verification and route through Envoy.
+        # This CNAME keeps the gateway target dynamic across cluster rebuilds.
         configBlock: |-
-          10.43.200.248 infisical.darkflame.dev
+          match "^infisical\\.darkflame\\.dev\\.$"
+          answer "infisical.darkflame.dev 60 IN CNAME envoy-internal.network.svc.cluster.local"
           fallthrough
       - name: forward
         # darkflame.dev has private-only records (e.g. cr.darkflame.dev)
