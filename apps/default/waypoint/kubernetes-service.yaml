@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubernetes
+  namespace: default
+  labels:
+    # The Namespace uses a waypoint by default, but the API Service must be
+    # reached directly so kube-apiserver egress policies can apply to its
+    # actual endpoint instead of sending control-plane traffic to the waypoint.
+    istio.io/use-waypoint: none
