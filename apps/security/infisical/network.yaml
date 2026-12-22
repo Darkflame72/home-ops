@@ -28,7 +28,7 @@ cilium:
       ports:
         - port: "443"
         - port: "6443"
-  egressFQDNs:
+  egress:
     - hosts:
         - portal.infisical.com
         - portal.infisical.com.security.svc.cluster.local
