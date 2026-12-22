@@ -883,13 +883,9 @@ spec:
     - name: require-requests-limits
       kind: ValidatingPolicy
   matchConditions:
-    - name: exact-infisical-admission-job-pods
+    - name: pinned-infisical-admission-certgen-image
       expression: >-
         object.metadata.namespace == 'security' &&
-        (object.metadata.?labels['batch.kubernetes.io/job-name'].orValue('') in [
-          'infisical-ingress-nginx-admission-create',
-          'infisical-ingress-nginx-admission-patch'
-        ] || object.metadata.?labels['job-name'].orValue('') in [
-          'infisical-ingress-nginx-admission-create',
-          'infisical-ingress-nginx-admission-patch'
-        ])
+        object.spec.containers.exists(c,
+          c.image == 'k8s.gcr.io/ingress-nginx/kube-webhook-certgen:v1.1.1@sha256:64d8c73dca984af206adf9d6d7e46aa550362b1d7a01f3a0a91b20cc67868660'
+        )
