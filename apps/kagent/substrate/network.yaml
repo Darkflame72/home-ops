@@ -48,6 +48,17 @@ cilium:
           selector:
             app.kubernetes.io/component: controller
           port: "8083"
+    - name: substrate-router-to-kagent-workers
+      selector:
+        app: atenet-router
+      defaultDeny:
+        ingress: false
+        egress: false
+      egressEndpoints:
+        - namespace: kagent
+          selector:
+            ate.dev/worker-pool: kagent-default
+          port: "8443"
     - name: substrate-api-to-atelet
       selector:
         app: ate-api-server
