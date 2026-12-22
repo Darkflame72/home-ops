@@ -55,6 +55,8 @@ extensions:
 - `siderolabs/i915`: Intel GPU driver.
 - `siderolabs/intel-ucode`: Intel CPU microcode.
 - `siderolabs/mei`: Intel Management Engine interface.
+- `siderolabs/kata-containers`: Kata runtime for VM-isolated Kubernetes pods (used by the Forgejo
+  Actions microVM job lane).
 
 ## Node Configuration
 

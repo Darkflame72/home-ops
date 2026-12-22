@@ -7,6 +7,7 @@
 # design. Ingress is denied outright: nothing calls into this pod, the
 # runner only long-polls forgejo-http outbound. Egress is DNS + Forgejo's
 # API (needed to pick up jobs/report status, see external-secret.yaml) +
+# Kubernetes API (needed by the job-pod backend's namespace-scoped Role) +
 # unrestricted internet for whatever a given job pulls/curls; everything
 # else in-cluster (kube-apiserver, database, infisical, etc.) is denied.
 apiVersion: cilium.io/v2
@@ -37,6 +38,12 @@ spec:
       toPorts:
         - ports:
             - port: "3000"
+              protocol: TCP
+    - toEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "6443"
               protocol: TCP
     - toEntities:
         - world

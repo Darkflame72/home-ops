@@ -3,6 +3,9 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/cilium/cilium/v1.20.6/install/kubernetes/cilium/values.schema.json
 autoDirectNodeRoutes: true
 bpf:
+  # Kata's current runtime does not support Cilium netkit L3 interfaces.
+  # Keep the compatible veth datapath explicit for VM-backed job pods.
+  datapathMode: veth
   # Disabled: BPF masquerade doesn't handle the link-local SNAT address
   # Istio ambient uses for kubelet health probes, breaking health checks
   # for meshed pods. Falls back to Cilium's iptables masquerade path.
