@@ -87,7 +87,7 @@ servers:
         # Resolve its public hostname to the in-cluster gateway VIP so ESO
         # can keep TLS host verification and route through Envoy.
         configBlock: |-
-          10.0.60.12 infisical.darkflame.dev
+          10.43.200.248 infisical.darkflame.dev
           fallthrough
       - name: forward
         # darkflame.dev has private-only records (e.g. cr.darkflame.dev)
