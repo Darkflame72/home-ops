@@ -34,3 +34,9 @@ cilium:
         - portal.infisical.com
         - id.darkflame.dev
       port: "443"
+  egressCIDRs:
+    - cidrs:
+        - 13.248.249.247/32
+        - 35.71.190.59/32
+      ports:
+        - port: "443"
