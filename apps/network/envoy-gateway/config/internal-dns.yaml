@@ -1,0 +1,13 @@
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: internal-gateway
+  namespace: network
+  labels:
+    home-operations.com/pihole: internal
+spec:
+  endpoints:
+    - dnsName: internal.darkflame.dev
+      recordType: A
+      targets:
+        - 10.0.60.12

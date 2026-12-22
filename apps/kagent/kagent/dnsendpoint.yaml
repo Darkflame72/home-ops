@@ -8,6 +8,6 @@ metadata:
 spec:
   endpoints:
     - dnsName: kagent.darkflame.dev
-      recordType: A
+      recordType: CNAME
       targets:
-        - 10.0.60.12
+        - internal.darkflame.dev
