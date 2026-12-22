@@ -10,6 +10,10 @@ cilium:
     ingress: false
     egress: true
   egressEndpoints:
+    - namespace: default
+      selector:
+        app.kubernetes.io/name: smtp-relay
+      port: "25"
     - namespace: security
       selector:
         cnpg.io/cluster: infisical-postgres

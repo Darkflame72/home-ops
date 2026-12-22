@@ -21,6 +21,18 @@ infisical:
   extraEnv:
     - name: TELEMETRY_ENABLED
       value: "false"
+    - name: SMTP_HOST
+      value: smtp-relay.default.svc.cluster.local
+    - name: SMTP_PORT
+      value: "25"
+    - name: SMTP_FROM_ADDRESS
+      value: noreply@darkflame.dev
+    - name: SMTP_FROM_NAME
+      value: Infisical
+    - name: SMTP_IGNORE_TLS
+      value: "true"
+    - name: SMTP_REQUIRE_TLS
+      value: "false"
     - name: SITE_URL
       value: https://infisical.darkflame.dev
     - name: REDIS_URL

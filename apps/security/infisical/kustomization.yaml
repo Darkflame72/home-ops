@@ -9,9 +9,6 @@ resources:
   - ./redis.yaml
   - ./objectstore.yaml
   - ./cluster.yaml
-  - ./bootstrap-config.yaml
-  - ./bootstrap-job.yaml
-  - ./bootstrap-network.yaml
   - ./scheduled-backup.yaml
   - ./httproute.yaml
 # After the first Barman backup is verified, switch cluster.yaml to the
