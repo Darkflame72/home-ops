@@ -26,5 +26,5 @@ redis:
   enabled: false
 ingress:
   enabled: false
-nginx:
-  enabled: false
+  nginx:
+    enabled: false
