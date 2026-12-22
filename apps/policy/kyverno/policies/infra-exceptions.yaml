@@ -52,6 +52,31 @@ spec:
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
+  name: substrate-atelet-host-agent
+  namespace: policy
+  annotations:
+    policies.kyverno.io/description: >-
+      Agent Substrate 1.1.0's atelet node agent and objectstore plugin operate
+      on host-mounted worker state and run as root by design. The chart also
+      omits resource limits for the objectstore-plugin init container. Scope
+      both exceptions to the atelet Pod and its named init container only.
+spec:
+  policyRefs:
+    - name: require-run-as-nonroot
+      kind: ValidatingPolicy
+    - name: require-requests-limits
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: substrate-atelet-pods
+      expression: >-
+        object.metadata.namespace == 'ate-system' &&
+        object.metadata.?labels['app'].orValue('') == 'atelet' &&
+        object.spec.?initContainers.orValue([]).exists(c, c.name == 'objectstore-plugin')
+
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
   name: dragonfly-capabilities-required
   namespace: policy
   annotations:
