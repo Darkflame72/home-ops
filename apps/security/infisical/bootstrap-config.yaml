@@ -242,6 +242,19 @@ data:
       }
       if (!identity?.id) throw new Error("Could not find or create the local ESO machine identity");
 
+      const savedOnpremCredentials = await kube(
+        "GET",
+        `/api/v1/namespaces/${namespace}/secrets/infisical-onprem-bootstrap-credentials`,
+        undefined,
+        true,
+      );
+      const savedClientId = savedOnpremCredentials?.data?.clientId
+        ? Buffer.from(savedOnpremCredentials.data.clientId, "base64").toString("utf8")
+        : "";
+      const savedClientSecret = savedOnpremCredentials?.data?.clientSecret
+        ? Buffer.from(savedOnpremCredentials.data.clientSecret, "base64").toString("utf8")
+        : "";
+
       let universalAuth = await api(localBase, `/v1/auth/universal-auth/identities/${identity.id}`, "GET", rootToken, undefined, true);
       if (!universalAuth) {
         universalAuth = await api(localBase, `/v1/auth/universal-auth/identities/${identity.id}`, "POST", rootToken, {
@@ -249,10 +262,10 @@ data:
           accessTokenMaxTTL: 7200,
         });
       }
-      const clientId = universalAuth.identityUniversalAuth?.clientId || universalAuth.clientId || cloudBootstrap["eso-client-id"];
+      const clientId = universalAuth.identityUniversalAuth?.clientId || universalAuth.clientId || cloudBootstrap["eso-client-id"] || savedClientId;
       if (!clientId) throw new Error("On-prem Infisical did not return an ESO Universal Auth client ID");
 
-      let clientSecret = cloudBootstrap["eso-client-secret"];
+      let clientSecret = cloudBootstrap["eso-client-secret"] || savedClientSecret;
       if (!clientSecret) {
         const createdSecret = await api(localBase, `/v1/auth/universal-auth/identities/${identity.id}/client-secrets`, "POST", rootToken, {
           description: "External Secrets Operator",
