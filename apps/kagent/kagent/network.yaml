@@ -50,6 +50,7 @@ cilium:
       egressFQDNs:
         - hosts:
             - id.darkflame.dev
+            - external.darkflame.dev
           port: "443"
       egressEndpoints:
         - namespace: kagent
