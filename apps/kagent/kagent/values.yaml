@@ -88,6 +88,7 @@ oauth2-proxy:
     scope: "openid profile email groups"
     email-domain: "*"
     cookie-secure: true
+    cookie-refresh: 4m
     pass-authorization-header: true
     set-authorization-header: true
 
