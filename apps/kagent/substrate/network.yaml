@@ -4,6 +4,18 @@ resourceNames:
   cilium: substrate-egress
 cilium:
   enabled: true
+  additionalPolicies:
+    - name: substrate-api-to-atelet
+      selector:
+        app: ate-api-server
+      defaultDeny:
+        ingress: false
+        egress: false
+      egressEndpoints:
+        - namespace: ate-system
+          selector:
+            app: atelet
+          port: "21998"
   defaultDeny:
     ingress: false
     egress: true
