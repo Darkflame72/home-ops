@@ -5,6 +5,12 @@ infisical:
   fullnameOverride: infisical
   replicaCount: 2
   kubeSecretRef: infisical-runtime
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
   service:
     type: ClusterIP
   extraEnv:
