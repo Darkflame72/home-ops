@@ -5,6 +5,10 @@ infisical:
   fullnameOverride: infisical
   replicaCount: 2
   rolloutOnEveryRender: false
+  podLabels:
+    # ESO calls the in-cluster API directly; skip ambient interception so
+    # non-mesh clients can reach the Service over plain HTTP.
+    istio.io/dataplane-mode: none
   kubeSecretRef: infisical-runtime
   resources:
     requests:
