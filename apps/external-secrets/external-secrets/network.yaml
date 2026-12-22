@@ -24,6 +24,11 @@ cilium:
             - infisical.darkflame.dev.svc.cluster.local
             - infisical.darkflame.dev.cluster.local
           port: "443"
+      egressCIDRs:
+        - cidrs:
+            - 10.0.60.12/32
+          ports:
+            - port: "443"
     - name: external-secrets-cert-controller-egress
       selector:
         app.kubernetes.io/instance: external-secrets
