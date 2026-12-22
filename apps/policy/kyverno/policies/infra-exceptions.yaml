@@ -92,7 +92,8 @@ spec:
     - name: exact-sre-worker-pool
       expression: >-
         object.metadata.namespace == 'kagent' &&
-        object.metadata.?labels['home-ops.darkflame.dev/worker-pool'].orValue('') == 'kagent-default'
+        object.metadata.?labels['home-ops.darkflame.dev/worker-pool'].orValue('') == 'kagent-default' &&
+        object.metadata.?annotations['home-ops.darkflame.dev/policy-exception'].orValue('') == 'kagent-sre-worker-root'
 
 ---
 apiVersion: policies.kyverno.io/v1
