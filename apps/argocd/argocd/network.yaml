@@ -43,6 +43,14 @@ cilium:
             - release-assets.githubusercontent.com.argocd.svc.cluster.local
             - release-assets.githubusercontent.com.svc.cluster.local
             - release-assets.githubusercontent.com.cluster.local
+            - github-releases.githubusercontent.com
+            - github-releases.githubusercontent.com.argocd.svc.cluster.local
+            - github-releases.githubusercontent.com.svc.cluster.local
+            - github-releases.githubusercontent.com.cluster.local
+            - objects.githubusercontent.com
+            - objects.githubusercontent.com.argocd.svc.cluster.local
+            - objects.githubusercontent.com.svc.cluster.local
+            - objects.githubusercontent.com.cluster.local
           port: "443"
     - name: argocd-server-ingress
       selector:

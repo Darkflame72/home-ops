@@ -46,6 +46,22 @@ kagent-tools:
 
 oauth2-proxy:
   enabled: true
+  podSecurityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
   config:
     existingSecret: kagent-oauth2-proxy
   extraEnv:

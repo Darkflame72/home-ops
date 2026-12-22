@@ -11,6 +11,7 @@ resources:
   - ./redbot-github.yaml
   - ./renovate-nodejs.yaml
   - ./github-api.yaml
+  - ./argocd-github-releases.yaml
   - ./redbot-twitch.yaml
   - ./silo-external.yaml
   - ./authentik.yaml

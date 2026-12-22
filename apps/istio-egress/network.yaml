@@ -51,6 +51,12 @@ cilium:
             - docs.discord.red.istio-egress.svc.cluster.local
             - github.com
             - github.com.istio-egress.svc.cluster.local
+            - release-assets.githubusercontent.com
+            - release-assets.githubusercontent.com.istio-egress.svc.cluster.local
+            - github-releases.githubusercontent.com
+            - github-releases.githubusercontent.com.istio-egress.svc.cluster.local
+            - objects.githubusercontent.com
+            - objects.githubusercontent.com.istio-egress.svc.cluster.local
             - api.github.com
             - api.github.com.istio-egress.svc.cluster.local
             - nodejs.org

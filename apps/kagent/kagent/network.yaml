@@ -2,7 +2,7 @@ cilium:
   additionalPolicies:
     - name: kagent-controller-egress
       selector:
-        app.kubernetes.io/name: kagent-controller
+        app.kubernetes.io/component: controller
       defaultDeny:
         ingress: false
         egress: true
@@ -16,19 +16,19 @@ cilium:
           port: "5432"
         - namespace: kagent
           selector:
-            app.kubernetes.io/name: kagent-ui
+            app.kubernetes.io/component: ui
           port: "8080"
         - namespace: ate-system
           selector:
-            app.kubernetes.io/name: ate-api-server
-          port: "8443"
+            app: ate-api-server
+          port: "443"
         - namespace: observability
           selector:
             app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
           port: "4317"
     - name: kagent-ui-egress
       selector:
-        app.kubernetes.io/name: kagent-ui
+        app.kubernetes.io/component: ui
       defaultDeny:
         ingress: false
         egress: true
@@ -36,7 +36,7 @@ cilium:
       egressEndpoints:
         - namespace: kagent
           selector:
-            app.kubernetes.io/name: kagent-controller
+            app.kubernetes.io/component: controller
           port: "8083"
     - name: kagent-oauth2-proxy-egress
       selector:
@@ -47,10 +47,15 @@ cilium:
       dnsProfile: both
       dnsNames:
         - id.darkflame.dev
+      egressFQDNs:
+        - hosts:
+            - id.darkflame.dev
+            - external.darkflame.dev
+          port: "443"
       egressEndpoints:
         - namespace: kagent
           selector:
-            app.kubernetes.io/name: kagent-ui
+            app.kubernetes.io/component: ui
           port: "8080"
         - namespace: istio-egress
           selector:

@@ -8,11 +8,16 @@ metadata:
 data:
   roles.sql: |
     \set ON_ERROR_STOP on
+    GRANT CONNECT ON DATABASE kagent TO kagent_owner_user, kagent_readwrite_user, substrate_owner_user, substrate_readwrite_user;
     GRANT kagent_owner TO kagent_owner_user;
     CREATE SCHEMA IF NOT EXISTS kagent AUTHORIZATION kagent_owner;
     CREATE SCHEMA IF NOT EXISTS substrate AUTHORIZATION substrate_owner;
     ALTER SCHEMA kagent OWNER TO kagent_owner;
     ALTER SCHEMA substrate OWNER TO substrate_owner;
+    ALTER ROLE kagent_owner_user IN DATABASE kagent SET search_path TO kagent;
+    ALTER ROLE kagent_readwrite_user IN DATABASE kagent SET search_path TO kagent;
+    ALTER ROLE substrate_owner_user IN DATABASE kagent SET search_path TO substrate;
+    ALTER ROLE substrate_readwrite_user IN DATABASE kagent SET search_path TO substrate;
     GRANT USAGE ON SCHEMA kagent TO kagent_readwrite_user;
     GRANT USAGE ON SCHEMA substrate TO substrate_readwrite_user;
     ALTER DEFAULT PRIVILEGES FOR ROLE kagent_owner IN SCHEMA kagent GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO kagent_readwrite_user;
@@ -35,9 +40,25 @@ spec:
   template:
     spec:
       restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: psql
           image: ghcr.io/cloudnative-pg/postgresql:18.6
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
           command:
             - /bin/sh
             - -ec

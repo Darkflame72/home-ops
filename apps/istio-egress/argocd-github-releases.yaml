@@ -1,0 +1,42 @@
+---
+# Argo CD downloads the rollout UI extension from GitHub release assets.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: argocd-github-releases
+  namespace: istio-egress
+spec:
+  hosts:
+    - github.com
+    - release-assets.githubusercontent.com
+    - github-releases.githubusercontent.com
+    - objects.githubusercontent.com
+  exportTo:
+    - argocd
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-argocd-github-releases
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: argocd-github-releases
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/argocd/sa/argocd-server
+      to:
+        - operation:
+            ports:
+              - "443"
