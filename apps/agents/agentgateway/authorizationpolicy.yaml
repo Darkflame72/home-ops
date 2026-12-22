@@ -4,10 +4,12 @@ metadata:
   name: allow-substrate-egress-to-agentgateway
   namespace: agents
 spec:
-  selector:
-    matchLabels:
-      app.kubernetes.io/instance: agentgateway-proxy
-      app.kubernetes.io/name: agentgateway-proxy
+  # Requests to the proxy Service pass through the namespace waypoint. Policies
+  # targeting waypoint traffic must attach to the Service with targetRefs.
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: agentgateway-proxy
   action: ALLOW
   rules:
     - from:
