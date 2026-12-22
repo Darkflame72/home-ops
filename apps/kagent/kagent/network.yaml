@@ -18,6 +18,10 @@ cilium:
           selector:
             app.kubernetes.io/component: ui
           port: "8080"
+        - namespace: kagent
+          selector:
+            app.kubernetes.io/name: kagent-tools
+          port: "8084"
         - namespace: ate-system
           selector:
             app: ate-api-server
