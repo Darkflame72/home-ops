@@ -8,6 +8,7 @@ metadata:
 data:
   roles.sql: |
     \set ON_ERROR_STOP on
+    GRANT CONNECT ON DATABASE kagent TO kagent_owner_user, kagent_readwrite_user, substrate_owner_user, substrate_readwrite_user;
     GRANT kagent_owner TO kagent_owner_user;
     CREATE SCHEMA IF NOT EXISTS kagent AUTHORIZATION kagent_owner;
     CREATE SCHEMA IF NOT EXISTS substrate AUTHORIZATION substrate_owner;

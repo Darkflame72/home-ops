@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: Policy
+metadata:
+  name: substrate-agentgateway-security
+  namespace: ate-system
+spec:
+  rules:
+    - name: run-agentgateway-as-nonroot
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              names:
+                - atenet-egress
+                - atenet-router
+      mutate:
+        patchStrategicMerge:
+          spec:
+            template:
+              spec:
+                securityContext:
+                  runAsNonRoot: true
+                  runAsUser: 10001
+                  runAsGroup: 10001
+                  seccompProfile:
+                    type: RuntimeDefault
