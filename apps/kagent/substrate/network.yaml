@@ -98,6 +98,10 @@ cilium:
         - port: "6443"
           protocol: TCP
   egressCIDRs:
+    - cidrs: [10.0.60.10/32, 10.0.60.23/32]
+      ports:
+        - port: "6443"
+          protocol: TCP
     - cidrs: [10.0.60.15/32]
       ports:
         - port: "30188"
