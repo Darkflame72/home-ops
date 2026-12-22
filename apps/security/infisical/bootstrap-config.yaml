@@ -356,6 +356,6 @@ data:
     }
 
     main().catch((error) => {
-      console.error(error.message);
+      console.error(error.message, error.cause?.code ?? error.cause?.message ?? "");
       process.exitCode = 1;
     });
