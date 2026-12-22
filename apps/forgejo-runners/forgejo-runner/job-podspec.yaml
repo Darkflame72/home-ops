@@ -24,9 +24,14 @@ data:
             cpu: "4"
             memory: 8Gi
         securityContext:
+          # Kata keeps this root user and its CHOWN capability inside the
+          # disposable guest. setup-python's tool-cache extraction needs to
+          # restore uid/gid metadata from the upstream Python tarball.
+          runAsUser: 0
           allowPrivilegeEscalation: false
           capabilities:
             drop: ["ALL"]
+            add: ["CHOWN"]
           seccompProfile:
             type: RuntimeDefault
         volumeMounts:
