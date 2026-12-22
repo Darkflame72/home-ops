@@ -24,7 +24,7 @@ cilium:
           port: "5432"
         - namespace: kagent
           selector:
-            app.kubernetes.io/name: kagent-controller
+            app.kubernetes.io/component: controller
           port: "5432"
         - namespace: ate-system
           selector:
