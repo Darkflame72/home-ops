@@ -13,6 +13,9 @@ data:
       - name: main
         image: catthehacker/ubuntu:act-latest
         imagePullPolicy: IfNotPresent
+        env:
+          - name: DOCKER_HOST
+            value: unix:///var/run/docker.sock
         resources:
           requests:
             cpu: 500m
@@ -26,3 +29,26 @@ data:
             drop: ["ALL"]
           seccompProfile:
             type: RuntimeDefault
+        volumeMounts:
+          - name: docker-sock
+            mountPath: /var/run
+      - name: dind
+        image: docker:29.3.1-dind@sha256:686d2c5464787b0ca42420e0aa03a94fc9781ff9bf8b5ff947614b9fa4c3c3e0
+        env:
+          - name: DOCKER_TLS_CERTDIR
+            value: ""
+        securityContext:
+          privileged: true
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: "2"
+            memory: 4Gi
+        volumeMounts:
+          - name: docker-sock
+            mountPath: /var/run
+    volumes:
+      - name: docker-sock
+        emptyDir: {}
