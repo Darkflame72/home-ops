@@ -3,7 +3,7 @@
 apiVersion: external-secrets.io/v1
 kind: ClusterSecretStore
 metadata:
-  name: infisical
+  name: infisical-onprem
 spec:
   provider:
     infisical:

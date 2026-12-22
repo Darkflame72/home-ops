@@ -1,5 +1,5 @@
-# Bootstrap-only credentials. Application secrets stay on the normal Cloud store
-# until the local Infisical project has been created and seeded.
+# Bootstrap-only credentials use the existing Cloud store. Application secrets
+# stay on it until local Infisical has bootstrapped and the cutover is approved.
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
@@ -8,7 +8,7 @@ metadata:
 spec:
   secretStoreRef:
     kind: ClusterSecretStore
-    name: infisical-cloud
+    name: infisical
   target:
     name: infisical-bootstrap-runtime
   data:

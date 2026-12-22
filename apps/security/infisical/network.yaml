@@ -31,11 +31,27 @@ cilium:
   egress:
     - hosts:
         - portal.infisical.com
-        - portal.infisical.com.security.svc.cluster.local
-        - portal.infisical.com.svc.cluster.local
-        - portal.infisical.com.cluster.local
         - id.darkflame.dev
-        - id.darkflame.dev.security.svc.cluster.local
-        - id.darkflame.dev.svc.cluster.local
-        - id.darkflame.dev.cluster.local
       port: "443"
+  additionalPolicies:
+    - name: infisical-bootstrap-egress
+      selector:
+        app.kubernetes.io/name: infisical-bootstrap
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: names
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
+      egressFQDNs:
+        - hosts:
+            - eu.infisical.com
+            - infisical.darkflame.dev
+            - infisical.darkflame.dev.external-secrets.svc.cluster.local
+            - infisical.darkflame.dev.svc.cluster.local
+            - infisical.darkflame.dev.cluster.local
+            - api.cloudflare.com
+          port: "443"

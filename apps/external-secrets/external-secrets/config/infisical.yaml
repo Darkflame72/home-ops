@@ -2,7 +2,7 @@
 apiVersion: external-secrets.io/v1
 kind: ClusterSecretStore
 metadata:
-  name: infisical-cloud
+  name: infisical
 spec:
   provider:
     infisical:

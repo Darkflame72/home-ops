@@ -40,6 +40,9 @@ spec:
   backoffLimit: 10
   activeDeadlineSeconds: 7200
   template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: infisical-bootstrap
     spec:
       restartPolicy: Never
       serviceAccountName: infisical-bootstrap
