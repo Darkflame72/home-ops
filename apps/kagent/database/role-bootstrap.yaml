@@ -12,6 +12,7 @@ data:
     GRANT kagent_owner TO kagent_owner_user;
     CREATE SCHEMA IF NOT EXISTS kagent AUTHORIZATION kagent_owner;
     CREATE SCHEMA IF NOT EXISTS substrate AUTHORIZATION substrate_owner;
+    ALTER DATABASE kagent SET search_path TO kagent;
     ALTER SCHEMA kagent OWNER TO kagent_owner;
     ALTER SCHEMA substrate OWNER TO substrate_owner;
     ALTER ROLE kagent_owner_user IN DATABASE kagent SET search_path TO kagent;
