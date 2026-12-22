@@ -27,10 +27,6 @@ cilium:
           selector:
             gateway.networking.k8s.io/gateway-name: waypoint
           port: "15008"
-      egressEntities:
-        - entity: world
-          ports:
-            - port: "443"
       egressFQDNs:
         - hosts:
             - argocd-repo-server.argocd.svc.cluster.local
