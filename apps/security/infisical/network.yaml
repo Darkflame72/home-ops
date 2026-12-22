@@ -9,6 +9,9 @@ cilium:
   defaultDeny:
     ingress: false
     egress: true
+  dnsProfile: both
+  dnsNames:
+    - _infisical-verification.darkflame.dev
   egressEndpoints:
     - namespace: default
       selector:
