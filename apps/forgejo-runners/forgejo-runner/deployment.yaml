@@ -40,6 +40,9 @@ spec:
             - name: DOCKER_HOST
               value: unix:///var/run/docker.sock
           ports:
+            - name: cache-backend
+              containerPort: 8088
+              protocol: TCP
             - name: cache
               containerPort: 8089
               protocol: TCP
