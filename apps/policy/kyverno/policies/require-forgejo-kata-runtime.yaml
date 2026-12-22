@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/policies.kyverno.io/validatingpolicy_v1.json
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-forgejo-kata-runtime
+  annotations:
+    policies.kyverno.io/title: Require Kata for Forgejo job pods
+    policies.kyverno.io/category: Pod Security Standards (Restricted)
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Every pod in the Forgejo jobs namespace must use the Kata runtime and be
+      managed by the Forgejo runner. This keeps privileged build containers
+      inside a Kata guest VM.
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - expression: >-
+        object.metadata.namespace != 'forgejo-jobs' ||
+        (object.spec.?runtimeClassName.orValue('') == 'kata' &&
+         object.metadata.?labels['app.kubernetes.io/managed-by'].orValue('') == 'forgejo-runner')
+      message: >-
+        Pods in forgejo-jobs must use runtimeClassName kata and be managed by
+        the Forgejo runner.

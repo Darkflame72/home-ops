@@ -25,6 +25,7 @@ resources:
   - ./require-drop-all-capabilities.yaml
   - ./require-image-registry-allowlist.yaml
   - ./require-requests-limits.yaml
+  - ./require-forgejo-kata-runtime.yaml
   - ./require-run-as-nonroot.yaml
   - ./require-seccomp-runtimedefault.yaml
   - ./verify-image-signatures.yaml

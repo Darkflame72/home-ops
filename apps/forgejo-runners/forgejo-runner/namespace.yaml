@@ -3,3 +3,8 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: forgejo-jobs
+  labels:
+    # Docker-in-Docker needs a privileged container. Kata confines that
+    # privilege to the per-pod guest VM; the Kyverno policy requires every
+    # pod in this namespace to use Kata.
+    pod-security.kubernetes.io/enforce: privileged
