@@ -19,20 +19,17 @@ cilium:
             - eu.infisical.com.external-secrets.svc.cluster.local
             - eu.infisical.com.svc.cluster.local
             - eu.infisical.com.cluster.local
-            - infisical.security.svc.cluster.local
-            - infisical.security.svc.cluster.local.external-secrets.svc.cluster.local
-            - infisical.security.svc.cluster.local.svc.cluster.local
-            - infisical.security.svc.cluster.local.cluster.local
-            - infisical.darkflame.dev
-            - infisical.darkflame.dev.external-secrets.svc.cluster.local
-            - infisical.darkflame.dev.svc.cluster.local
-            - infisical.darkflame.dev.cluster.local
           port: "443"
+      dnsNames:
+        - infisical.darkflame.dev
+        - infisical.darkflame.dev.external-secrets.svc.cluster.local
+        - infisical.darkflame.dev.svc.cluster.local
+        - infisical.darkflame.dev.cluster.local
       egressEndpoints:
         - namespace: network
           selector:
             gateway.networking.k8s.io/gateway-name: envoy-internal
-          port: "443"
+          port: "10443"
     - name: external-secrets-cert-controller-egress
       selector:
         app.kubernetes.io/instance: external-secrets
