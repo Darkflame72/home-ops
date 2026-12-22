@@ -143,6 +143,8 @@ server:
     extensionList:
       - name: rollout-extension
         env:
+          - name: IGNORE_FAILURE
+            value: "true"
           - name: EXTENSION_URL
             value: https://github.com/argoproj-labs/rollout-extension/releases/download/v0.4.2/extension.tar
   podLabels:
