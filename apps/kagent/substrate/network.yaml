@@ -15,6 +15,14 @@ cilium:
       - "*.*.*.*.svc.cluster.local"
       - "*.cluster.local"
   egressEndpoints:
+    - namespace: ate-system
+      selector:
+        app: ate-api-server
+      port: "443"
+    - namespace: ate-system
+      selector:
+        app: ate-api-server
+      port: "8445"
     - namespace: kagent
       selector:
         cnpg.io/cluster: kagent-postgres
