@@ -8,3 +8,5 @@ metadata:
     # privilege to the per-pod guest VM; the Kyverno policy requires every
     # pod in this namespace to use Kata.
     pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged

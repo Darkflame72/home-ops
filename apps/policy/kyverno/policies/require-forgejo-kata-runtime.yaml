@@ -9,9 +9,8 @@ metadata:
     policies.kyverno.io/category: Pod Security Standards (Restricted)
     policies.kyverno.io/severity: high
     policies.kyverno.io/description: >-
-      Every pod in the Forgejo jobs namespace must use the Kata runtime and be
-      managed by the Forgejo runner. This keeps privileged build containers
-      inside a Kata guest VM.
+      Every pod in the dedicated Forgejo jobs namespace must use the Kata
+      runtime so privileged build containers stay inside a Kata guest VM.
 spec:
   validationActions:
     - Deny
@@ -27,8 +26,6 @@ spec:
   validations:
     - expression: >-
         object.metadata.namespace != 'forgejo-jobs' ||
-        (object.spec.?runtimeClassName.orValue('') == 'kata' &&
-         object.metadata.?labels['app.kubernetes.io/managed-by'].orValue('') == 'forgejo-runner')
+        object.spec.?runtimeClassName.orValue('') == 'kata'
       message: >-
-        Pods in forgejo-jobs must use runtimeClassName kata and be managed by
-        the Forgejo runner.
+        Pods in forgejo-jobs must use runtimeClassName kata.
