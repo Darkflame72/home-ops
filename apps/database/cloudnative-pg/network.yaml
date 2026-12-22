@@ -22,6 +22,7 @@ cilium:
               values:
                 - comms
                 - default
+                - kagent
                 - media
                 - observability
                 - security
