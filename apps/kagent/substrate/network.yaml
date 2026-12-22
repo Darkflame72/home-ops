@@ -27,7 +27,9 @@ cilium:
     - entity: kube-apiserver
       ports:
         - port: "443"
+          protocol: TCP
         - port: "6443"
+          protocol: TCP
   egressCIDRs:
     - cidrs: [10.0.60.15/32]
       ports:

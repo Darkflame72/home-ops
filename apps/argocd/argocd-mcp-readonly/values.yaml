@@ -58,16 +58,12 @@ controllers:
 defaultPodOptions:
   labels:
     istio.io/dataplane-mode: ambient
-  serviceAccountName: argocd-mcp-readonly
   securityContext:
     runAsNonRoot: true
     runAsUser: 1000
     runAsGroup: 1000
     seccompProfile:
       type: RuntimeDefault
-serviceAccount:
-  create: true
-  name: argocd-mcp-readonly
 service:
   app:
     annotations:
