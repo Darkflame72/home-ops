@@ -13,7 +13,7 @@ data:
     import https from "node:https";
 
     const cloudBase = "https://eu.infisical.com/api";
-    const localBase = "https://infisical.darkflame.dev/api";
+    const localBase = "http://infisical.security.svc.cluster.local:8080/api";
     const cloudProjectId = "505f9f01-f908-4d25-af4b-87ccea9b8896";
     const projectSlug = "home-ops-iu-g0";
     const namespace = "external-secrets";
