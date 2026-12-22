@@ -1,4 +1,6 @@
 config:
+  sessions:
+    automaticRecovery: true
   server:
     auth:
       mode: trusted-proxy
