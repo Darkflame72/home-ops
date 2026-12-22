@@ -908,11 +908,7 @@ spec:
   matchConditions:
     - name: forgejo-kata-jobs
       expression: >-
-        object.metadata.namespace == 'forgejo-jobs' &&
-        ((object.kind == 'Job' &&
-          object.spec.?template.?spec.?runtimeClassName.orValue('') == 'kata') ||
-         (object.kind == 'Pod' &&
-          object.spec.?runtimeClassName.orValue('') == 'kata'))
+        object.metadata.namespace == 'forgejo-jobs'
 
 ---
 apiVersion: policies.kyverno.io/v1
@@ -939,8 +935,4 @@ spec:
   matchConditions:
     - name: forgejo-kata-job-dind
       expression: >-
-        object.metadata.namespace == 'forgejo-jobs' &&
-        ((object.kind == 'Job' &&
-          object.spec.?template.?spec.?runtimeClassName.orValue('') == 'kata') ||
-         (object.kind == 'Pod' &&
-          object.spec.?runtimeClassName.orValue('') == 'kata'))
+        object.metadata.namespace == 'forgejo-jobs'
