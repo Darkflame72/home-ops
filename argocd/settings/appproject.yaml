@@ -46,6 +46,7 @@ spec:
     - ghcr.io/stakater/charts
     - https://cloudnative-pg.github.io/charts
     - https://github.com/Darkflame72/home-ops.git
+    - https://dl.cloudsmith.io/public/infisical/helm/charts/
     - https://kedacore.github.io/charts
     - https://kiali.org/helm-charts
     - https://kubernetes-sigs.github.io/descheduler
