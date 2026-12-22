@@ -19,6 +19,7 @@ cilium:
             - eu.infisical.com.external-secrets.svc.cluster.local
             - eu.infisical.com.svc.cluster.local
             - eu.infisical.com.cluster.local
+            - infisical.security.svc.cluster.local
           port: "443"
       egressEndpoints:
         - namespace: security
