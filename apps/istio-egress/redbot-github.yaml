@@ -13,6 +13,7 @@ spec:
   exportTo:
     - comms
     - renovate
+    - argocd
   location: MESH_EXTERNAL
   ports:
     - number: 443
@@ -37,6 +38,7 @@ spec:
             principals:
               - cluster.local/ns/comms/sa/redbot
               - cluster.local/ns/renovate/sa/default
+              - cluster.local/ns/argocd/sa/argocd-server
       to:
         - operation:
             ports:

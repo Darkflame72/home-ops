@@ -7,7 +7,6 @@ metadata:
   namespace: istio-egress
 spec:
   hosts:
-    - github.com
     - release-assets.githubusercontent.com
     - github-releases.githubusercontent.com
     - objects.githubusercontent.com
