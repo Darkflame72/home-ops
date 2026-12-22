@@ -1,27 +1,38 @@
-apiVersion: kyverno.io/v1
-kind: Policy
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedMutatingPolicy
 metadata:
   name: substrate-agentgateway-security
   namespace: ate-system
 spec:
-  rules:
-    - name: run-agentgateway-as-nonroot
-      match:
-        any:
-          - resources:
-              kinds:
-                - Deployment
-              names:
-                - atenet-egress
-                - atenet-router
-      mutate:
-        patchStrategicMerge:
-          spec:
-            template:
-              spec:
-                securityContext:
-                  runAsNonRoot: true
-                  runAsUser: 10001
-                  runAsGroup: 10001
-                  seccompProfile:
-                    type: RuntimeDefault
+  evaluation:
+    admission:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments]
+  matchConditions:
+    - name: substrate-agentgateway-deployments
+      expression: object.metadata.name in ['atenet-egress', 'atenet-router']
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            spec: Object.spec{
+              template: Object.spec.template{
+                spec: Object.spec.template.spec{
+                  securityContext: Object.spec.template.spec.securityContext{
+                    runAsNonRoot: true,
+                    runAsUser: 10001,
+                    runAsGroup: 10001,
+                    seccompProfile: Object.spec.template.spec.securityContext.seccompProfile{
+                      type: "RuntimeDefault"
+                    }
+                  }
+                }
+              }
+            }
+          }
