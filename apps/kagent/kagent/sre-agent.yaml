@@ -5,7 +5,7 @@ metadata:
   namespace: kagent
 spec:
   provider: OpenAI
-  model: gpt-6.1-terra
+  model: gpt-6-luna
   openAI:
     baseUrl: http://agentgateway-proxy.agents.svc.cluster.local/kagent/v1
   actorJwt:

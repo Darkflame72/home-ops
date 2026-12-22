@@ -8,7 +8,7 @@ spec:
   ai:
     provider:
       openai:
-        model: gpt-6.1-terra
+        model: gpt-6-luna
   policies:
     auth:
       secretRef:
