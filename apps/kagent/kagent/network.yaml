@@ -22,6 +22,10 @@ cilium:
           selector:
             app: ate-api-server
           port: "443"
+        - namespace: ate-system
+          selector:
+            app: ate-idp-server
+          port: "443"
         - namespace: observability
           selector:
             app.kubernetes.io/name: opentelemetry-kube-stack-collector-collector
