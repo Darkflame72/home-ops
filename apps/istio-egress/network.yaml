@@ -12,6 +12,11 @@ cilium:
         - auth.darkflame.dev
         - git.darkflame.dev
         - mcr.microsoft.com
+        - '*.data.mcr.microsoft.com'
+        - registry.npmjs.org
+        - hub.docker.com
+        - registry-1.docker.io
+        - auth.docker.io
       egressEndpoints:
         - namespace: istio-system
           selector:
@@ -51,6 +56,11 @@ cilium:
             - objects.githubusercontent.com
             - api.github.com
             - mcr.microsoft.com
+            - '*.data.mcr.microsoft.com'
+            - registry.npmjs.org
+            - hub.docker.com
+            - registry-1.docker.io
+            - auth.docker.io
             - nodejs.org
             - gist.githubusercontent.com
             - www.twitch.tv

@@ -1,0 +1,44 @@
+---
+# Renovate resolves registry metadata and downloads image blobs from these hosts.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: renovate-registries
+  namespace: istio-egress
+spec:
+  hosts:
+    - registry.npmjs.org
+    - hub.docker.com
+    - registry-1.docker.io
+    - auth.docker.io
+    - '*.data.mcr.microsoft.com'
+  exportTo:
+    - renovate
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-renovate-registries
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: renovate-registries
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/renovate/sa/default
+              - cluster.local/ns/renovate/sa/waypoint
+      to:
+        - operation:
+            ports:
+              - "443"
