@@ -151,6 +151,14 @@
       "groupName": "cert-manager"
     },
     {
+      "description": "Group the kagent application and CRD chart bumps so they land in one PR",
+      "matchPackageNames": [
+        "ghcr.io/kagent-dev/kagent/helm/kagent",
+        "ghcr.io/kagent-dev/kagent/helm/kagent-crds"
+      ],
+      "groupName": "kagent"
+    },
+    {
       "description": "Group the ArgoCD chart bump with its matching yaml-language-server schema comment bump so they land in one PR",
       "matchDepNames": [
         "ghcr.io/external-secrets/charts/external-secrets",
