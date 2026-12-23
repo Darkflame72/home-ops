@@ -14,30 +14,24 @@ spec:
         app.kubernetes.io/name: forgejo-runner
     spec:
       serviceAccountName: forgejo-runner
+      securityContext:
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: runner
           image: code.forgejo.org/forgejo/runner:13.2.1@sha256:568cea8c15ddc01fc8f330124892f572af7db37fa28344a2c1914405793bf61d
           securityContext:
-            # Stays root (runAsUser: 0): the image has no non-root user, and
-            # it needs to reach the dind sidecar's Docker API. The runner
-            # doesn't need host device access; only the dind container does. See
-            # the forgejo-runner-dind-privileged PolicyException.
-            runAsUser: 0
+            runAsNonRoot: true
+            runAsUser: 1000
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
           command:
-            - "sh"
-            - "-c"
-            - |
-              while ! nc -z 127.0.0.1 2375; do
-                echo 'waiting for docker daemon...';
-                sleep 5;
-              done
-              /bin/forgejo-runner --config /etc/runner/config.yaml daemon
-          env:
-            - name: DOCKER_HOST
-              value: tcp://127.0.0.1:2375
+            - /bin/forgejo-runner
+            - --config
+            - /etc/runner/config.yaml
+            - daemon
           ports:
             - name: cache-backend
               containerPort: 8088
@@ -78,23 +72,6 @@ spec:
             - name: job-podspec
               mountPath: /config
               readOnly: true
-        - name: dind
-          image: docker:29.3.1-dind@sha256:686d2c5464787b0ca42420e0aa03a94fc9781ff9bf8b5ff947614b9fa4c3c3e0
-          env:
-            - name: DOCKER_TLS_CERTDIR
-              value: ""
-          ports:
-            - name: docker-api
-              containerPort: 2375
-              protocol: TCP
-          securityContext:
-            privileged: true
-          resources:
-            requests:
-              cpu: 250m
-              memory: 512Mi
-            limits:
-              memory: 2Gi
       volumes:
         - name: runner-configfile
           secret:
@@ -102,10 +79,5 @@ spec:
         - name: job-podspec
           configMap:
             name: forgejo-runner-job-podspec
-        # The image bakes in /data owned by uid/gid 1000, but this container
-        # runs as root (see above) and was getting "permission denied"
-        # writing to it — breaking every job at the actions/checkout step,
-        # which clones into $data/.cache/act. A fresh emptyDir sidesteps the
-        # image's pre-baked ownership entirely.
         - name: runner-data
           emptyDir: {}

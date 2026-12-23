@@ -93,7 +93,7 @@ customRules:
         (ka.user.name = "system:serviceaccount:kopiur-system:kopiur" and
           ka.target.namespace in ("kopiur-system", "comms", "default", "opencloud", "media", "games", "observability", "security", "renovate")) or
         (ka.user.name = "system:serviceaccount:external-secrets:external-secrets" and
-          ka.target.namespace in ("external-secrets", "default", "media", "security", "observability", "agents", "argocd", "comms", "renovate", "network", "games", "opencloud", "cert-manager", "rook-ceph", "kube-system", "kopiur-system", "forgejo-runners", "database", "arc-runners")) or
+          ka.target.namespace in ("external-secrets", "default", "media", "security", "observability", "agents", "argocd", "comms", "renovate", "network", "games", "opencloud", "cert-manager", "rook-ceph", "kube-system", "kopiur-system", "forgejo-runners", "database")) or
         (ka.user.name = "system:serviceaccount:observability:policy-reporter-ui" and ka.target.namespace = "observability") or
         (ka.user.name = "system:serviceaccount:network:envoy-gateway-gateway-helm-certgen" and ka.target.namespace = "network") or
         (ka.user.name = "system:serviceaccount:network:envoy-gateway" and ka.target.namespace = "network") or
@@ -106,7 +106,6 @@ customRules:
         (ka.user.name = "system:serviceaccount:observability:gatus-postgres" and ka.target.namespace = "observability") or
         (ka.user.name = "system:serviceaccount:istio-system:istiod" and ka.target.namespace = "istio-system") or
         (ka.user.name = "system:serviceaccount:database:cloudnative-pg" and ka.target.namespace = "database") or
-        (ka.user.name = "system:serviceaccount:arc-systems:gha-runner-scale-set-controller-gha-rs-controller" and ka.target.namespace in ("arc-systems", "arc-runners")) or
         (ka.user.name = "system:serviceaccount:rook-ceph:rook-ceph-system" and ka.target.namespace = "rook-ceph") or
         (ka.user.name = "system:serviceaccount:cert-manager:cert-manager" and ka.target.namespace = "cert-manager") or
         (ka.user.name startswith "system:node:" and ka.target.namespace = "rook-ceph" and ka.target.name = "rook-csi-rbd-node") or

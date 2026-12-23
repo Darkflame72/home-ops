@@ -26,86 +26,18 @@ customRules:
   customized-local-rules.yaml: |-
     # Expected node-level behaviour, not alerted on (reviewed 2026-10-21).
     # Containerd runs these CNI plugins when pods start.
-    # Forgejo runner jobs run in containers started by the dind daemon, which Falco cannot attribute to a
-    # Kubernetes namespace or container name. Scoped by job workspace and toolcache binaries instead (reviewed 2026-10-22).
-    # Forgejo runner dind jobs often have no namespace metadata, so the namespace is not tested. Scoped by root,
-    # the job workspace and the toolcache/pnpm binaries (reviewed 2026-10-25). Kept outside the condition block.
-    # ARC runners build Rust crates with the toolchain in /home/runner/.rustup, link with the system GCC driver, and
-    # run rustup-init from /tmp. Scoped to the runner container and uid 1001 (reviewed 2026-10-25).
-    # GitHub (ARC) and Forgejo runner containers run CI-built binaries by design. Their binary execution is not alerted
-    # on, scoped to the runner container and uid, and the Forgejo dind root jobs in /workspace (reviewed 2026-10-25).
-    # uv builds sdists from its cache in a root CI container on the dind runner (reviewed 2026-10-31).
     - macro: known_drop_and_execute_activities
       condition: >
         (proc.pname = containerd and user.uid = 0 and proc.exepath = "/opt/cni/bin/cilium-cni" and proc.cmdline = "cilium-cni") or
         (proc.pname = containerd and user.uid = 0 and proc.exepath = "/opt/cni/bin/istio-cni" and proc.cmdline = "istio-cni") or
         (k8s.ns.name = "kube-system" and container.name in ("mount-cgroup", "apply-sysctl-overwrites") and user.uid = 0 and
           proc.pname = bash and proc.exepath in ("/opt/cni/bin/cilium-mount", "/opt/cni/bin/cilium-sysctlfix")) or
-        (k8s.ns.name = "renovate" and container.name = "renovate" and proc.exepath startswith "/opt/containerbase/tools/") or
-        (container.id != host and user.uid = 0 and proc.cwd startswith "/workspace/") or
-        (k8s.ns.name = "arc-runners" and container.name = "runner" and user.uid = 1001) or
-        (container.id != host and user.uid = 0 and proc.exepath startswith "/root/.local/share/uv/python/" and
-          proc.cwd startswith "/root/.cache/uv/sdists-v")
-    # Forgejo dind CI jobs run a pg_isready health check as root. Its perl helper reads /etc/shadow through NSS.
-    # Scoped to that exact process and file (reviewed 2026-10-31).
-    - macro: user_known_read_sensitive_files_activities
-      condition: (proc.name = pg_isready and proc.exepath = "/usr/bin/perl" and fd.name = "/etc/shadow" and container.id != host and user.uid = 0)
-    # buildkit and containerd append to dpkg.log while apt installs packages in image build snapshots, or while
-    # containerd (dind pulls) or buildkitd (buildx image unpacks) mount an image into a tmpmount (reviewed 2026-10-31).
-    - macro: allowed_clear_log_files
-      condition: >
-        (proc.name in (buildkitd, containerd) and fd.name endswith "/var/log/dpkg.log" and
-          (fd.name startswith "/var/lib/buildkit/runc-overlayfs/snapshots/" or
-           fd.name startswith "/var/lib/docker/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/" or
-           fd.name startswith "/var/lib/docker/containerd/daemon/tmpmounts/" or
-           (proc.name = buildkitd and fd.name startswith "/tmp/containerd-mount")))
+        (k8s.ns.name = "renovate" and container.name = "renovate" and proc.exepath startswith "/opt/containerbase/tools/")
     # Cilium runs its packet socket from the cilium-agent container in kube-system (reviewed 2026-10-23).
     - rule: Packet socket created in container
       override:
         condition: append
       condition: and not (k8s.ns.name = "kube-system" and container.name = "cilium-agent" and proc.exepath = "/usr/bin/cilium-agent" and user.uid = 0)
-    # buildx's multi-platform check runs a QEMU probe binary it writes to /tmp under buildkitd (reviewed 2026-10-31).
-    # Scoped to that parent and path. Dind jobs carry no k8s metadata, so the namespace can't be tested here.
-    - rule: Drop and execute new binary in container
-      override:
-        condition: append
-      condition: and not (proc.pname = buildkitd and proc.name = check and proc.exepath startswith "/tmp/qemu-check")
-    # CI jobs run setup-python and pip-upgrade from the tool cache as root in a job container (reviewed 2026-10-31).
-    # Scoped to containers other than the host, root, and the tool cache's Python directory.
-    - rule: Drop and execute new binary in container
-      override:
-        condition: append
-      condition: and not (container.id != host and user.uid = 0 and proc.exepath startswith "/opt/hostedtoolcache/Python/" and proc.cwd startswith "/opt/hostedtoolcache/Python/")
-    - rule: Drop and execute new binary in container
-      override:
-        condition: append
-      condition: and not (container.id != host and user.uid = 0 and proc.exepath startswith "/root/setup-pnpm/" and
-        proc.name in (pnpm, pacquet-main) and
-        (proc.cmdline startswith "pnpm self-update " or proc.cmdline startswith "pacquet-main self-update " or proc.cmdline = "pnpm --version"))
-    # Expected dind runner socket, reviewed 2026-10-22. Only the forgejo-runners dind dockerd is exempt.
-    - rule: Packet socket created in container
-      override:
-        condition: append
-      condition: and not (k8s.ns.name = "forgejo-runners" and container.name = "dind" and proc.name = "dockerd" and user.uid = 0)
-    # ARC runner namespaces are excluded from the syscall rules below at the operator's request (2026-11-19). Runners execute
-    # package post-install tooling and build binaries as root by design, and many of their events cannot be attributed to a container.
-    # The k8s audit rules (falco-k8saudit) are not changed by this.
-    - rule: Drop and execute new binary in container
-      override:
-        condition: append
-      condition: and not (k8s.ns.name in ("arc-runners", "arc-systems"))
-    - rule: Run shell untrusted
-      override:
-        condition: append
-      condition: and not (k8s.ns.name in ("arc-runners", "arc-systems"))
-    - rule: Packet socket created in container
-      override:
-        condition: append
-      condition: and not (k8s.ns.name in ("arc-runners", "arc-systems"))
-    - rule: Contact K8S API Server From Container
-      override:
-        condition: append
-      condition: and not (k8s.ns.name in ("arc-runners", "arc-systems"))
     # Each entry pins namespace, pod, container, binary, uid and command line,
     # so only that exact process in that exact workload is allowed to call the API server.
     # CloudNativePG runs wal-restore through dash in its own postgres containers (reviewed 2026-10-25).
@@ -157,7 +89,6 @@ customRules:
         (k8s.ns.name = "observability" and proc.exepath = "/ko-app/policy-reporter-ui" and proc.cmdline startswith "policy-reporter run --config") or
         (k8s.ns.name = "cert-manager" and proc.exepath = "/app/cmd/webhook/webhook" and proc.cmdline startswith "webhook --v=2") or
         (k8s.ns.name = "observability" and proc.exepath = "/manager" and proc.cmdline startswith "manager --metrics-addr=") or
-        (k8s.ns.name = "arc-systems" and proc.exepath = "/ghalistener" and proc.cmdline = "ghalistener") or
         (k8s.ns.name = "agents" and k8s.pod.name startswith "agentgateway-" and container.name = "controller"
           and proc.exepath = "/usr/local/bin/agentgateway" and user.uid = 10101 and proc.cmdline = "agentgateway") or
         (k8s.ns.name = "argocd" and k8s.pod.name startswith "argocd-applicationset-controller-" and container.name = "applicationset-controller"

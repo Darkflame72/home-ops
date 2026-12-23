@@ -31,27 +31,6 @@ spec:
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
-  name: authentik-plaintext-check-resources
-  namespace: policy
-  annotations:
-    policies.kyverno.io/description: >-
-      This completed one-off plaintext probe Pod is a standalone leftover
-      with no controller manifest to update. Scope the resource exception to
-      that exact Pod name only.
-spec:
-  policyRefs:
-    - name: require-requests-limits
-      kind: ValidatingPolicy
-  matchConditions:
-    - name: exact-probe-pod
-      expression: >-
-        object.metadata.namespace == 'arc-systems' &&
-        object.metadata.name == 'authentik-plaintext-check'
-
----
-apiVersion: policies.kyverno.io/v1
-kind: PolicyException
-metadata:
   name: substrate-atelet-host-agent
   namespace: policy
   annotations:
@@ -367,33 +346,6 @@ spec:
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
-  name: forgejo-runner-dind-privileged
-  namespace: policy
-  annotations:
-    policies.kyverno.io/description: >-
-      The dind (docker:dind) sidecar backing the Forgejo Actions runner needs
-      privileged mode and root to run nested containers — this is an
-      unavoidable requirement of Docker-in-Docker, not a misconfiguration.
-      The runner container itself (the other container in this Deployment)
-      is no longer privileged (it doesn't need host device access) but
-      stays root too: its image has no non-root user, and it needs to reach
-      dind's docker.sock which is root:docker owned.
-spec:
-  policyRefs:
-    - name: disallow-privileged-containers
-      kind: ValidatingPolicy
-    - name: require-run-as-nonroot
-      kind: ValidatingPolicy
-  matchConditions:
-    - name: forgejo-runner-workloads
-      expression: >-
-        object.metadata.namespace == 'forgejo-runners' &&
-        object.metadata.name.startsWith('forgejo-runner')
-
----
-apiVersion: policies.kyverno.io/v1
-kind: PolicyException
-metadata:
   name: otel-daemon-collector-run-as-root
   namespace: policy
   annotations:
@@ -619,35 +571,6 @@ spec:
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
-  name: forgejo-runner-dind-security
-  namespace: policy
-  annotations:
-    policies.kyverno.io/description: >-
-      The Forgejo Runner Pod contains a privileged Docker-in-Docker sidecar.
-      Kubernetes forces privilege escalation on privileged containers, and
-      privileged containers receive capabilities outside their declared drop
-      list and run unconfined. Skip only the escalation, capability-drop and
-      seccomp checks for this runner Pod; the separate privileged-container
-      exception remains scoped to its privileged workload.
-spec:
-  policyRefs:
-    - name: disallow-privilege-escalation
-      kind: ValidatingPolicy
-    - name: require-drop-all-capabilities
-      kind: ValidatingPolicy
-    - name: require-seccomp-runtimedefault
-      kind: ValidatingPolicy
-  matchConditions:
-    - name: forgejo-runner-pod
-      expression: >-
-        object.metadata.namespace == 'forgejo-runners' &&
-        (object.metadata.?labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner' ||
-         object.spec.?template.?metadata.?labels['app.kubernetes.io/name'].orValue('') == 'forgejo-runner')
-
----
-apiVersion: policies.kyverno.io/v1
-kind: PolicyException
-metadata:
   name: talos-static-control-plane-pods
   namespace: policy
   annotations:
@@ -771,29 +694,6 @@ spec:
         object.metadata.namespace == 'default' &&
         object.metadata.?labels['app.kubernetes.io/name'].orValue('') == 'nextcloud' &&
         object.metadata.?labels['app.kubernetes.io/component'].orValue('') == 'app'
-
----
-apiVersion: policies.kyverno.io/v1
-kind: PolicyException
-metadata:
-  name: arc-runner-dind-privileged
-  namespace: policy
-  annotations:
-    policies.kyverno.io/description: >-
-      The dind sidecar in ARC runner pods (arc-runners namespace, containerMode
-      dind) needs privileged mode and root to run nested containers so workflow
-      docker commands work — an unavoidable requirement of Docker-in-Docker.
-      The runner container must also reach dind's docker.sock.
-spec:
-  policyRefs:
-    - name: disallow-privileged-containers
-      kind: ValidatingPolicy
-    - name: require-run-as-nonroot
-      kind: ValidatingPolicy
-  matchConditions:
-    - name: arc-runner-workloads
-      expression: >-
-        object.metadata.namespace == 'arc-runners'
 
 ---
 apiVersion: policies.kyverno.io/v1

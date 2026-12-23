@@ -18,7 +18,6 @@ spec:
     - ghcr.io/kagent-dev/kagent/helm
     - ghcr.io/kagent-dev/substrate/helm
     - ghcr.io/istio/release/charts
-    - ghcr.io/actions/actions-runner-controller-charts
     - ghcr.io/aclerici38/charts
     - ghcr.io/argoproj/argo-helm
     - ghcr.io/bjw-s-labs/helm
