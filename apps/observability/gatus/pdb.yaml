@@ -1,0 +1,13 @@
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gatus-postgres-replica-maintenance
+  namespace: observability
+spec:
+  # Permit one replica disruption even when another replica is already unhealthy.
+  minAvailable: 0
+  selector:
+    matchLabels:
+      cnpg.io/cluster: gatus-postgres
+      cnpg.io/instanceRole: replica
