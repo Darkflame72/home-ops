@@ -40,6 +40,9 @@ data:
           - name: docker-api
             containerPort: 2375
             protocol: TCP
+        volumeMounts:
+          - name: docker-data
+            mountPath: /var/lib/docker
         readinessProbe:
           tcpSocket:
             port: docker-api
@@ -55,3 +58,8 @@ data:
           limits:
             cpu: "2"
             memory: 4Gi
+    volumes:
+      - name: docker-data
+        emptyDir:
+          medium: Memory
+          sizeLimit: 3Gi
