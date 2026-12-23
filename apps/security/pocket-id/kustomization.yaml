@@ -36,6 +36,7 @@ resources:
   - ./argocd-group.yaml
   - ./argocd-client-secret.yaml
   - ./argocd-client.yaml
+  - ./argocd-cli-client.yaml
   - ./opencloud-group.yaml
   - ./opencloud-claims.yaml
   - ./opencloud-client.yaml

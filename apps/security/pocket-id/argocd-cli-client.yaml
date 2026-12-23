@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: argocd-cli
+  namespace: security
+spec:
+  name: Argo CD CLI
+  clientID: argocd-cli-pocket-id
+  callbackUrls:
+    - http://localhost:8085/auth/callback
+  launchUrl: https://cd.darkflame.dev
+  isPublic: true
+  deviceCodeEnabled: false
+  pkceEnabled: true
+  accessTokenDurationMinutes: 5
+  refreshTokenDurationMinutes: 43200
+  allowedUserGroups:
+    - name: argocd-admins
+  secret:
+    enabled: false
+  tokenSigningAlg: RS256
