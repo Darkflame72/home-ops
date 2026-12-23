@@ -1,5 +1,14 @@
 cilium:
   additionalPolicies:
+    - name: kagent-tools-egress
+      selector:
+        app.kubernetes.io/name: kagent-tools
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: both
+      egressEntities:
+        - entity: kube-apiserver
     - name: kagent-controller-egress
       selector:
         app.kubernetes.io/component: controller
