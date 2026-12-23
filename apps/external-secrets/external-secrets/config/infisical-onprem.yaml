@@ -1,5 +1,5 @@
-# Primary store for application secrets. Universal Auth credentials are
-# bootstrapped once, stored in Cloud, and restored on cluster rebuilds.
+# Primary store for application secrets, authenticated with ESO's short-lived
+# Kubernetes ServiceAccount token.
 apiVersion: external-secrets.io/v1
 kind: ClusterSecretStore
 metadata:
@@ -10,17 +10,13 @@ spec:
       # Route through the internal Envoy so Infisical sees its trusted gateway identity.
       hostAPI: https://infisical.darkflame.dev
       auth:
-        universalAuthCredentials:
-          clientId:
-            key: clientId
+        kubernetesAuthCredentials:
+          identityId:
+            key: identityId
             namespace: external-secrets
-            name: infisical-onprem-credentials
-          clientSecret:
-            key: clientSecret
-            namespace: external-secrets
-            name: infisical-onprem-credentials
+            name: infisical-onprem-kubernetes-auth-identity
       secretsScope:
-        projectSlug: home-ops-iu-g0
+        projectSlug: home-ops-fl-th
         environmentSlug: prod
         secretsPath: /
         recursive: false
