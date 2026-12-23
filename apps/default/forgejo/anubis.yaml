@@ -75,6 +75,8 @@ metadata:
   name: forgejo
   labels:
     home-operations.com/pihole: ignore
+  annotations:
+    gatus.home-operations.com/enabled: "false"
 spec:
   hostnames:
     - git.darkflame.dev
