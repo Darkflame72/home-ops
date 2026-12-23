@@ -43,10 +43,10 @@ endpoints:
 
   # These hostnames are dual-homed, so the sidecar's guarded DNS check can't
   # select a route. The ServiceEntry routes these checks to envoy-internal.
-  # Forgejo probes its dedicated health endpoint directly, bypassing Anubis.
+  # Forgejo probes its UI route directly, bypassing Anubis.
   - name: forgejo
     group: internal
-    url: https://git.darkflame.dev/api/healthz
+    url: https://git.darkflame.dev
     interval: 1m
     conditions:
       - "[STATUS] == 200"
