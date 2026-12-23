@@ -20,8 +20,8 @@ data:
             value: --no-same-owner
         resources:
           requests:
-            cpu: 500m
-            memory: 1Gi
+            cpu: 250m
+            memory: 512Mi
           limits:
             cpu: "4"
             memory: 4Gi
@@ -55,7 +55,7 @@ data:
           requests:
             cpu: 250m
             ate.dev/kvm: "1"
-            memory: 1Gi
+            memory: 512Mi
           limits:
             cpu: "2"
             ate.dev/kvm: "1"
