@@ -11,6 +11,7 @@ cilium:
   egress:
     - hosts:
         - chatgpt.com
+        - pi.dev
         - cdn.jsdelivr.net
         - raw.githubusercontent.com
       port: "443"

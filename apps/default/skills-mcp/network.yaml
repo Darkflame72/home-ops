@@ -12,6 +12,7 @@ cilium:
   egress:
     - hosts:
         - chatgpt.com
+        - pi.dev
       port: "443"
   egressEndpoints:
     - namespace: default

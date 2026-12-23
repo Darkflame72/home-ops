@@ -44,6 +44,7 @@ cilium:
         - api.cloudflare.com
         - api.openai.com
         - chatgpt.com
+        - pi.dev
       port: "443"
   egressCIDRs:
     - cidrs:

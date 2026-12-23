@@ -33,6 +33,7 @@ cilium:
       dnsProfile: both
       dnsNames:
         - chatgpt.com
+        - pi.dev
         - cdn.jsdelivr.net
         - raw.githubusercontent.com
       egressEntities:
