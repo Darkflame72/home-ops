@@ -9,7 +9,7 @@ metadata:
 spec:
   secretStoreRef:
     kind: ClusterSecretStore
-    name: infisical
+    name: infisical-onprem
   target:
     name: pocket-id-encryption-key
   data:
