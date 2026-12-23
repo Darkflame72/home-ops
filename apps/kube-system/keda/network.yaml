@@ -39,6 +39,17 @@ cilium:
         ingress: false
         egress: true
       dnsEnabled: false
+      egressEndpoints:
+        - namespace: kube-system
+          selector:
+            k8s-app: kube-dns
+          port: "53"
+          protocol: UDP
+        - namespace: kube-system
+          selector:
+            k8s-app: kube-dns
+          port: "53"
+          protocol: TCP
       egressEntities:
         - entity: kube-apiserver
           ports:
