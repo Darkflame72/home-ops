@@ -4,6 +4,7 @@ resources:
   - ./namespace.yaml
   - ./controller-ambient-ingress.yaml
   - ./substrate-api-worker-ambient-ingress.yaml
+  - ./substrate-workers-api-ambient-ingress.yaml
   - ./ate-api-authentication.yaml
   - ./external-secret.yaml
   - ./database-connections.yaml
