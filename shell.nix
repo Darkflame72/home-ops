@@ -51,23 +51,23 @@ let
   # topf is not yet packaged in nixpkgs (https://github.com/NixOS/nixpkgs/pull/559285 is open
   # but unmerged); fetch the prebuilt release binary in the meantime.
   # https://github.com/postfinance/topf
-  topfVersion = "0.6.0";
+  topfVersion = "0.7.0";
   topfPlatforms = {
     x86_64-linux = {
       target = "linux_amd64";
-      sha256 = "458df4b25f4181a31ed361c0592194f7eb9e6e7b13e7096f8745453afdeaadfb";
+      sha256 = "ddfd8cced5c6298b1bbd2bfb26e41ead474fbec0b8ba1624515df2cff8326f7d";
     };
     aarch64-linux = {
       target = "linux_arm64";
-      sha256 = "7e5d4bf21f07ba91b83c4653eb65dd3cf5ee67aa8fa4131ca403b38791476367";
+      sha256 = "dd8bbbb0f695ac11c0e1573ef3d2cb0af23545782eef00dbae8ff29ee6ab2d04";
     };
     x86_64-darwin = {
       target = "darwin_amd64";
-      sha256 = "b4c76fb5985c2e0c73d6a365a5ae7a45f97f9d61cb502a01b1ee82e63da0b1cd";
+      sha256 = "57fe4ca23a49b0700ee1d1e61479e77fda095f900289cf4c7a7bd7204a0a6ad3";
     };
     aarch64-darwin = {
       target = "darwin_arm64";
-      sha256 = "48b22175d61eadba0c287411c34a90f73dbaa716fd792b7b28625d3edbf870e2";
+      sha256 = "d2a71dd8e49b265a8dbe621bbc42b84c272ea46c268fe5bb2aae3b01a15bc44f";
     };
   };
   topfPlatform = topfPlatforms.${pkgs.stdenv.hostPlatform.system};

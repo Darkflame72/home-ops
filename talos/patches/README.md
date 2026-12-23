@@ -6,7 +6,8 @@ Go-templated, `.yaml.tpl`) Talos config documents — either legacy `v1alpha1` n
 explicit `apiVersion: v1alpha1` / `kind: <DocumentKind>` documents for anything Talos 1.14 moved
 out of the monolithic `v1alpha1` document (`KubeAPIServerConfig`, `SysctlConfig`, `ResolverConfig`,
 etc. — see [the config reference](https://docs.siderolabs.com/talos/v1.14/reference/configuration/document-map)
-for the full old-field → new-document mapping).
+for the full old-field → new-document mapping). The etcd settings use a version-aware template to
+support both Talos 1.14 and 1.15 during rollout.
 
 ## Patch Directories
 
@@ -37,7 +38,7 @@ anything that might depend on them.
 | File | Purpose |
 |---|---|
 | `audit-policy.yaml` | `KubeAuditPolicyConfig`: the apiserver audit policy read by Falco's k8saudit detection (Request for workload/RBAC, Metadata for secrets/tokens/configmaps, None for noise). |
-| `cluster.yaml` | `KubeAPIServerConfig`, `KubeControllerManagerConfig`, `KubeSchedulerConfig` (extra args), `KubeAdmissionControlConfig` delete (removes the default `PodSecurity` plugin), `KubeProxyConfig` (`enabled: false` — Cilium replaces kube-proxy), `KubeCoreDNSConfig` (`enabled: false` — CoreDNS is deployed separately via Helm), `KubeNodeConfig` taint delete (allows scheduling on control planes), and legacy `cluster.etcd` (metrics port, advertised subnet — `cluster.etcd.*` has no 1.14 replacement, stays legacy). |
+| `cluster.yaml.tpl` | Kube API server/controller/scheduler, admission, proxy, CoreDNS and node settings, plus version-aware etcd settings (`cluster.etcd` on Talos 1.14; `EtcdMemberConfig` on 1.15). |
 | `machine-upgrade.yaml` | `machine.features.kubernetesTalosAPIAccess` (legacy field, still valid) — grants `tuppr` Talos API access from the `system-upgrade` namespace to drive OS/Kubernetes upgrades. |
 
 ## Workflow
@@ -60,6 +61,7 @@ auto-generated default for that document (kube-apiserver/controller-manager/sche
 CoreDNS, kubelet, node IP/taints, DNS resolver, cluster network, install) — setting both the old
 and new location for these errors at apply time ("already set in v1alpha1 config"). Fields with no
 such auto-generated default (`sysctls`, `time`, `files`, `certSANs`,
-`features.kubernetesTalosAPIAccess`, `cluster.etcd`) remain valid as plain legacy fields
-indefinitely (Talos 1.14 explicitly keeps backwards compatibility for these), so they're left
-alone here rather than converted for the sake of it.
+`features.kubernetesTalosAPIAccess`) remain valid as plain legacy fields indefinitely (Talos 1.14
+explicitly keeps backwards compatibility for these), so they're left alone here rather than
+converted for the sake of it. Talos 1.15 moves `cluster.etcd` to `EtcdMemberConfig`; the template
+above selects the correct form per node during a mixed-version rollout.
