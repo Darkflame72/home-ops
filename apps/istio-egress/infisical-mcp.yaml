@@ -1,0 +1,40 @@
+---
+# Infisical validates ChatGPT's MCP OAuth client by fetching its CIMD document.
+# Keep this external host available only to the on-prem Infisical workload.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: infisical-mcp-client-metadata
+  namespace: istio-egress
+spec:
+  hosts:
+    - chatgpt.com
+  exportTo:
+    - security
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-infisical-mcp-client-metadata
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: infisical-mcp-client-metadata
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/security/sa/waypoint
+      to:
+        - operation:
+            ports:
+              - "443"
