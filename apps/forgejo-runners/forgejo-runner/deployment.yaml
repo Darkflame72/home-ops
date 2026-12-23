@@ -19,9 +19,8 @@ spec:
           image: code.forgejo.org/forgejo/runner:13.2.1@sha256:568cea8c15ddc01fc8f330124892f572af7db37fa28344a2c1914405793bf61d
           securityContext:
             # Stays root (runAsUser: 0): the image has no non-root user, and
-            # it needs to reach the dind sidecar's docker.sock, which is
-            # root:docker owned. No longer privileged though — it doesn't
-            # need host device access, only the dind container does. See
+            # it needs to reach the dind sidecar's Docker API. The runner
+            # doesn't need host device access; only the dind container does. See
             # the forgejo-runner-dind-privileged PolicyException.
             runAsUser: 0
             allowPrivilegeEscalation: false
@@ -31,14 +30,14 @@ spec:
             - "sh"
             - "-c"
             - |
-              while [ ! -S /var/run/docker.sock ]; do
+              while ! nc -z 127.0.0.1 2375; do
                 echo 'waiting for docker daemon...';
                 sleep 5;
               done
               /bin/forgejo-runner --config /etc/runner/config.yaml daemon
           env:
             - name: DOCKER_HOST
-              value: unix:///var/run/docker.sock
+              value: tcp://127.0.0.1:2375
           ports:
             - name: cache-backend
               containerPort: 8088
@@ -55,8 +54,6 @@ spec:
           volumeMounts:
             - name: runner-configfile
               mountPath: /etc/runner
-            - name: docker-sock
-              mountPath: /var/run
             - name: runner-data
               mountPath: /data
         - name: k8s-plugin
@@ -83,6 +80,13 @@ spec:
               readOnly: true
         - name: dind
           image: docker:29.3.1-dind@sha256:686d2c5464787b0ca42420e0aa03a94fc9781ff9bf8b5ff947614b9fa4c3c3e0
+          env:
+            - name: DOCKER_TLS_CERTDIR
+              value: ""
+          ports:
+            - name: docker-api
+              containerPort: 2375
+              protocol: TCP
           securityContext:
             privileged: true
           resources:
@@ -91,12 +95,7 @@ spec:
               memory: 512Mi
             limits:
               memory: 2Gi
-          volumeMounts:
-            - name: docker-sock
-              mountPath: /var/run
       volumes:
-        - name: docker-sock
-          emptyDir: {}
         - name: runner-configfile
           secret:
             secretName: forgejo-runner-configfile
