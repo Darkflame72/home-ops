@@ -24,6 +24,10 @@ cilium:
         app.kubernetes.io/name: pocket-id
       port: "1414"
       protocol: UDP
+  ingress:
+    - namespace: security
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
   additionalPolicies:
     - name: pocket-id-actor-peer-ingress
       selector:
