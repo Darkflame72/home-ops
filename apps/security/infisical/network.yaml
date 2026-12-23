@@ -37,6 +37,7 @@ cilium:
     - hosts:
         - portal.infisical.com
         - id.darkflame.dev
+        - chatgpt.com
       port: "443"
   egressCIDRs:
     - cidrs:
