@@ -6,7 +6,7 @@ metadata:
   name: waypoint
   namespace: istio-egress
   labels:
-    istio.io/waypoint-for: all
+    istio.io/waypoint-for: service
 spec:
   gatewayClassName: istio-waypoint
   listeners:

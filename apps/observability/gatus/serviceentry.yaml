@@ -19,7 +19,6 @@ metadata:
 spec:
   hosts:
     - hubble.darkflame.dev
-    - git.darkflame.dev
     - cd.darkflame.dev
     - thelounge.darkflame.dev
     - silo.darkflame.dev

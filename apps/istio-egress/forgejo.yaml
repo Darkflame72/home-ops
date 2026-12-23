@@ -1,6 +1,6 @@
 ---
-# Renovate reaches Forgejo through the internal gateway. This keeps API and Git
-# traffic on the in-cluster route instead of sending it back through public DNS.
+# Renovate and Gatus reach Forgejo through the internal gateway. Sharing this
+# ServiceEntry avoids a duplicate hostname with Gatus's internal checks.
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
@@ -11,6 +11,7 @@ spec:
     - git.darkflame.dev
   exportTo:
     - renovate
+    - observability
   location: MESH_EXTERNAL
   ports:
     - number: 443
@@ -39,6 +40,7 @@ spec:
             principals:
               - cluster.local/ns/renovate/sa/default
               - cluster.local/ns/renovate/sa/waypoint
+              - cluster.local/ns/observability/sa/gatus
       to:
         - operation:
             ports:
