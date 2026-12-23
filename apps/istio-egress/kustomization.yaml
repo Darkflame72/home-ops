@@ -15,4 +15,3 @@ resources:
   - ./redbot-twitch.yaml
   - ./silo-external.yaml
   - ./authentik.yaml
-  - ./infisical-mcp.yaml
