@@ -60,9 +60,10 @@ data:
           requests:
             cpu: 250m
             ate.dev/kvm: "1"
-            memory: 2Gi
+            memory: 1Gi
           limits:
             cpu: "2"
+            ate.dev/kvm: "1"
             memory: 4Gi
     volumes:
       - name: docker-data
