@@ -16,7 +16,7 @@ spec:
             namespace: external-secrets
             name: infisical-onprem-kubernetes-auth-identity
       secretsScope:
-        projectSlug: home-ops-fl-th
+        projectSlug: home-ops-iu-g0
         environmentSlug: prod
         secretsPath: /
         recursive: false
