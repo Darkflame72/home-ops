@@ -10,6 +10,11 @@ spec:
       openai:
         model: gpt-6-luna
   policies:
+    ai:
+      routes:
+        "/v1/chat/completions": Completions
+        "/v1/responses": Responses
+        "*": Passthrough
     auth:
       secretRef:
         name: agentgateway-llm-key
