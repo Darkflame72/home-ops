@@ -11,6 +11,7 @@ cilium:
         - id.darkflame.dev
         - auth.darkflame.dev
         - git.darkflame.dev
+        - mcr.microsoft.com
       egressEndpoints:
         - namespace: istio-system
           selector:
@@ -49,6 +50,7 @@ cilium:
             - github-releases.githubusercontent.com
             - objects.githubusercontent.com
             - api.github.com
+            - mcr.microsoft.com
             - nodejs.org
             - gist.githubusercontent.com
             - www.twitch.tv
