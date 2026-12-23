@@ -25,7 +25,14 @@ cilium:
       port: "1414"
       protocol: UDP
 peerAuthentication:
-  enabled: true
-  selector:
-    app.kubernetes.io/instance: pocket-id
-    app.kubernetes.io/name: pocket-id
+  enabled: false
+  # Pocket ID replicas use UDP/1414 for actor-to-actor coordination. Keep
+  # strict mTLS on app traffic while disabling it for this non-mTLS peer port.
+  additional:
+    - name: pocket-id-strict-mtls
+      selector:
+        app.kubernetes.io/instance: pocket-id
+        app.kubernetes.io/name: pocket-id
+      portLevelMtls:
+        "1414":
+          mode: DISABLE
