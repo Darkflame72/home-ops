@@ -51,6 +51,15 @@ taints:
   node-role.kubernetes.io/control-plane:
     $patch: delete
 ---
+{{ if semverCompare ">= 1.15.0-0" (.Node.RuntimeData.TalosVersion | default .TalosVersion) -}}
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+extraArgs:
+  # Localhost only. The control-plane OTel collector scrapes it from the node.
+  listen-metrics-urls: http://127.0.0.1:2381
+advertisedSubnets:
+  - 10.0.60.0/24
+{{- else -}}
 cluster:
   etcd:
     extraArgs:
@@ -58,3 +67,4 @@ cluster:
       listen-metrics-urls: http://127.0.0.1:2381
     advertisedSubnets:
       - 10.0.60.0/24
+{{- end }}
