@@ -10,6 +10,10 @@ cilium:
     ingress: false
     egress: true
   egressEndpoints:
+    - namespace: security
+      selector:
+        gateway.networking.k8s.io/gateway-name: waypoint
+      port: "15008"
     - namespace: default
       selector:
         app.kubernetes.io/name: smtp-relay
