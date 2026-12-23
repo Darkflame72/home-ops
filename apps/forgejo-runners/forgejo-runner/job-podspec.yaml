@@ -33,6 +33,14 @@ data:
             type: RuntimeDefault
       - name: dind
         image: docker:28.5.2-dind@sha256:2a232a42256f70d78e3cc5d2b5d6b3276710a0de0596c145f627ecfae90282ac
+        command: ["/bin/sh", "-ec"]
+        args:
+          - |
+            apk add --no-cache e2fsprogs
+            truncate -s 18G /var/lib/docker-data.img
+            mkfs.ext4 -F /var/lib/docker-data.img
+            mount -o loop /var/lib/docker-data.img /var/lib/docker
+            exec dockerd-entrypoint.sh
         env:
           - name: DOCKER_TLS_CERTDIR
             value: ""
