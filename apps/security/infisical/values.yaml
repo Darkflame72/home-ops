@@ -17,6 +17,8 @@ infisical:
   extraEnv:
     - name: TELEMETRY_ENABLED
       value: "false"
+    - name: ALLOW_INTERNAL_IP_CONNECTIONS
+      value: "true"
     - name: HOST
       value: 0.0.0.0
     - name: SMTP_HOST
