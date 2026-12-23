@@ -37,6 +37,7 @@ spec:
     - from:
         - source:
             principals:
+              - cluster.local/ns/renovate/sa/default
               - cluster.local/ns/renovate/sa/waypoint
       to:
         - operation:
