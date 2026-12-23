@@ -8,6 +8,11 @@ cilium:
         ingress: false
         egress: true
       dnsProfile: both
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
       egressEndpoints:
         - namespace: argocd
           selector:
