@@ -33,6 +33,7 @@ spec:
     - from:
         - source:
             principals:
+              - cluster.local/ns/security/sa/infisical-infisical
               - cluster.local/ns/security/sa/waypoint
       to:
         - operation:
