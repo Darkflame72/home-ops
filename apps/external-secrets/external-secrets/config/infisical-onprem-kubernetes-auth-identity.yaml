@@ -7,4 +7,4 @@ metadata:
   namespace: external-secrets
 type: Opaque
 stringData:
-  identityId: 0c49c484-0bd1-4eee-bdcd-b1e9df78e56c
+  identityId: cbf42f24-18bd-4902-801c-1fa1afbecd2e
