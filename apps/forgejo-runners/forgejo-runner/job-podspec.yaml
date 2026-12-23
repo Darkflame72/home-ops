@@ -33,7 +33,7 @@ data:
             memory: 2Gi
           limits:
             cpu: "4"
-            memory: 8Gi
+            memory: 4Gi
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -63,7 +63,7 @@ data:
         resources:
           requests:
             cpu: 250m
-            memory: 3Gi
+            memory: 2Gi
           limits:
             cpu: "2"
             memory: 4Gi
