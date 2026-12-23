@@ -9,15 +9,11 @@ data:
     runtimeClassName: kata
     automountServiceAccountToken: false
     restartPolicy: Never
-    affinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-            - matchExpressions:
-                - key: node-role.kubernetes.io/control-plane
-                  operator: DoesNotExist
-                - key: node-role.kubernetes.io/master
-                  operator: DoesNotExist
+    resources:
+      requests:
+        memory: 2300Mi
+      limits:
+        memory: 8Gi
     containers:
       - name: main
         image: catthehacker/ubuntu:act-latest
@@ -30,7 +26,7 @@ data:
         resources:
           requests:
             cpu: 500m
-            memory: 2Gi
+            memory: 1Gi
           limits:
             cpu: "4"
             memory: 4Gi
@@ -63,6 +59,7 @@ data:
         resources:
           requests:
             cpu: 250m
+            ate.dev/kvm: "1"
             memory: 2Gi
           limits:
             cpu: "2"
