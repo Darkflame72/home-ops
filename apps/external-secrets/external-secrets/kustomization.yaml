@@ -6,4 +6,3 @@ resources:
   - ./config/infisical.yaml
   - ./config/infisical-onprem.yaml
   - ./config/infisical-kubernetes-auth-rbac.yaml
-  - ./config/infisical-onprem-kubernetes-auth-identity.yaml
