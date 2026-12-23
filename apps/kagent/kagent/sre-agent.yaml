@@ -64,3 +64,14 @@ spec:
             server:
               kind: RemoteMCPServer
               name: agentgateway-sre-tools
+            tools:
+              - alerting_rules_read
+              - check_datasources_health
+              - get_application
+              - get_application_resource_tree
+              - get_application_workload_logs
+              - get_resources
+              - list_applications
+              - list_loki_label_names
+              - query_loki_logs
+              - query_prometheus
