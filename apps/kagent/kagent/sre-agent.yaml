@@ -71,6 +71,7 @@ spec:
               - get_application_resource_tree
               - get_application_workload_logs
               - get_resources
+              - get_tempo_trace
               - list_applications
               - list_loki_label_names
               - query_loki_logs
