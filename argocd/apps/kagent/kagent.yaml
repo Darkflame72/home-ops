@@ -19,7 +19,7 @@ spec:
       kustomize: {}
     - repoURL: ghcr.io/kagent-dev/kagent/helm
       chart: kagent
-      targetRevision: 1.1.0
+      targetRevision: 1.1.1
       helm:
         releaseName: kagent
         valueFiles:
