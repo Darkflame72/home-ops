@@ -24,6 +24,22 @@ cilium:
         app.kubernetes.io/name: pocket-id
       port: "1414"
       protocol: UDP
+  additionalPolicies:
+    - name: pocket-id-actor-peer-ingress
+      selector:
+        app.kubernetes.io/instance: pocket-id
+        app.kubernetes.io/name: pocket-id
+      defaultDeny:
+        ingress: false
+        egress: false
+      dnsEnabled: false
+      ingressEndpoints:
+        - namespace: security
+          selector:
+            app.kubernetes.io/instance: pocket-id
+            app.kubernetes.io/name: pocket-id
+          port: "1414"
+          protocol: UDP
 peerAuthentication:
   enabled: false
   # Pocket ID replicas use UDP/1414 for actor-to-actor coordination. Keep
