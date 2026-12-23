@@ -26,7 +26,6 @@ cilium:
   egress:
     - hosts:
         - id.darkflame.dev
-        - id.darkflame.dev.observability.svc.cluster.local
       port: "443"
   egressEndpoints:
     - namespace: istio-egress

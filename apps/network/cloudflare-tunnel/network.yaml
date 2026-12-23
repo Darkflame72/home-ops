@@ -23,16 +23,12 @@ cilium:
       egressFQDNs:
         - hosts:
             - api.cftunnel.com
-            - api.cftunnel.com.network.svc.cluster.local
           port: "443"
         - hosts:
             - api.cloudflare.com
-            - api.cloudflare.com.network.svc.cluster.local
           port: "443"
         - hosts:
             - region1.v2.argotunnel.com
-            - region1.v2.argotunnel.com.network.svc.cluster.local
             - region2.v2.argotunnel.com
-            - region2.v2.argotunnel.com.network.svc.cluster.local
           port: "7844"
           protocol: TCP

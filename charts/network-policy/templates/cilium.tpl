@@ -1,3 +1,16 @@
+{{- define "network-policy.expandedFQDNs" -}}
+{{- $names := list -}}
+{{- range .hosts -}}
+{{- $host := . -}}
+{{- $names = append $names $host -}}
+{{- if and (not (hasPrefix "*." $host)) (not (hasSuffix "." $host)) -}}
+{{- $names = append $names (printf "%s.%s.svc.cluster.local" $host $.namespace) -}}
+{{- $names = append $names (printf "%s.svc.cluster.local" $host) -}}
+{{- $names = append $names (printf "%s.cluster.local" $host) -}}
+{{- end -}}
+{{- end -}}
+{{- toYaml (uniq $names) -}}
+{{- end -}}
 {{- if .Values.cilium.enabled }}
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -28,11 +41,13 @@ spec:
               {{- range .Values.cilium.dns.patterns }}
               - matchPattern: {{ . | quote }}
               {{- end }}
-              {{- range .Values.cilium.dns.hosts }}
+              {{- $dnsHosts := include "network-policy.expandedFQDNs" (dict "namespace" $.Release.Namespace "hosts" .Values.cilium.dns.hosts) | fromYamlArray }}
+              {{- range $dnsHosts }}
               - matchName: {{ . | quote }}
               {{- end }}
               {{- range $.Values.cilium.egress }}
-              {{- range .hosts }}
+              {{- $expandedHosts := include "network-policy.expandedFQDNs" (dict "namespace" $.Release.Namespace "hosts" .hosts) | fromYamlArray }}
+              {{- range $expandedHosts }}
               - matchName: {{ . | quote }}
               {{- end }}
               {{- range .patterns }}
@@ -42,7 +57,8 @@ spec:
   {{- end }}
   {{- range .Values.cilium.egress }}
     - toFQDNs:
-        {{- range .hosts }}
+        {{- $expandedHosts := include "network-policy.expandedFQDNs" (dict "namespace" $.Release.Namespace "hosts" .hosts) | fromYamlArray }}
+        {{- range $expandedHosts }}
         - matchName: {{ . | quote }}
         {{- end }}
         {{- range .patterns }}
@@ -195,9 +211,10 @@ spec:
               {{- range $dnsPatterns }}
               - matchPattern: {{ . | quote }}
               {{- end }}
-              {{- $dnsNames := .dnsNames | default list }}
+              {{- $dnsNames := include "network-policy.expandedFQDNs" (dict "namespace" $.Release.Namespace "hosts" (.dnsNames | default list)) | fromYamlArray }}
               {{- range .egressFQDNs }}
-              {{- $dnsNames = concat $dnsNames .hosts }}
+              {{- $expandedHosts := include "network-policy.expandedFQDNs" (dict "namespace" $.Release.Namespace "hosts" .hosts) | fromYamlArray }}
+              {{- $dnsNames = concat $dnsNames $expandedHosts }}
               {{- end }}
               {{- range (uniq $dnsNames) }}
               - matchName: {{ . | quote }}
@@ -248,7 +265,8 @@ spec:
     {{- end }}
     {{- range .egressFQDNs }}
     - toFQDNs:
-        {{- range .hosts }}
+        {{- $expandedHosts := include "network-policy.expandedFQDNs" (dict "namespace" $.Release.Namespace "hosts" .hosts) | fromYamlArray }}
+        {{- range $expandedHosts }}
         - matchName: {{ . | quote }}
         {{- end }}
       toPorts:

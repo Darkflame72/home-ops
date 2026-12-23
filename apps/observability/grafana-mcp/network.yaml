@@ -12,9 +12,6 @@ cilium:
     patterns: []
     hosts:
       - grafana-service.observability.svc.cluster.local
-      - grafana-service.observability.svc.cluster.local.observability.svc.cluster.local
-      - grafana-service.observability.svc.cluster.local.svc.cluster.local
-      - grafana-service.observability.svc.cluster.local.cluster.local
   egressEndpoints:
     - namespace: observability
       selector:

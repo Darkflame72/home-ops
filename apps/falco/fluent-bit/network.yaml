@@ -8,9 +8,6 @@ cilium:
         egress: false
       dnsProfile: names
       dnsNames:
-        - falco-k8saudit-webhook.falco.svc.cluster.local.falco.svc.cluster.local
-        - falco-k8saudit-webhook.falco.svc.cluster.local.svc.cluster.local
-        - falco-k8saudit-webhook.falco.svc.cluster.local.cluster.local
         - falco-k8saudit-webhook.falco.svc.cluster.local
       egressEndpoints:
         - namespace: falco

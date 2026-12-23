@@ -8,13 +8,9 @@ cilium:
       dnsProfile: both
       dnsNames:
         - api.openai.com
-        - api.openai.com.agents.svc.cluster.local
         - api.anthropic.com
-        - api.anthropic.com.agents.svc.cluster.local
         - chatgpt.com
-        - chatgpt.com.agents.svc.cluster.local
         - api.mistral.ai
-        - api.mistral.ai.agents.svc.cluster.local
       egressEntities:
         - entity: kube-apiserver
       egressEndpoints:
@@ -67,13 +63,9 @@ cilium:
       egressFQDNs:
         - hosts:
             - api.openai.com
-            - api.openai.com.agents.svc.cluster.local
             - api.anthropic.com
-            - api.anthropic.com.agents.svc.cluster.local
             - chatgpt.com
-            - chatgpt.com.agents.svc.cluster.local
             - api.mistral.ai
-            - api.mistral.ai.agents.svc.cluster.local
           port: "443"
       ingressEndpoints:
         - namespace: ate-system

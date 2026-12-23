@@ -33,11 +33,8 @@ cilium:
       dnsProfile: both
       dnsNames:
         - chatgpt.com
-        - chatgpt.com.security.svc.cluster.local
         - cdn.jsdelivr.net
-        - cdn.jsdelivr.net.security.svc.cluster.local
         - raw.githubusercontent.com
-        - raw.githubusercontent.com.security.svc.cluster.local
       egressEntities:
         - entity: kube-apiserver
           ports:

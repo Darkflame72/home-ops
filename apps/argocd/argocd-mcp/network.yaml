@@ -11,9 +11,6 @@ cilium:
   dns:
     patterns: []
     hosts:
-      - argocd-server.argocd.svc.cluster.local.argocd.svc.cluster.local
-      - argocd-server.argocd.svc.cluster.local.svc.cluster.local
-      - argocd-server.argocd.svc.cluster.local.cluster.local
       - argocd-server.argocd.svc.cluster.local
   egressEndpoints:
     - namespace: argocd

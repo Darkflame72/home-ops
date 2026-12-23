@@ -9,9 +9,6 @@ cilium:
       dnsProfile: both
       dnsNames:
         - git.darkflame.dev
-        - git.darkflame.dev.renovate.svc.cluster.local
-        - git.darkflame.dev.svc.cluster.local
-        - git.darkflame.dev.cluster.local
       egressEntities:
         - entity: kube-apiserver
           ports:
@@ -33,9 +30,6 @@ cilium:
       egressFQDNs:
         - hosts:
             - id.darkflame.dev
-            - id.darkflame.dev.renovate.svc.cluster.local
-            - id.darkflame.dev.svc.cluster.local
-            - id.darkflame.dev.cluster.local
           port: "443"
     - name: renovate-operator-ingress-default-deny
       selector:
