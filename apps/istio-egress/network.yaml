@@ -10,6 +10,7 @@ cilium:
       dnsNames:
         - id.darkflame.dev
         - auth.darkflame.dev
+        - git.darkflame.dev
       egressEndpoints:
         - namespace: istio-system
           selector:
