@@ -11,6 +11,7 @@ resources:
   - ./redbot-github.yaml
   - ./renovate-nodejs.yaml
   - ./renovate-mcr.yaml
+  - ./renovate-registries.yaml
   - ./github-api.yaml
   - ./argocd-github-releases.yaml
   - ./redbot-twitch.yaml
