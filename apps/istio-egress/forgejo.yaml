@@ -1,0 +1,44 @@
+---
+# Renovate reaches Forgejo through the internal gateway. This keeps API and Git
+# traffic on the in-cluster route instead of sending it back through public DNS.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: forgejo
+  namespace: istio-egress
+spec:
+  hosts:
+    - git.darkflame.dev
+  exportTo:
+    - renovate
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+  endpoints:
+    - address: envoy-internal-mesh.network.svc.cluster.local
+      ports:
+        tls: 10443
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-forgejo-renovate
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: forgejo
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/renovate/sa/waypoint
+      to:
+        - operation:
+            ports:
+              - "443"
