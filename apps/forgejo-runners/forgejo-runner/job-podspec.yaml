@@ -15,7 +15,7 @@ data:
         imagePullPolicy: IfNotPresent
         env:
           - name: DOCKER_HOST
-            value: unix:///var/run/docker.sock
+            value: tcp://127.0.0.1:2375
           - name: TAR_OPTIONS
             value: --no-same-owner
         resources:
@@ -31,14 +31,21 @@ data:
             drop: ["ALL"]
           seccompProfile:
             type: RuntimeDefault
-        volumeMounts:
-          - name: docker-sock
-            mountPath: /var/run
       - name: dind
         image: docker:29.3.1-dind@sha256:686d2c5464787b0ca42420e0aa03a94fc9781ff9bf8b5ff947614b9fa4c3c3e0
         env:
           - name: DOCKER_TLS_CERTDIR
             value: ""
+        ports:
+          - name: docker-api
+            containerPort: 2375
+            protocol: TCP
+        readinessProbe:
+          tcpSocket:
+            port: docker-api
+          periodSeconds: 1
+          timeoutSeconds: 1
+          failureThreshold: 60
         securityContext:
           privileged: true
         resources:
@@ -48,9 +55,3 @@ data:
           limits:
             cpu: "2"
             memory: 4Gi
-        volumeMounts:
-          - name: docker-sock
-            mountPath: /var/run
-    volumes:
-      - name: docker-sock
-        emptyDir: {}
