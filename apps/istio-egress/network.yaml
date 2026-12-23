@@ -10,6 +10,8 @@ cilium:
       dnsNames:
         - id.darkflame.dev
         - id.darkflame.dev.istio-egress.svc.cluster.local
+        - chatgpt.com
+        - chatgpt.com.istio-egress.svc.cluster.local
         - auth.darkflame.dev
       egressEndpoints:
         - namespace: istio-system
@@ -73,4 +75,6 @@ cilium:
             - api.themoviedb.org.istio-egress.svc.cluster.local
             - api4.thetvdb.com
             - api4.thetvdb.com.istio-egress.svc.cluster.local
+            - chatgpt.com
+            - chatgpt.com.istio-egress.svc.cluster.local
           port: "443"
