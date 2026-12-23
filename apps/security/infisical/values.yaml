@@ -1,5 +1,5 @@
 # renovate: datasource=helm depName=infisical-standalone registryUrl=https://dl.cloudsmith.io/public/infisical/helm-charts/helm/charts/
-# yaml-language-server: $schema=https://raw.githubusercontent.com/Infisical/infisical/main/helm-charts/infisical-standalone-postgres/values.schema.json
+# Infisical no longer publishes a values.schema.json at this path.
 infisical:
   name: infisical
   fullnameOverride: infisical
