@@ -62,10 +62,7 @@ kagent-tools:
         resources: ["nodes"]
         verbs: ["get", "list", "watch"]
       - apiGroups: ["kopiur.home-operations.com"]
-        resources: ["snapshots", "clusterrepositories"]
-        verbs: ["get", "list", "watch"]
-      - apiGroups: ["snapshot.storage.k8s.io"]
-        resources: ["volumesnapshots"]
+        resources: ["clusterrepositories"]
         verbs: ["get", "list", "watch"]
 
 oauth2-proxy:
