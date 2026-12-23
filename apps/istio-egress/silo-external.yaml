@@ -184,7 +184,7 @@ spec:
               - cluster.local/ns/argocd/sa/argocd-server
               - cluster.local/ns/opencloud/sa/opencloud
               - cluster.local/ns/kagent/sa/kagent-oauth2-proxy
-              - cluster.local/ns/security/sa/waypoint
+              - cluster.local/ns/security/sa/infisical-infisical
       to:
         - operation:
             ports:
