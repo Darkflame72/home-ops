@@ -24,14 +24,6 @@ cilium:
         app.kubernetes.io/name: dragonfly
         role: master
       port: "6379"
-    - namespace: security
-      selector:
-        gateway.networking.k8s.io/gateway-name: waypoint
-      port: "15008"
-    - namespace: istio-egress
-      selector:
-        gateway.networking.k8s.io/gateway-name: waypoint
-      port: "15008"
     - namespace: network
       selector:
         gateway.networking.k8s.io/gateway-name: envoy-internal
