@@ -93,6 +93,8 @@ Cilium enforces L3/L4 policy for every pod. Istio ambient provides workload iden
 Repeated workload policies use the `charts/network-policy` Helm chart. Each adopting app commits only its
 `network.yaml` Helm values and references the chart from its Argo CD Application; Argo CD renders the
 native Cilium and Istio resources at sync time. The release namespace supplies the resource namespace.
+Exact Cilium hostname entries automatically include the Kubernetes search-domain variants for the
+release namespace, `svc.cluster.local`, and `cluster.local`; app values only need the canonical host.
 CI lints the chart and renders every committed values file. Keep policies with workload-specific shapes
 in app manifests until the shared chart can represent them without changing their allowed traffic.
 
