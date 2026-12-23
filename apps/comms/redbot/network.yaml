@@ -10,23 +10,14 @@ cilium:
         egress: true
       dnsNames:
         - discord.com
-        - discord.com.comms.svc.cluster.local
         - gateway.discord.gg
-        - gateway.discord.gg.comms.svc.cluster.local
         - pypi.org
-        - pypi.org.comms.svc.cluster.local
         - files.pythonhosted.org
-        - files.pythonhosted.org.comms.svc.cluster.local
         - docs.discord.red
-        - docs.discord.red.comms.svc.cluster.local
         - github.com
-        - github.com.comms.svc.cluster.local
         - api.github.com
-        - api.github.com.comms.svc.cluster.local
         - gist.githubusercontent.com
-        - gist.githubusercontent.com.comms.svc.cluster.local
         - www.twitch.tv
-        - www.twitch.tv.comms.svc.cluster.local
       egressEndpoints:
         - namespace: comms
           selector:

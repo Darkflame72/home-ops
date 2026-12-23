@@ -101,7 +101,6 @@ cilium:
       egressFQDNs:
         - hosts:
             - grafana.com
-            - grafana.com.observability.svc.cluster.local
           port: "443"
   ingress:
     - name: external-gateway

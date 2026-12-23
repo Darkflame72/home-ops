@@ -16,5 +16,4 @@ cilium:
       egressFQDNs:
         - hosts:
             - api.cloudflare.com
-            - api.cloudflare.com.network.svc.cluster.local
           port: "443"

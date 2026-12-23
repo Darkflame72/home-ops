@@ -31,26 +31,11 @@ cilium:
         - hosts:
             - argocd-repo-server.argocd.svc.cluster.local
             - id.darkflame.dev
-            - id.darkflame.dev.argocd.svc.cluster.local
-            - id.darkflame.dev.svc.cluster.local
-            - id.darkflame.dev.cluster.local
             - external.darkflame.dev
             - github.com
-            - github.com.argocd.svc.cluster.local
-            - github.com.svc.cluster.local
-            - github.com.cluster.local
             - release-assets.githubusercontent.com
-            - release-assets.githubusercontent.com.argocd.svc.cluster.local
-            - release-assets.githubusercontent.com.svc.cluster.local
-            - release-assets.githubusercontent.com.cluster.local
             - github-releases.githubusercontent.com
-            - github-releases.githubusercontent.com.argocd.svc.cluster.local
-            - github-releases.githubusercontent.com.svc.cluster.local
-            - github-releases.githubusercontent.com.cluster.local
             - objects.githubusercontent.com
-            - objects.githubusercontent.com.argocd.svc.cluster.local
-            - objects.githubusercontent.com.svc.cluster.local
-            - objects.githubusercontent.com.cluster.local
           port: "443"
     - name: argocd-server-ingress
       selector:
@@ -92,13 +77,7 @@ cilium:
         egress: true
       dnsProfile: names
       dnsNames:
-        - argocd-repo-server.argocd.svc.cluster.local.argocd.svc.cluster.local
-        - argocd-repo-server.argocd.svc.cluster.local.svc.cluster.local
-        - argocd-repo-server.argocd.svc.cluster.local.cluster.local
         - argocd-repo-server.argocd.svc.cluster.local
-        - argocd-redis-ha-haproxy.argocd.svc.cluster.local.argocd.svc.cluster.local
-        - argocd-redis-ha-haproxy.argocd.svc.cluster.local.svc.cluster.local
-        - argocd-redis-ha-haproxy.argocd.svc.cluster.local.cluster.local
         - argocd-redis-ha-haproxy.argocd.svc.cluster.local
       egressEntities:
         - entity: kube-apiserver
@@ -308,9 +287,6 @@ cilium:
         egress: true
       dnsProfile: names
       dnsNames:
-        - opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.argocd.svc.cluster.local
-        - opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.svc.cluster.local
-        - opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local.cluster.local
         - opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local
       egressEntities:
         - entity: kube-apiserver
@@ -320,9 +296,6 @@ cilium:
       egressFQDNs:
         - hosts:
             - api.github.com
-            - api.github.com.argocd.svc.cluster.local
-            - api.github.com.svc.cluster.local
-            - api.github.com.cluster.local
           port: "443"
       egressEndpoints:
         - namespace: observability

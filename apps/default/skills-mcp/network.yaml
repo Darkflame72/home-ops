@@ -12,7 +12,6 @@ cilium:
   egress:
     - hosts:
         - chatgpt.com
-        - chatgpt.com.default.svc.cluster.local
       port: "443"
   egressEndpoints:
     - namespace: default

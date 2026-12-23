@@ -10,13 +10,9 @@ cilium:
       egressFQDNs:
         - hosts:
             - id.darkflame.dev
-            - id.darkflame.dev.opencloud.svc.cluster.local
             - raw.githubusercontent.com
-            - raw.githubusercontent.com.opencloud.svc.cluster.local
             - update.opencloud.eu
-            - update.opencloud.eu.opencloud.svc.cluster.local
             - opencloud.eu
-            - opencloud.eu.opencloud.svc.cluster.local
           port: "443"
       egressEndpoints:
         - namespace: istio-egress

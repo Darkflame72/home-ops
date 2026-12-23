@@ -14,9 +14,6 @@ cilium:
       egressFQDNs:
         - hosts:
             - id.darkflame.dev
-            - id.darkflame.dev.default.svc.cluster.local
-            - id.darkflame.dev.svc.cluster.local
-            - id.darkflame.dev.cluster.local
           port: "443"
       egressEndpoints:
         - namespace: default
@@ -42,9 +39,6 @@ cilium:
         egress: true
       dnsNames:
         - bar.darkflame.dev
-        - bar.darkflame.dev.default.svc.cluster.local
-        - bar.darkflame.dev.svc.cluster.local
-        - bar.darkflame.dev.cluster.local
       egressEndpoints:
         - namespace: default
           selector:

@@ -14,17 +14,8 @@ cilium:
         egress: true
       dnsNames:
         - auth.darkflame.dev
-        - auth.darkflame.dev.default.svc.cluster.local
-        - auth.darkflame.dev.svc.cluster.local
-        - auth.darkflame.dev.cluster.local
         - nextcloud-postgres-rw.default.svc.cluster.local
-        - nextcloud-postgres-rw.default.svc.cluster.local.default.svc.cluster.local
-        - nextcloud-postgres-rw.default.svc.cluster.local.svc.cluster.local
-        - nextcloud-postgres-rw.default.svc.cluster.local.cluster.local
         - nextcloud-redis.default.svc.cluster.local
-        - nextcloud-redis.default.svc.cluster.local.default.svc.cluster.local
-        - nextcloud-redis.default.svc.cluster.local.svc.cluster.local
-        - nextcloud-redis.default.svc.cluster.local.cluster.local
       egressEndpoints:
         - namespace: default
           selector:
@@ -79,17 +70,8 @@ cilium:
         egress: true
       dnsNames:
         - auth.darkflame.dev
-        - auth.darkflame.dev.default.svc.cluster.local
-        - auth.darkflame.dev.svc.cluster.local
-        - auth.darkflame.dev.cluster.local
         - nextcloud-postgres-rw.default.svc.cluster.local
-        - nextcloud-postgres-rw.default.svc.cluster.local.default.svc.cluster.local
-        - nextcloud-postgres-rw.default.svc.cluster.local.svc.cluster.local
-        - nextcloud-postgres-rw.default.svc.cluster.local.cluster.local
         - nextcloud-redis.default.svc.cluster.local
-        - nextcloud-redis.default.svc.cluster.local.default.svc.cluster.local
-        - nextcloud-redis.default.svc.cluster.local.svc.cluster.local
-        - nextcloud-redis.default.svc.cluster.local.cluster.local
       egressEndpoints:
         - namespace: default
           selector:

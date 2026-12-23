@@ -11,11 +11,8 @@ cilium:
   egress:
     - hosts:
         - chatgpt.com
-        - chatgpt.com.security.svc.cluster.local
         - cdn.jsdelivr.net
-        - cdn.jsdelivr.net.security.svc.cluster.local
         - raw.githubusercontent.com
-        - raw.githubusercontent.com.security.svc.cluster.local
       port: "443"
   egressEndpoints:
     - namespace: security

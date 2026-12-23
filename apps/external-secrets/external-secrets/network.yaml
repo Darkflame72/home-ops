@@ -16,15 +16,9 @@ cilium:
       egressFQDNs:
         - hosts:
             - eu.infisical.com
-            - eu.infisical.com.external-secrets.svc.cluster.local
-            - eu.infisical.com.svc.cluster.local
-            - eu.infisical.com.cluster.local
           port: "443"
       dnsNames:
         - infisical.darkflame.dev
-        - infisical.darkflame.dev.external-secrets.svc.cluster.local
-        - infisical.darkflame.dev.svc.cluster.local
-        - infisical.darkflame.dev.cluster.local
       egressEndpoints:
         - namespace: network
           selector:

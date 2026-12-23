@@ -9,9 +9,6 @@ cilium:
   egress:
     - hosts:
         - mail.darkflame.dev
-        - mail.darkflame.dev.default.svc.cluster.local
-        - mail.darkflame.dev.svc.cluster.local
-        - mail.darkflame.dev.cluster.local
       port: "993"
   ingress:
     - name: internal-gateway

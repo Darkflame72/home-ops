@@ -14,17 +14,8 @@ cilium:
       egressFQDNs:
         - hosts:
             - storage.googleapis.com
-            - storage.googleapis.com.ate-system.svc.cluster.local
-            - storage.googleapis.com.svc.cluster.local
-            - storage.googleapis.com.cluster.local
             - ghcr.io
-            - ghcr.io.ate-system.svc.cluster.local
-            - ghcr.io.svc.cluster.local
-            - ghcr.io.cluster.local
             - pkg-containers.githubusercontent.com
-            - pkg-containers.githubusercontent.com.ate-system.svc.cluster.local
-            - pkg-containers.githubusercontent.com.svc.cluster.local
-            - pkg-containers.githubusercontent.com.cluster.local
           port: "443"
     - name: substrate-controller-to-api
       selector:

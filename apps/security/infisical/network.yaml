@@ -38,15 +38,8 @@ cilium:
         - portal.infisical.com
         - id.darkflame.dev
         - api.cloudflare.com
-        - api.cloudflare.com.security.svc.cluster.local
-        - api.cloudflare.com.svc.cluster.local
-        - api.cloudflare.com.cluster.local
         - api.openai.com
-        - api.openai.com.security.svc.cluster.local
-        - api.openai.com.svc.cluster.local
-        - api.openai.com.cluster.local
         - chatgpt.com
-        - chatgpt.com.security.svc.cluster.local
       port: "443"
   egressCIDRs:
     - cidrs:
