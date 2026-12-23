@@ -12,3 +12,7 @@ cilium:
           selector:
             app.kubernetes.io/name: istiod
           port: "15012"
+        - namespace: istio-egress
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
