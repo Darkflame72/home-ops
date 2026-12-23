@@ -10,6 +10,7 @@ resources:
   - ./redbot-docs.yaml
   - ./redbot-github.yaml
   - ./renovate-nodejs.yaml
+  - ./renovate-mcr.yaml
   - ./github-api.yaml
   - ./argocd-github-releases.yaml
   - ./redbot-twitch.yaml

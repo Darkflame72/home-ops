@@ -1,0 +1,40 @@
+---
+# Renovate queries Microsoft Container Registry for Playwright image tags.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: renovate-mcr
+  namespace: istio-egress
+spec:
+  hosts:
+    - mcr.microsoft.com
+  exportTo:
+    - renovate
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS
+  resolution: DNS
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-renovate-mcr
+  namespace: istio-egress
+spec:
+  targetRefs:
+    - group: networking.istio.io
+      kind: ServiceEntry
+      name: renovate-mcr
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/renovate/sa/default
+              - cluster.local/ns/renovate/sa/waypoint
+      to:
+        - operation:
+            ports:
+              - "443"
