@@ -42,12 +42,11 @@ endpoints:
     alerts: *alerts
 
   # These hostnames are dual-homed, so the sidecar's guarded DNS check can't
-  # select a route. Pi-hole directs LAN clients to the chosen gateway. Forgejo
-  # uses envoy-internal here to bypass Anubis; Pocket ID is mesh-routed to the
-  # external gateway by its shared ServiceEntry.
+  # select a route. The ServiceEntry routes these checks to envoy-internal.
+  # Forgejo probes its dedicated health endpoint directly, bypassing Anubis.
   - name: forgejo
     group: internal
-    url: https://git.darkflame.dev
+    url: https://git.darkflame.dev/api/healthz
     interval: 1m
     conditions:
       - "[STATUS] == 200"
