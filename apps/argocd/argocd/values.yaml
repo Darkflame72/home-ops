@@ -97,6 +97,7 @@ configs:
       issuer: https://id.darkflame.dev
       clientID: argocd-pocket-id
       clientSecret: $oidc.pocketid.clientSecret
+      cliClientID: argocd-cli-pocket-id
       enablePKCEAuthentication: true
       requestedScopes: ["openid", "profile", "email", "groups", "offline_access"]
       requestedIDTokenClaims: {"groups": {"essential": true}}

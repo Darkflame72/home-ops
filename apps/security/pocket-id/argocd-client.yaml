@@ -9,7 +9,6 @@ spec:
   clientID: argocd-pocket-id
   callbackUrls:
     - https://cd.darkflame.dev/auth/callback
-    - http://localhost:8085/auth/callback
   launchUrl: https://cd.darkflame.dev
   logo:
     logoUrl: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/argo-cd.svg
