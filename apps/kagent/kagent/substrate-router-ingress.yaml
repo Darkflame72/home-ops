@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: substrate-api-ambient-ingress
+  name: substrate-router-ambient-ingress
   namespace: kagent
 spec:
   podSelector:
@@ -10,16 +10,6 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: ate-system
-          podSelector:
-            matchLabels:
-              app: ate-api-server
-      ports:
-        - protocol: TCP
-          port: 15008
     - from:
         - namespaceSelector:
             matchLabels:
