@@ -6,4 +6,5 @@ resources:
   - ./external-secret.yaml
   - ./httproute.yaml
   - ./dnsendpoint.yaml
+  - ./tool-resource-rbac.yaml
   - ./sre-agent.yaml
