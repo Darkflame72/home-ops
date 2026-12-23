@@ -9,6 +9,11 @@ data:
     runtimeClassName: kata
     automountServiceAccountToken: false
     restartPolicy: Never
+    resources:
+      requests:
+        memory: 1536Mi
+      limits:
+        memory: 8Gi
     containers:
       - name: main
         image: catthehacker/ubuntu:act-latest
@@ -21,10 +26,8 @@ data:
         resources:
           requests:
             cpu: 250m
-            memory: 512Mi
           limits:
             cpu: "4"
-            memory: 1Gi
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -55,11 +58,9 @@ data:
           requests:
             cpu: 250m
             ate.dev/kvm: "1"
-            memory: 512Mi
           limits:
             cpu: "2"
             ate.dev/kvm: "1"
-            memory: 6Gi
     volumes:
       - name: docker-data
         emptyDir:
