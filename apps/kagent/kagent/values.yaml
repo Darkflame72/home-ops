@@ -57,6 +57,10 @@ kagent-tools:
       - --read-only
   rbac:
     readOnly: true
+    additionalRules:
+      - apiGroups: [""]
+        resources: ["nodes"]
+        verbs: ["get", "list", "watch"]
 
 oauth2-proxy:
   enabled: true
