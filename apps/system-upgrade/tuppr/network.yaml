@@ -5,7 +5,11 @@ cilium:
       defaultDeny:
         ingress: false
         egress: true
-      dnsEnabled: false
+      dnsProfile: both
+      egressFQDNs:
+        - hosts:
+            - factory.talos.dev
+          port: "443"
       egressEntities:
         - entity: kube-apiserver
           ports:
