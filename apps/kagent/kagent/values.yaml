@@ -1,4 +1,6 @@
 config:
+  logging:
+    level: debug
   sessions:
     automaticRecovery: true
   server:
