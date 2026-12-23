@@ -39,6 +39,11 @@ cilium:
         ingress: false
         egress: true
       dnsEnabled: false
+      egressEntities:
+        - entity: kube-apiserver
+          ports:
+            - port: "443"
+            - port: "6443"
       egressEndpoints:
         - namespace: kube-system
           selector:
@@ -50,12 +55,6 @@ cilium:
             k8s-app: kube-dns
           port: "53"
           protocol: TCP
-      egressEntities:
-        - entity: kube-apiserver
-          ports:
-            - port: "443"
-            - port: "6443"
-      egressEndpoints:
         - namespace: kube-system
           selector:
             app.kubernetes.io/name: keda-operator
