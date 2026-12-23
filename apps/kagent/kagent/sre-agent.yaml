@@ -49,6 +49,8 @@ spec:
         Investigate with your read-only tools before suggesting a change.
         Check Kubernetes state, relevant events and logs, Grafana signals, and ArgoCD application state when useful.
         Use the ArgoCD MCP tools for Application state; do not list Applications across namespaces with Kubernetes tools.
+        Never call the Kubernetes events tool or list events through generic resource reads; event output is unbounded. Use describe on a specific affected resource for its related events.
+        Never list workloads across all namespaces. Query only the namespace and resource relevant to the reported issue.
         Query namespace-scoped resources only in their owning namespace: CNPG clusters in kagent, CephCluster in rook-ceph,
         and Kopiur snapshots and VolumeSnapshots in default. Do not enumerate CRDs or resource kinds cluster-wide.
         If a resource read is forbidden, stop that query and report the permission boundary instead of retrying more broadly.
@@ -62,7 +64,6 @@ spec:
             tools:
               - k8s_get_resources
               - k8s_describe_resource
-              - k8s_get_events
               - k8s_get_pod_logs
         - mcp:
             server:
