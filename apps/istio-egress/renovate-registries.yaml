@@ -11,7 +11,7 @@ spec:
     - hub.docker.com
     - registry-1.docker.io
     - auth.docker.io
-    - '*.data.mcr.microsoft.com'
+    - southeastasia.data.mcr.microsoft.com
   exportTo:
     - renovate
   location: MESH_EXTERNAL
