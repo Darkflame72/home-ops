@@ -119,8 +119,9 @@ metadata:
     # git.darkflame.dev is also public (external route via anubis), so the
     # guarded DNS check inherited from envoy-internal would always fail, and
     # the sidecar can't opt a single route out of guarded mode (it only checks
-    # key presence). A static HTTP endpoint that resolves via pihole to probe
-    # this route is defined in apps/observability/gatus/config/config.yaml.
+    # key presence). The static Forgejo health check is defined in
+    # apps/observability/gatus/config/config.yaml and reaches this route through
+    # the gatus-internal-checks ServiceEntry.
     gatus.home-operations.com/enabled: "false"
 spec:
   hostnames:
