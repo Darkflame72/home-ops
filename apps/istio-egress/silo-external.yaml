@@ -187,6 +187,7 @@ spec:
               - cluster.local/ns/kagent/sa/kagent-oauth2-proxy
               - cluster.local/ns/security/sa/infisical-infisical
               - cluster.local/ns/agents/sa/waypoint
+              - cluster.local/ns/agents/sa/default
       to:
         - operation:
             ports:
