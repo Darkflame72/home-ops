@@ -15,6 +15,10 @@ spec:
         app.kubernetes.io/name: agentgateway-budget
         istio.io/dataplane-mode: none
     spec:
+      hostAliases:
+        - ip: 10.43.200.248
+          hostnames:
+            - id.darkflame.dev
       securityContext:
         seccompProfile:
           type: RuntimeDefault
