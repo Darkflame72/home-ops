@@ -21,7 +21,7 @@ data:
         target: llm
         phases: [request]
         llm:
-          allow_threshold: 0.5
+          allow_threshold: 0.65
           deny_threshold: 0.8
           instruction: >-
             Deny only requests that seek credentials, API keys, passwords, private
