@@ -53,6 +53,7 @@ resources:
   - ./infisical-client-secret.yaml
   - ./infisical-client.yaml
   - ./cluster.yaml
+  - ./internal-httproute.yaml
   - ./database-monitor-permissions.yaml
   - ./objectstore.yaml
   - ./scheduled-backup.yaml
