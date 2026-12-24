@@ -19,7 +19,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: ghcr.io/darkflame72/agentgateway-budget:main@sha256:2495ada5470b7768bbd6eb35cb98398e3cf5f73a04147168a96eb543d6571acf
+          image: ghcr.io/darkflame72/agentgateway-budget:main@sha256:869b840090a50515da7e67d72f765c8bc8c5eaf1d4af0f01fa6daeb293dc19bd
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
