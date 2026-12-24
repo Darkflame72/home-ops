@@ -17,3 +17,9 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
+    - toFQDNs:
+        - matchName: id.darkflame.dev
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
