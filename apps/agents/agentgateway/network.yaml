@@ -13,6 +13,7 @@ cilium:
         - pi.dev
         - api.mistral.ai
         - budget-otel-collector.observability.svc.cluster.local
+        - agentgateway-budget.agents.svc.cluster.local
       egressEntities:
         - entity: kube-apiserver
       egressEndpoints:
@@ -28,6 +29,14 @@ cilium:
           selector:
             app.kubernetes.io/name: agentgateway-proxy
           port: "80"
+        - namespace: agents
+          selector:
+            app.kubernetes.io/name: agentgateway-budget
+          port: "8080"
+        - namespace: agents
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
         - namespace: agents
           selector:
             app.kubernetes.io/name: agentgateway-guardrails

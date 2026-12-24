@@ -11,6 +11,7 @@ resources:
   - ./external-secret.yaml
   - ./tracing.yaml
   - ./otel-budget.yaml
+  - ./budget-otel-backend.yaml
   - ./claude.yaml
   - ./codex.yaml
   - ./openai.yaml

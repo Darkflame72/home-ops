@@ -1,9 +1,9 @@
 ---
-# Allow the budget-only collector to post its OTLP export to the app's HTTP endpoint.
+# Permit the budget collector during migration and Agentgateway's direct OTLP export.
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
-  name: allow-budget-otel-collector
+  name: allow-budget-otel-exporters
   namespace: agents
 spec:
   selector:
@@ -15,6 +15,7 @@ spec:
         - source:
             principals:
               - cluster.local/ns/observability/sa/budget-otel-collector
+              - cluster.local/ns/agents/sa/agentgateway-proxy
       to:
         - operation:
             ports: ["8080"]

@@ -1,0 +1,17 @@
+---
+# Direct OTLP/HTTP protobuf export to the budget app. The backend injects the
+# service token from the existing ExternalSecret instead of exposing it in policy.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: budget-otel-ingest
+  namespace: agents
+spec:
+  static:
+    host: agentgateway-budget.agents.svc.cluster.local
+    port: 8080
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-budget
+        key: GATEWAY_SERVICE_TOKEN
