@@ -1,0 +1,30 @@
+---
+# Send one privacy-minimized, unsampled GenAI access log per LLM request to
+# the budget-only collector. This is separate from the sampled trace pipeline.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: budget-usage-logs
+  namespace: agents
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway-proxy
+  frontend:
+    accessLog:
+      filter: 'llm.provider != null && llm.provider != ""'
+      attributes:
+        remove:
+          - gen_ai.prompt
+          - gen_ai.completion
+          - http.request.body
+          - http.response.body
+      otlp:
+        backendRef:
+          group: ""
+          kind: Service
+          name: budget-otel-collector
+          namespace: observability
+          port: 4317
+        protocol: GRPC

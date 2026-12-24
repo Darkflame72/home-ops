@@ -8,4 +8,5 @@ resources:
   - ./external-secret.yaml
   - ./httproute.yaml
   - ./control-plane-collector.yaml
+  - ./budget-collector.yaml
   - ./daemon-collector-authorizationpolicy.yaml

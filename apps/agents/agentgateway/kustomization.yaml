@@ -10,6 +10,7 @@ resources:
   - ./llm.yaml
   - ./external-secret.yaml
   - ./tracing.yaml
+  - ./otel-budget.yaml
   - ./claude.yaml
   - ./codex.yaml
   - ./openai.yaml
