@@ -12,6 +12,7 @@ cilium:
         - chatgpt.com
         - pi.dev
         - api.mistral.ai
+        - budget-otel-collector.observability.svc.cluster.local
       egressEntities:
         - entity: kube-apiserver
       egressEndpoints:
