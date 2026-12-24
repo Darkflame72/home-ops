@@ -146,7 +146,7 @@ spec:
       protocol: TLS
   resolution: DNS
   endpoints:
-    - address: envoy-internal-mesh.network.svc.cluster.local
+    - address: envoy-external-mesh.network.svc.cluster.local
       ports:
         tls: 10443
 ---
