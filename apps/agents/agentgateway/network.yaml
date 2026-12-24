@@ -31,6 +31,10 @@ cilium:
           selector:
             app.kubernetes.io/name: agentgateway-guardrails
           port: "9000"
+        - namespace: istio-egress
+          selector:
+            gateway.networking.k8s.io/gateway-name: waypoint
+          port: "15008"
         - namespace: observability
           selector:
             app.kubernetes.io/instance: observability.opentelemetry-kube-stack-daemon
