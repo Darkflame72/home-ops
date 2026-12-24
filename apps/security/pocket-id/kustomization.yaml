@@ -49,6 +49,7 @@ resources:
   - ./immich-friends-group.yaml
   - ./immich-client-secret.yaml
   - ./immich-client.yaml
+  - ./home-assistant-client.yaml
   - ./infisical-client-secret.yaml
   - ./infisical-client.yaml
   - ./cluster.yaml

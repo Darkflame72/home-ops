@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://k8s-versioned-schemas.pages.dev/pocket-id-operator/1.1.0/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: home-assistant
+  namespace: security
+spec:
+  name: Home Assistant
+  clientID: home-assistant-pocket-id
+  callbackUrls:
+    - http://homeassistant.local:8123/auth/oidc/callback
+  launchUrl: http://homeassistant.local:8123
+  isPublic: true
+  deviceCodeEnabled: false
+  pkceEnabled: true
+  accessTokenDurationMinutes: 5
+  refreshTokenDurationMinutes: 43200
+  tokenSigningAlg: RS256
