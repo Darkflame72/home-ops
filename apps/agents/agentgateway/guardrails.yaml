@@ -61,7 +61,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: llm-extproc
-          image: ghcr.io/darkflame72/agentgateway-guardrails:235bbf7d48f65f0e468d03e531503ede8b60ef632
+          image: ghcr.io/darkflame72/agentgateway-guardrails:sha-235bbf7
           imagePullPolicy: IfNotPresent
           args: ["--config", "/app/policies.yaml"]
           env:
