@@ -17,10 +17,8 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: network
-            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+    - toCIDR:
+        - 10.0.60.13/32
       toPorts:
         - ports:
             - port: "443"

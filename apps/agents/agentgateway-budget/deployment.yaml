@@ -16,7 +16,7 @@ spec:
         istio.io/dataplane-mode: none
     spec:
       hostAliases:
-        - ip: 10.43.200.248
+        - ip: 10.0.60.13
           hostnames:
             - id.darkflame.dev
       securityContext:
