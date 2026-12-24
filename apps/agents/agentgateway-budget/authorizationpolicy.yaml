@@ -1,0 +1,20 @@
+---
+# Allow the budget-only collector to post its OTLP export to the app's HTTP endpoint.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-budget-otel-collector
+  namespace: agents
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: agentgateway-budget
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/observability/sa/budget-otel-collector
+      to:
+        - operation:
+            ports: ["8080"]

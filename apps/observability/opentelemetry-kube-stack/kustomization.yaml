@@ -9,4 +9,5 @@ resources:
   - ./httproute.yaml
   - ./control-plane-collector.yaml
   - ./budget-collector.yaml
+  - ./budget-collector-authorizationpolicy.yaml
   - ./daemon-collector-authorizationpolicy.yaml

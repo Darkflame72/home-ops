@@ -10,3 +10,4 @@ resources:
   - ./service.yaml
   - ./httproute.yaml
   - ./network-policy.yaml
+  - ./authorizationpolicy.yaml
