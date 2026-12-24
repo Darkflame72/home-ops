@@ -67,6 +67,7 @@ spec:
       otlp_http/budget:
         endpoint: http://agentgateway-budget.agents.svc.cluster.local:8080/otlp
         encoding: json
+        compression: none
         headers:
           Authorization: "Bearer ${env:GATEWAY_SERVICE_TOKEN}"
         timeout: 15s
