@@ -1,38 +1,5 @@
 cilium:
   additionalPolicies:
-    - name: budget-otel-collector-ingress
-      selector:
-        app.kubernetes.io/name: budget-otel-collector
-      defaultDeny:
-        ingress: true
-        egress: true
-      dnsProfile: names
-      dnsNames:
-        - agentgateway-budget.agents.svc.cluster.local
-      egressEndpoints:
-        - namespace: agents
-          selector:
-            io.cilium.k8s.policy.serviceaccount: waypoint
-          port: "15008"
-      ingressEntities:
-        - entity: host
-          ports:
-            - port: "13133"
-            - port: "4317"
-      ingressEndpoints:
-        - port: "15008"
-          sources:
-            - namespace: agents
-              selector:
-                io.cilium.k8s.policy.serviceaccount: agentgateway-proxy
-        - port: "4317"
-          sources:
-            - namespace: agents
-              selector:
-                io.cilium.k8s.policy.serviceaccount: waypoint
-            - namespace: agents
-              selector:
-                io.cilium.k8s.policy.serviceaccount: agentgateway-proxy
     - name: otel-gateway-collector-ingress
       selector:
         app.kubernetes.io/name: opentelemetry-kube-stack-gateway-collector
