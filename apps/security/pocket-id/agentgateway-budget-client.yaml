@@ -11,6 +11,8 @@ spec:
   callbackUrls:
     - https://budget.darkflame.dev/auth/callback
   launchUrl: https://budget.darkflame.dev
+  claimMappingPolicyRef:
+    name: agentgateway-budget-claims
   isPublic: false
   deviceCodeEnabled: false
   pkceEnabled: true

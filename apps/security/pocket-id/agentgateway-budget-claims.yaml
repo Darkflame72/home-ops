@@ -1,0 +1,19 @@
+---
+# The budget app consumes this verified ID-token groups claim to assign admins.
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDClaimMappingPolicy
+metadata:
+  name: agentgateway-budget-claims
+  namespace: security
+spec:
+  name: Agentgateway Budget Claims
+  inheritBuiltIn: true
+  claimMappings:
+    - claimName: groups
+      sourceType: user_field
+      sourceValue: groups
+      scopes:
+        - profile
+      idToken: true
+      accessToken: true
+      userInfo: true

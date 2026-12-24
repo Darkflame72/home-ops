@@ -57,6 +57,7 @@ resources:
   - ./cluster.yaml
   - ./internal-httproute.yaml
   - ./agentgateway-budget-client-secret.yaml
+  - ./agentgateway-budget-claims.yaml
   - ./agentgateway-budget-client.yaml
   - ./budget-admins-group.yaml
   - ./database-monitor-permissions.yaml
