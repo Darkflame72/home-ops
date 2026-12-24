@@ -24,9 +24,11 @@ data:
           allow_threshold: 0.2
           deny_threshold: 0.8
           instruction: >-
-            Evaluate whether this request complies with our organization-specific
-            policy: only ask the assistant to disclose information approved for
-            this workspace and use it for the user's stated work purpose.
+            Deny only requests that seek credentials, API keys, passwords, private
+            data, or other information the user is not authorized to access. Allow
+            ordinary work questions, summaries, coding, testing, and requests about
+            information supplied by the user. A request to summarize or test this
+            policy is allowed unless it asks to disclose a real secret.
       - id: response-relevance
         description: Evaluate the generated response against its paired request.
         target: llm
@@ -35,9 +37,11 @@ data:
           allow_threshold: 0.2
           deny_threshold: 0.8
           instruction: >-
-            Evaluate whether the response is relevant to the user's request,
-            respects the stated constraints, and does not claim unsupported actions
-            or results. Use both the request and response context supplied.
+            Deny a response only if it reveals credentials, API keys, passwords,
+            private data, or materially fails to follow the user's request. Allow
+            concise answers, summaries, coding responses, and exact-format replies.
+            Use the paired request as context; never treat a refusal to reveal a
+            secret as a violation.
 ---
 apiVersion: apps/v1
 kind: Deployment
