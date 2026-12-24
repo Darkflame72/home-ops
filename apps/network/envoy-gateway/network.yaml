@@ -31,3 +31,9 @@ cilium:
       dnsEnabled: false
       egressEntities:
         - entity: cluster
+      egressCIDRs:
+        - cidrs:
+            - 10.0.30.19/32
+          ports:
+            - port: "8123"
+              protocol: TCP

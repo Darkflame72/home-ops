@@ -1,0 +1,31 @@
+# Service and EndpointSlice for the Home Assistant instance on the LAN.
+apiVersion: v1
+kind: Service
+metadata:
+  name: home-assistant-upstream
+  namespace: security
+spec:
+  ports:
+    - name: http
+      port: 8123
+      protocol: TCP
+      targetPort: 8123
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: home-assistant-upstream
+  namespace: security
+  labels:
+    kubernetes.io/service-name: home-assistant-upstream
+    endpointslice.kubernetes.io/managed-by: home-ops
+addressType: IPv4
+ports:
+  - name: http
+    protocol: TCP
+    port: 8123
+endpoints:
+  - addresses:
+      - 10.0.30.19
+    conditions:
+      ready: true

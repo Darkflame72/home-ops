@@ -8,8 +8,8 @@ spec:
   name: Home Assistant
   clientID: home-assistant-pocket-id
   callbackUrls:
-    - http://homeassistant.local:8123/auth/oidc/callback
-  launchUrl: http://homeassistant.local:8123
+    - https://ha.darkflame.dev/auth/oidc/callback
+  launchUrl: https://ha.darkflame.dev
   isPublic: true
   deviceCodeEnabled: false
   pkceEnabled: true

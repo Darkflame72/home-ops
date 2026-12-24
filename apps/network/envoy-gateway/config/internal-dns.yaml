@@ -11,3 +11,7 @@ spec:
       recordType: A
       targets:
         - 10.0.60.12
+    - dnsName: ha.darkflame.dev
+      recordType: A
+      targets:
+        - 10.0.60.12
