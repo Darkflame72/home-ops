@@ -22,8 +22,6 @@ spec:
           - http.response.body
       otlp:
         backendRef:
-          group: ""
-          kind: Service
           name: budget-otel-collector
           namespace: observability
           port: 4317
