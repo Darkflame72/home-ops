@@ -161,9 +161,6 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: codex-chatgpt
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: llm-internal
   traffic:
     extProc:
       backendRef:
