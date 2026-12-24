@@ -54,6 +54,8 @@ resources:
   - ./infisical-client.yaml
   - ./cluster.yaml
   - ./internal-httproute.yaml
+  - ./agentgateway-budget-client-secret.yaml
+  - ./agentgateway-budget-client.yaml
   - ./database-monitor-permissions.yaml
   - ./objectstore.yaml
   - ./scheduled-backup.yaml
