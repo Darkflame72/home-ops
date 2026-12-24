@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: agentgateway-budget-postgres
+  namespace: agents
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6
+  primaryUpdateStrategy: unsupervised
+  inheritedMetadata:
+    labels:
+      istio.io/dataplane-mode: none
+  storage:
+    size: 10Gi
+    storageClass: openebs-hostpath
+  bootstrap:
+    initdb:
+      database: budget
+      owner: budget
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 75m
+    limits:
+      memory: 1Gi

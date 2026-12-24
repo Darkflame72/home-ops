@@ -1,0 +1,19 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-budget-database-egress
+  namespace: agents
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: agentgateway-budget
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: agents
+            k8s:cnpg.io/cluster: agentgateway-budget-postgres
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
