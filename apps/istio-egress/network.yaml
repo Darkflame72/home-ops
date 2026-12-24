@@ -43,6 +43,12 @@ cilium:
           selector:
             gateway.networking.k8s.io/gateway-name: envoy-internal
           port: "10443"
+      egressCIDRs:
+        - cidrs:
+            - 10.0.30.19/32
+          ports:
+            - port: "8123"
+              protocol: TCP
       egressFQDNs:
         - hosts:
             - discord.com
