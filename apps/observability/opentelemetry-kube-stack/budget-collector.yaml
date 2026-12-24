@@ -63,11 +63,8 @@ spec:
         check_interval: 1s
         limit_percentage: 75
         spike_limit_percentage: 15
-      batch:
-        timeout: 1s
-        send_batch_size: 128
     exporters:
-      otlphttp/budget:
+      otlp_http/budget:
         endpoint: http://agentgateway-budget.agents.svc.cluster.local:8080/otlp
         encoding: json
         headers:
@@ -89,5 +86,5 @@ spec:
       pipelines:
         logs/budget:
           receivers: [otlp]
-          processors: [memory_limiter, batch]
-          exporters: [otlphttp/budget]
+          processors: [memory_limiter]
+          exporters: [otlp_http/budget]
