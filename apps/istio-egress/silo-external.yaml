@@ -138,6 +138,7 @@ spec:
     - opencloud
     - kagent
     - security
+    - agents
   location: MESH_EXTERNAL
   ports:
     - number: 443
@@ -185,6 +186,7 @@ spec:
               - cluster.local/ns/opencloud/sa/opencloud
               - cluster.local/ns/kagent/sa/kagent-oauth2-proxy
               - cluster.local/ns/security/sa/infisical-infisical
+              - cluster.local/ns/agents/sa/waypoint
       to:
         - operation:
             ports:

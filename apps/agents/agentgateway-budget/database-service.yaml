@@ -1,0 +1,10 @@
+---
+# Keep database connections on L4; the namespace waypoint must not inspect
+# PostgreSQL's TLS stream.
+apiVersion: v1
+kind: Service
+metadata:
+  name: agentgateway-budget-postgres-rw
+  namespace: agents
+  labels:
+    istio.io/use-waypoint: none
