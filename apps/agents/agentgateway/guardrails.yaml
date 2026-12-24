@@ -1,0 +1,162 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentgateway-guardrails
+  namespace: agents
+data:
+  policies.yaml: |
+    version: 1
+    model:
+      provider: openai_decisions
+      endpoint: https://api.openai.com/v1/decisions
+      model: gpt-6-luna
+      api_key_env: OPENAI_API_KEY
+      timeout_seconds: 8
+    limits:
+      max_body_bytes: 2097152
+    policies:
+      - id: organization-request-policy
+        description: Apply organization-specific rules to user requests.
+        target: llm
+        phases: [request]
+        llm:
+          allow_threshold: 0.2
+          deny_threshold: 0.8
+          instruction: >-
+            Evaluate whether this request complies with our organization-specific
+            policy: only ask the assistant to disclose information approved for
+            this workspace and use it for the user's stated work purpose.
+      - id: response-relevance
+        description: Evaluate the generated response against its paired request.
+        target: llm
+        phases: [response]
+        llm:
+          allow_threshold: 0.2
+          deny_threshold: 0.8
+          instruction: >-
+            Evaluate whether the response is relevant to the user's request,
+            respects the stated constraints, and does not claim unsupported actions
+            or results. Use both the request and response context supplied.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agentgateway-guardrails
+  namespace: agents
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: agentgateway-guardrails
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: agentgateway-guardrails
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: llm-extproc
+          image: ghcr.io/darkflame72/agentgateway-guardrails:235bbf7d48f65f0e468d03e531503ede8b60ef632
+          imagePullPolicy: IfNotPresent
+          args: ["--config", "/app/policies.yaml"]
+          env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: agentgateway-guardrails-openai
+                  key: OPENAI_API_KEY
+          ports:
+            - name: extproc
+              containerPort: 9000
+              protocol: TCP
+            - name: health
+              containerPort: 9001
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: policies
+              mountPath: /app/policies.yaml
+              subPath: policies.yaml
+              readOnly: true
+      volumes:
+        - name: policies
+          configMap:
+            name: agentgateway-guardrails
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agentgateway-guardrails
+  namespace: agents
+spec:
+  selector:
+    app.kubernetes.io/name: agentgateway-guardrails
+  ports:
+    - name: extproc
+      port: 9000
+      targetPort: extproc
+      protocol: TCP
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: agentgateway-guardrails-openai
+  namespace: agents
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: infisical-onprem
+  target:
+    name: agentgateway-guardrails-openai
+  data:
+    - secretKey: OPENAI_API_KEY
+      remoteRef:
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None
+        key: /agentgateway/OPENAI_API_KEY
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: agentgateway-llm-guardrails
+  namespace: agents
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: llm
+  traffic:
+    extProc:
+      backendRef:
+        name: agentgateway-guardrails
+        port: 9000
+      failureMode: FailClosed
+      processingOptions:
+        requestBodyMode: Buffered
+        responseBodyMode: Buffered
+        requestHeaderMode: Skip
+        responseHeaderMode: Skip

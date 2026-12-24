@@ -27,6 +27,10 @@ cilium:
           selector:
             app.kubernetes.io/name: agentgateway-proxy
           port: "80"
+        - namespace: agents
+          selector:
+            app.kubernetes.io/name: agentgateway-guardrails
+          port: "9000"
         - namespace: observability
           selector:
             app.kubernetes.io/instance: observability.opentelemetry-kube-stack-daemon
@@ -98,6 +102,23 @@ cilium:
           selector:
             app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
           port: "15008"
+    - name: agentgateway-guardrails
+      selector:
+        app.kubernetes.io/name: agentgateway-guardrails
+      defaultDeny:
+        ingress: true
+        egress: true
+      dnsEnabled: false
+      ingressEndpoints:
+        - namespace: agents
+          selector:
+            app.kubernetes.io/instance: agentgateway-proxy
+            app.kubernetes.io/name: agentgateway-proxy
+          port: "9000"
+      egressFQDNs:
+        - hosts:
+            - api.openai.com
+          port: "443"
     - name: agentgateway-controller-idp-egress
       selector:
         app.kubernetes.io/instance: agentgateway
