@@ -149,6 +149,21 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: llm
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: llm-openai
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: llm-mistral
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: claude
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: codex-chatgpt
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: llm-internal
   traffic:
     extProc:
       backendRef:
