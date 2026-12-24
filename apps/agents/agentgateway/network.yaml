@@ -108,7 +108,7 @@ cilium:
       defaultDeny:
         ingress: true
         egress: true
-      dnsEnabled: false
+      dnsEnabled: true
       ingressEndpoints:
         - namespace: agents
           selector:
