@@ -44,6 +44,10 @@ cilium:
           selector:
             app.kubernetes.io/name: budget-otel-collector
           port: "15008"
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: budget-otel-collector
+          port: "4317"
         - namespace: istio-system
           selector:
             app: istiod
