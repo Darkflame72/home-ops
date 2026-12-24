@@ -19,7 +19,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: ghcr.io/darkflame72/agentgateway-budget:main@sha256:6c3562f468047437dc851c96daa8c64f174e32cf66dc8c747bc2d4ce0259084c
+          image: ghcr.io/darkflame72/agentgateway-budget:main@sha256:c7be54d08423563a96866dc425fa3bab315182df835a0406ba416c5d5ae11b3b
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -38,6 +38,8 @@ spec:
               value: https://id.darkflame.dev
             - name: OIDC_CLIENT_ID
               value: agentgateway-budget
+            - name: OIDC_ADMIN_GROUP
+              value: budget-admins
             - name: OIDC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:

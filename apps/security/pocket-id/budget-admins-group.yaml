@@ -1,0 +1,12 @@
+---
+# Membership is managed in Pocket ID so an existing administrator can add
+# the intended budget administrators without granting broad bootstrap access.
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: budget-admins
+  namespace: security
+spec:
+  name: budget-admins
+  friendlyName: Agentgateway Budget Admins
+  notes: Administrator role for the Agentgateway Budget portal.
