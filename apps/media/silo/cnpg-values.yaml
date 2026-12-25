@@ -13,9 +13,6 @@ cluster:
       - name: pgvector
         image:
           reference: ghcr.io/cloudnative-pg/pgvector:0.8.1-202512091243-18-trixie
-    resources:
-      limits:
-        memory: 4Gi
     storage:
       size: 25Gi
     bootstrap:

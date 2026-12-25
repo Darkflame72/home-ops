@@ -5,12 +5,6 @@ cluster:
     affinity:
       podAntiAffinityType: required
       topologyKey: kubernetes.io/hostname
-    resources:
-      requests:
-        cpu: 75m
-        memory: 192Mi
-      limits:
-        memory: 4Gi
     storage:
       size: 25Gi
     bootstrap:

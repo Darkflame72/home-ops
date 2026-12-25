@@ -13,11 +13,5 @@ cluster:
         shared_buffers: 512MB
         pg_stat_statements.max: '10000'
         pg_stat_statements.track: all
-    resources:
-      requests:
-        memory: 768Mi
-        cpu: 100m
-      limits:
-        memory: 4Gi
 backup:
   destinationPath: s3://cnpg/forgejo-postgres

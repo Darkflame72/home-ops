@@ -17,8 +17,5 @@ cluster:
         max_connections: '100'
         pg_stat_statements.max: '10000'
         pg_stat_statements.track: all
-    resources:
-      limits:
-        memory: 2Gi
 backup:
   destinationPath: s3://cnpg/kagent-postgres

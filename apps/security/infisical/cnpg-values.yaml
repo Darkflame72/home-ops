@@ -17,12 +17,6 @@ cluster:
         shared_buffers: 256MB
         pg_stat_statements.max: '10000'
         pg_stat_statements.track: all
-    resources:
-      requests:
-        memory: 512Mi
-        cpu: 100m
-      limits:
-        memory: 4Gi
 backup:
   destinationPath: s3://cnpg/infisical-postgres
   secretName: infisical-runtime

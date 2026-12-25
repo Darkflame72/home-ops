@@ -13,11 +13,5 @@ cluster:
         shared_buffers: 128MB
         pg_stat_statements.max: '10000'
         pg_stat_statements.track: all
-    resources:
-      requests:
-        memory: 384Mi
-        cpu: 75m
-      limits:
-        memory: 4Gi
 backup:
   destinationPath: s3://cnpg/nextcloud-postgres

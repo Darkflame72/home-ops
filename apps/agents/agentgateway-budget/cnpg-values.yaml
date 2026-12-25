@@ -8,8 +8,5 @@ cluster:
       initdb:
         database: budget
         owner: budget
-    resources:
-      limits:
-        memory: 1Gi
 backup:
   destinationPath: s3://cnpg/agentgateway-budget-postgres
