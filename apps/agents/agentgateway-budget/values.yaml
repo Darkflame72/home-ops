@@ -13,33 +13,47 @@ controllers:
           - name: ratelimit
             containerPort: 8081
         env:
-          PG_PASSWORD:
+          # Keep PG_PASSWORD first: Kubernetes expands $(VAR) only from earlier
+          # entries in the container's env list when it starts the pod.
+          - name: PG_PASSWORD
             valueFrom:
               secretKeyRef:
                 name: agentgateway-budget-postgres-app
                 key: password
-          DATABASE_URL: postgres://budget:$(PG_PASSWORD)@agentgateway-budget-postgres-rw:5432/budget
-          OIDC_ISSUER: https://id.darkflame.dev
-          OIDC_CLIENT_ID: agentgateway-budget
-          OIDC_ADMIN_GROUP: budget-admins
-          OIDC_CLIENT_SECRET:
+          - name: DATABASE_URL
+            value: postgres://budget:$(PG_PASSWORD)@agentgateway-budget-postgres-rw:5432/budget
+          - name: OIDC_ISSUER
+            value: https://id.darkflame.dev
+          - name: OIDC_CLIENT_ID
+            value: agentgateway-budget
+          - name: OIDC_ADMIN_GROUP
+            value: budget-admins
+          - name: OIDC_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
                 name: agentgateway-budget
                 key: OIDC_CLIENT_SECRET
-          OIDC_REDIRECT_URL: https://budget.darkflame.dev/auth/callback
-          GATEWAY_SERVICE_TOKEN:
+          - name: OIDC_REDIRECT_URL
+            value: https://budget.darkflame.dev/auth/callback
+          - name: GATEWAY_SERVICE_TOKEN
             valueFrom:
               secretKeyRef:
                 name: agentgateway-budget
                 key: GATEWAY_SERVICE_TOKEN
-          RUST_LOG: warn
-          LISTEN_ADDR: 0.0.0.0:8080
-          RATELIMIT_ADDR: 0.0.0.0:8081
-          RATELIMIT_DOMAIN: agentgateway-budget
-          COOKIE_SECURE: "true"
-          BUDGET_CURRENCY: USD
-          BUDGET_TIMEZONE: America/Los_Angeles
+          - name: RUST_LOG
+            value: warn
+          - name: LISTEN_ADDR
+            value: 0.0.0.0:8080
+          - name: RATELIMIT_ADDR
+            value: 0.0.0.0:8081
+          - name: RATELIMIT_DOMAIN
+            value: agentgateway-budget
+          - name: COOKIE_SECURE
+            value: "true"
+          - name: BUDGET_CURRENCY
+            value: USD
+          - name: BUDGET_TIMEZONE
+            value: America/Los_Angeles
         resources:
           requests:
             cpu: 25m
