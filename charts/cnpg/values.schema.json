@@ -14,7 +14,6 @@
     },
     "backup": {
       "type": "object",
-      "required": ["destinationPath"],
       "properties": {
         "destinationPath": { "type": "string", "minLength": 1 },
         "endpointURL": { "type": "string", "format": "uri" },

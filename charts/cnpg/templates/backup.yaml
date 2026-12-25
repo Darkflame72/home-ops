@@ -1,4 +1,4 @@
-{{- if not .Values.backup.destinationPath }}{{ fail "backup.destinationPath is required" }}{{- end }}
+{{- $destinationPath := .Values.backup.destinationPath | default (printf "s3://cnpg/%s" .Values.cluster.name) }}
 {{- $endpointURL := .Values.backup.endpointURL | default "http://10.0.60.15:30188" }}
 {{- $secretName := .Values.backup.secretName | default "cnpg-backup-secret" }}
 {{- $compression := .Values.backup.compression | default "gzip" }}
@@ -11,7 +11,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   configuration:
-    destinationPath: {{ .Values.backup.destinationPath | quote }}
+    destinationPath: {{ $destinationPath | quote }}
     endpointURL: {{ $endpointURL | quote }}
     s3Credentials:
       accessKeyId:

@@ -3,5 +3,4 @@ cluster:
   name: ""
   spec: {}
 
-backup:
-  destinationPath: "" # e.g. s3://cnpg/my-database
+backup: {}

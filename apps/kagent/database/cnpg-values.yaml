@@ -12,5 +12,4 @@ cluster:
     postgresql:
       parameters:
         max_connections: '100'
-backup:
-  destinationPath: s3://cnpg/kagent-postgres
+backup: {}

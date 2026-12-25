@@ -8,5 +8,4 @@ cluster:
         owner: skills
     storage:
       size: 10Gi
-backup:
-  destinationPath: s3://cnpg/skills-postgres
+backup: {}

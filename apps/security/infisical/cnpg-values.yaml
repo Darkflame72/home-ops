@@ -12,5 +12,4 @@ cluster:
         max_connections: '200'
         shared_buffers: 256MB
 backup:
-  destinationPath: s3://cnpg/infisical-postgres
   secretName: infisical-runtime

@@ -7,5 +7,4 @@ cluster:
       parameters:
         max_connections: '300'
         shared_buffers: 128MB
-backup:
-  destinationPath: s3://cnpg/vaultwarden-postgres
+backup: {}

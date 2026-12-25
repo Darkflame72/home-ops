@@ -8,5 +8,4 @@ cluster:
       initdb:
         database: budget
         owner: budget
-backup:
-  destinationPath: s3://cnpg/agentgateway-budget-postgres
+backup: {}

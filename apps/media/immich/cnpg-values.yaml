@@ -17,5 +17,4 @@ cluster:
         secretKeyRef:
           name: cnpg-backup-secret
           key: REGION
-backup:
-  destinationPath: s3://cnpg/immich-pg18
+backup: {}

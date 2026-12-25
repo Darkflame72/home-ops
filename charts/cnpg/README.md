@@ -25,16 +25,15 @@ cluster:
   spec:
     storage:
       size: 20Gi
-backup:
-  destinationPath: s3://cnpg/nextcloud-postgres
 ```
 
 The chart defaults to PostgreSQL 18.6, three instances, 20Gi `openebs-hostpath`
 storage, required pod anti-affinity across hostnames, the Barman Cloud plugin,
 the `otel_monitor` role, OTel-required `pg_stat_statements` parameters, shared
 backup/monitoring settings, and 75m CPU / 256Mi memory requests.
-Per-app values only need to specify the cluster name, S3 destination, and any
-cluster-specific overrides.
+Per-app values only need to specify the cluster name and any cluster-specific
+overrides. The S3 destination defaults to `s3://cnpg/<cluster-name>`; set
+`backup.destinationPath` only when a different destination is needed.
 `cluster.spec` is passed through for those overrides, while the chart enforces
 exactly three instances. The Helm release namespace is applied to all
 resources. Backups and monitoring are always included. The configured secret must
