@@ -7,17 +7,12 @@ config:
     auth:
       mode: trusted-proxy
       userIdClaim: email
-    grpcReflection: false
 database:
   postgres:
     ownerConnectionStringSecretRef:
       name: kagent-postgres-app
       key: uri
-    readWriteConnectionStringSecretRef:
-      key: readWriteConnectionString
 
-providers:
-  default: ""
 
 controller:
   substrateClientCertificate:
@@ -46,8 +41,6 @@ harnesses:
   claude:
     enabled: false
 
-examples:
-  enabled: false
 
 kagent-tools:
   tools:
@@ -71,11 +64,6 @@ oauth2-proxy:
     runAsNonRoot: true
     seccompProfile:
       type: RuntimeDefault
-  securityContext:
-    allowPrivilegeEscalation: false
-    capabilities:
-      drop:
-        - ALL
   resources:
     requests:
       cpu: 25m
@@ -91,15 +79,9 @@ oauth2-proxy:
     - name: UPSTREAM_URL
       value: http://kagent-ui:8080
   extraArgs:
-    provider: oidc
     code-challenge-method: S256
     redirect-url: https://kagent.darkflame.dev/oauth2/callback
-    scope: "openid profile email groups"
-    email-domain: "*"
-    cookie-secure: true
     cookie-refresh: 4m
-    pass-authorization-header: true
-    set-authorization-header: true
 
 ui:
   additionalForwardedHeaders:
@@ -109,10 +91,3 @@ ui:
     - x-forwarded-preferred-username
   route:
     enabled: false
-  httpRoute:
-    enabled: false
-
-podSecurityContext:
-  runAsNonRoot: true
-  seccompProfile:
-    type: RuntimeDefault

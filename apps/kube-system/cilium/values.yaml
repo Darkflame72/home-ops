@@ -5,7 +5,6 @@ autoDirectNodeRoutes: true
 bpf:
   # Kata's current runtime does not support Cilium netkit L3 interfaces.
   # Keep the compatible veth datapath explicit for VM-backed job pods.
-  datapathMode: veth
   # Disabled: BPF masquerade doesn't handle the link-local SNAT address
   # Istio ambient uses for kubelet health probes, breaking health checks
   # for meshed pods. Falls back to Cilium's iptables masquerade path.
@@ -39,17 +38,11 @@ envoy:
       memory: 80Mi
     limits:
       memory: 320Mi
-gatewayAPI:
-  # Envoy Gateway and Istio own the GatewayClasses used by this cluster.
-  # Keep Cilium's Gateway API controller disabled; Cilium still provides
-  # LB-IPAM and L2 announcements for LoadBalancer Services.
-  enabled: false
 # The chart omits enable-gateway-api when disabled. Set false explicitly so
 # an older true value cannot remain in the existing cilium-config ConfigMap.
 extraConfig:
   enable-gateway-api: "false"
 hubble:
-  enabled: true
   ui:
     enabled: true
     frontend:
@@ -129,7 +122,6 @@ operator:
   prometheus:
     serviceMonitor:
       enabled: true
-  replicas: 2
   rollOutPods: true
   resources:
     requests:

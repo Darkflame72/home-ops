@@ -94,7 +94,6 @@ cilium:
           port: "15008"
   defaultDeny:
     ingress: false
-    egress: true
   dns:
     patterns:
       - "*.svc.cluster.local"

@@ -88,7 +88,6 @@ defaultPodOptions:
       type: RuntimeDefault
 service:
   app:
-    controller: agentgateway-budget
     labels:
       istio.io/use-waypoint: none
     ports:

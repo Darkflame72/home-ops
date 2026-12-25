@@ -7,7 +7,6 @@ cilium:
   enabled: true
   defaultDeny:
     ingress: false
-    egress: true
   egress:
     - hosts:
         - chatgpt.com
@@ -46,7 +45,6 @@ cilium:
           port: "1414"
           protocol: UDP
 peerAuthentication:
-  enabled: false
   # Pocket ID replicas use UDP/1414 for actor-to-actor coordination. Keep
   # strict mTLS on app traffic while disabling it for this non-mTLS peer port.
   additional:

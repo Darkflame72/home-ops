@@ -1,13 +1,7 @@
 # Pocket ID Operator chart values; its schema is packaged inside the OCI chart.
 operator:
-  replicas: 1
-  image:
-    repository: ghcr.io/aclerici38/pocket-id-operator
-    tag: v1.2.0@sha256:6cab901f266bfe08de36e6df565bb23331015af5c9346b62992b3c8844918f74
-  resyncInterval: 10m
   # Give OIDC clients a default icon from the Homarr dashboard-icons catalog.
   # The operator substitutes each client's resolved name in these URLs.
-  autoGenerateLogos: true
   defaultLogoUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/{{name}}.svg"
   defaultDarkLogoUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/{{name}}.svg"
 
@@ -15,19 +9,12 @@ metrics:
   enabled: true
   serviceMonitor:
     enabled: true
-  prometheusRule:
-    enabled: true
   dashboard:
     enabled: true
-    grafanaDashboard:
-      enabled: true
 
 pocket-id-instance:
   instance:
     enabled: true
-    name: pocket-id
-    serviceMonitor:
-      enabled: true
     spec:
       appUrl: https://id.darkflame.dev
       analyticsDisabled: true
@@ -82,9 +69,3 @@ pocket-id-instance:
 
   # Keep identity objects empty during bootstrap. Workload clients and APIs are managed
   # as Kustomize resources; add groups/users after membership and account identity are reviewed.
-  users: []
-  userGroups: []
-  oidcClients: []
-  apis: []
-  customScopes: []
-  claimMappingPolicies: []

@@ -1,6 +1,5 @@
 atelet:
   enabled: false
-  storageBackend: s3
 rustfs:
   enabled: false
 preview:
@@ -53,19 +52,3 @@ ateIdpServer:
     limits:
       cpu: 200m
       memory: 128Mi
-postgres:
-  ownerConnectionStringSecretRef:
-    name: substrate-postgres-owner
-    key: ownerConnectionString
-  readWriteConnectionStringSecretRef:
-    name: substrate-postgres-readwrite
-    key: readWriteConnectionString
-  clientCertificate:
-    enabled: false
-config:
-  database:
-    owner:
-      role: substrate_owner
-    readWrite:
-      role: substrate_readwrite
-    schema: substrate

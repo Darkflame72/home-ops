@@ -395,12 +395,6 @@ collectors:
         telemetry:
           metrics:
             level: detailed
-            readers:
-              - pull:
-                  exporter:
-                    prometheus:
-                      host: 0.0.0.0
-                      port: 8888
         # Both leader-election extensions: the events receiver fails to start
         # unless its own extension is listed here.
         extensions: [k8s_leader_elector/k8s_cluster, k8s_leader_elector/k8s_objects, k8s_observer, file_storage]
@@ -480,7 +474,6 @@ collectors:
                 enforcement_policy:
                   min_time: 10s
                   permit_without_stream: true
-            http: {}
         # Keep the standard annotation-based pod scrape, excluding the
         # Target Allocator whose advertised :8888 port has no listener.
         prometheus/pod_annotations:
@@ -552,12 +545,6 @@ collectors:
         telemetry:
           metrics:
             level: detailed
-            readers:
-              - pull:
-                  exporter:
-                    prometheus:
-                      host: 0.0.0.0
-                      port: 8888
         extensions: [file_storage]
         pipelines:
           traces:
@@ -715,12 +702,6 @@ collectors:
         telemetry:
           metrics:
             level: detailed
-            readers:
-              - pull:
-                  exporter:
-                    prometheus:
-                      host: 0.0.0.0
-                      port: 8888
         extensions: [file_storage]
         pipelines:
           traces:
@@ -823,12 +804,6 @@ collectors:
         telemetry:
           metrics:
             level: detailed
-            readers:
-              - pull:
-                  exporter:
-                    prometheus:
-                      host: 0.0.0.0
-                      port: 8888
         extensions: [bearertokenauth, file_storage]
         pipelines:
           traces:

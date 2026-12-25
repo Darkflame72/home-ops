@@ -2,7 +2,6 @@ preview:
   - PerTemplateSnapshotLocation
   - GoldenEgressPolicy
 objectStore:
-  backend: s3
   endpoint: http://10.0.60.15:30188
   region: garage
   pathStyle: true

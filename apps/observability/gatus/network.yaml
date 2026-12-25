@@ -7,9 +7,6 @@ resourceNames:
   peerAuthentication: gatus-strict-mtls
 cilium:
   enabled: true
-  defaultDeny:
-    ingress: true
-    egress: true
   dns:
     patterns:
       - "*.darkflame.dev.svc.cluster.local"

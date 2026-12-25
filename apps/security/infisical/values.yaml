@@ -1,9 +1,7 @@
 # renovate: datasource=helm depName=infisical-standalone registryUrl=https://dl.cloudsmith.io/public/infisical/helm-charts/helm/charts/
 # Infisical no longer publishes a values.schema.json at this path.
 infisical:
-  name: infisical
   fullnameOverride: infisical
-  replicaCount: 2
   rolloutOnEveryRender: false
   kubeSecretRef: infisical-runtime
   resources:
@@ -12,8 +10,6 @@ infisical:
       memory: 512Mi
     limits:
       memory: 2Gi
-  service:
-    type: ClusterIP
   extraEnv:
     - name: TELEMETRY_ENABLED
       value: "false"
