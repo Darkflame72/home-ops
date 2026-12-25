@@ -10,5 +10,3 @@ resources:
   - ./cluster.yaml
   - ./scheduled-backup.yaml
   - ./httproute.yaml
-# After the first Barman backup is verified, switch cluster.yaml to the
-# cluster-recovery.yaml resource so subsequent clean-cluster boots restore it.
