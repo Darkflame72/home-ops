@@ -25,3 +25,13 @@ spec:
         - ports:
             - port: "15008"
               protocol: TCP
+    # OIDC discovery/token calls go through the ambient waypoint to the
+    # Pocket ID ServiceEntry, then onward to the external TLS egress.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: agents
+            k8s:gateway.networking.k8s.io/gateway-name: waypoint
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
