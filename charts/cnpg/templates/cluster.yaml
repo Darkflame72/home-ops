@@ -11,6 +11,15 @@ metadata:
   "storage" (dict "storageClass" "openebs-hostpath")
 ) .Values.cluster.spec }}
 {{- $_ := set $spec "instances" 3 }}
+{{- $managed := default (dict) (get $spec "managed") }}
+{{- $roles := default list (get $managed "roles") }}
+{{- $hasMonitor := false }}
+{{- range $roles }}{{- if eq (get . "name") "otel_monitor" }}{{- $hasMonitor = true }}{{- end }}{{- end }}
+{{- if not $hasMonitor }}
+{{- $roles = append $roles (dict "name" "otel_monitor" "ensure" "present" "login" true "inRoles" (list "pg_monitor") "passwordSecret" (dict "name" "pg-monitor-secret")) }}
+{{- end }}
+{{- $_ := set $managed "roles" $roles }}
+{{- $_ := set $spec "managed" $managed }}
 {{- $_ := set $spec "plugins" (list (dict
   "name" "barman-cloud.cloudnative-pg.io"
   "isWALArchiver" true

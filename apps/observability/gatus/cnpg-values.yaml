@@ -3,15 +3,6 @@ cluster:
   name: gatus-postgres
   spec:
     enablePDB: false
-    managed:
-      roles:
-      - name: otel_monitor
-        ensure: present
-        login: true
-        inRoles:
-        - pg_monitor
-        passwordSecret:
-          name: pg-monitor-secret
     affinity:
       podAntiAffinityType: required
       topologyKey: kubernetes.io/hostname

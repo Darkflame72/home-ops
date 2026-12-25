@@ -2,15 +2,6 @@
 cluster:
   name: silo-pg
   spec:
-    managed:
-      roles:
-      - name: otel_monitor
-        ensure: present
-        login: true
-        inRoles:
-        - pg_monitor
-        passwordSecret:
-          name: pg-monitor-secret
     affinity:
       podAntiAffinityType: required
       topologyKey: kubernetes.io/hostname

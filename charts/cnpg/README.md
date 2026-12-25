@@ -29,9 +29,10 @@ backup:
   destinationPath: s3://cnpg/nextcloud-postgres
 ```
 
-The chart defaults to PostgreSQL 18.6, `openebs-hostpath`, the Barman Cloud
-plugin, and the shared backup/monitoring settings. Per-app values only need to
-specify the cluster name, S3 destination, and any cluster-specific overrides.
+The chart defaults to PostgreSQL 18.6, three instances, `openebs-hostpath`, the
+Barman Cloud plugin, the `otel_monitor` role, and shared backup/monitoring settings.
+Per-app values only need to specify the cluster name, S3 destination, and any
+cluster-specific overrides.
 `cluster.spec` is passed through for those overrides, while the chart enforces
 exactly three instances. The Helm release namespace is applied to all
 resources. Backups and monitoring are always included. The configured secret must
