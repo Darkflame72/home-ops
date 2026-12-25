@@ -1,4 +1,4 @@
-# CNPG chart configuration. Only cluster-specific settings are listed.
+# yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
 cluster:
   name: miniflux-postgres
   spec:
@@ -14,9 +14,6 @@ cluster:
         pg_stat_statements.max: '10000'
         pg_stat_statements.track: all
     resources:
-      requests:
-        memory: 256Mi
-        cpu: 75m
       limits:
         memory: 4Gi
 backup:

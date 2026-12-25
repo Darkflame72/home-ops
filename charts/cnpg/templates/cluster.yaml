@@ -9,6 +9,7 @@ metadata:
   "primaryUpdateStrategy" "unsupervised"
   "inheritedMetadata" (dict "labels" (dict "istio.io/dataplane-mode" "none"))
   "storage" (dict "storageClass" "openebs-hostpath")
+  "resources" (dict "requests" (dict "cpu" "75m" "memory" "256Mi"))
 ) .Values.cluster.spec }}
 {{- $_ := set $spec "instances" 3 }}
 {{- $managed := default (dict) (get $spec "managed") }}

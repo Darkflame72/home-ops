@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["cluster", "backup"],
+  "properties": {
+    "cluster": {
+      "type": "object",
+      "required": ["name", "spec"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "spec": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "backup": {
+      "type": "object",
+      "required": ["destinationPath"],
+      "properties": {
+        "destinationPath": { "type": "string", "minLength": 1 },
+        "endpointURL": { "type": "string", "format": "uri" },
+        "secretName": { "type": "string", "minLength": 1 },
+        "retentionPolicy": { "type": "string" },
+        "schedule": { "type": "string" },
+        "compression": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,4 +1,4 @@
-# CNPG chart configuration. Only cluster-specific settings are listed.
+# yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
 cluster:
   name: forgejo-postgres
   spec:

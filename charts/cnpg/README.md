@@ -30,7 +30,8 @@ backup:
 ```
 
 The chart defaults to PostgreSQL 18.6, three instances, `openebs-hostpath`, the
-Barman Cloud plugin, the `otel_monitor` role, and shared backup/monitoring settings.
+Barman Cloud plugin, the `otel_monitor` role, shared backup/monitoring settings,
+and 75m CPU / 256Mi memory requests.
 Per-app values only need to specify the cluster name, S3 destination, and any
 cluster-specific overrides.
 `cluster.spec` is passed through for those overrides, while the chart enforces

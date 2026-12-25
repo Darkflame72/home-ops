@@ -1,4 +1,4 @@
-# CNPG chart configuration. Only cluster-specific settings are listed.
+# yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
 cluster:
   name: agentgateway-budget-postgres
   spec:
@@ -9,9 +9,6 @@ cluster:
         database: budget
         owner: budget
     resources:
-      requests:
-        memory: 256Mi
-        cpu: 75m
       limits:
         memory: 1Gi
 backup:
