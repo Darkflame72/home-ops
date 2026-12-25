@@ -8,4 +8,3 @@ cluster:
         owner: skills
     storage:
       size: 10Gi
-backup: {}

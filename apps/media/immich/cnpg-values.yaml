@@ -17,4 +17,3 @@ cluster:
         secretKeyRef:
           name: cnpg-backup-secret
           key: REGION
-backup: {}

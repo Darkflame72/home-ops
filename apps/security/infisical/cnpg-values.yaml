@@ -2,7 +2,6 @@
 cluster:
   name: infisical-postgres
   spec:
-    storage: {}
     bootstrap:
       initdb:
         database: infisical
@@ -11,5 +10,3 @@ cluster:
       parameters:
         max_connections: '200'
         shared_buffers: 256MB
-backup:
-  secretName: infisical-runtime

@@ -12,4 +12,3 @@ cluster:
     postgresql:
       parameters:
         max_connections: '100'
-backup: {}

@@ -8,4 +8,3 @@ cluster:
       initdb:
         database: budget
         owner: budget
-backup: {}

@@ -15,4 +15,3 @@ cluster:
         owner: silo
         postInitApplicationSQL:
         - CREATE EXTENSION IF NOT EXISTS vector;
-backup: {}

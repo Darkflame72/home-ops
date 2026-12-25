@@ -1,9 +1,10 @@
-{{- $destinationPath := .Values.backup.destinationPath | default (printf "s3://cnpg/%s" .Values.cluster.name) }}
-{{- $endpointURL := .Values.backup.endpointURL | default "http://10.0.60.15:30188" }}
-{{- $secretName := .Values.backup.secretName | default "cnpg-backup-secret" }}
-{{- $compression := .Values.backup.compression | default "gzip" }}
-{{- $retentionPolicy := .Values.backup.retentionPolicy | default "30d" }}
-{{- $schedule := .Values.backup.schedule | default "0 0 2 * * *" }}
+{{- $backup := .Values.backup | default dict }}
+{{- $destinationPath := get $backup "destinationPath" | default (printf "s3://cnpg/%s" .Values.cluster.name) }}
+{{- $endpointURL := get $backup "endpointURL" | default "http://10.0.60.15:30188" }}
+{{- $secretName := get $backup "secretName" | default "cnpg-backup-secret" }}
+{{- $compression := get $backup "compression" | default "gzip" }}
+{{- $retentionPolicy := get $backup "retentionPolicy" | default "30d" }}
+{{- $schedule := get $backup "schedule" | default "0 0 2 * * *" }}
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:

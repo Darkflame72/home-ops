@@ -12,4 +12,3 @@ cluster:
       parameters:
         max_connections: '100'
         shared_buffers: 128MB
-backup: {}

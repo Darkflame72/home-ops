@@ -2,9 +2,7 @@
 cluster:
   name: miniflux-postgres
   spec:
-    storage: {}
     postgresql:
       parameters:
         max_connections: '300'
         shared_buffers: 128MB
-backup: {}
