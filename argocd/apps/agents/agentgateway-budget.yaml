@@ -10,10 +10,18 @@ metadata:
     argocd.argoproj.io/sync-wave: "3"
 spec:
   project: home-ops
-  source:
-    repoURL: https://github.com/Darkflame72/home-ops.git
-    path: apps/agents/agentgateway-budget
-    targetRevision: main
+  sources:
+    - repoURL: https://github.com/Darkflame72/home-ops.git
+      path: apps/agents/agentgateway-budget
+      targetRevision: main
+      ref: repo
+    - repoURL: ghcr.io/bjw-s-labs/helm
+      chart: app-template
+      targetRevision: 5.4.0
+      helm:
+        releaseName: agentgateway-budget
+        valueFiles:
+          - $repo/apps/agents/agentgateway-budget/values.yaml
   destination:
     name: in-cluster
     namespace: agents

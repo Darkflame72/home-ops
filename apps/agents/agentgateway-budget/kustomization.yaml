@@ -8,6 +8,5 @@ resources:
   - ./scheduled-backup.yaml
   - ./database-service.yaml
   - ./external-secret.yaml
-  - ./httproute.yaml
   - ./network-policy.yaml
   - ./authorizationpolicy.yaml
