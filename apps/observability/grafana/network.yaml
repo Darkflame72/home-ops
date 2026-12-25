@@ -12,10 +12,8 @@ cilium:
     hosts:
       - id.darkflame.dev.svc.cluster.local
       - id.darkflame.dev.cluster.local
-  egress:
-    - hosts:
-        - id.darkflame.dev
-      port: "443"
+  # Pocket ID OIDC requests go through the Istio egress waypoint and its
+  # ServiceEntry. Avoid a direct Cilium FQDN path that bypasses that route.
   egressEndpoints:
     - namespace: observability
       selector:

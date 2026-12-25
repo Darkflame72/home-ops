@@ -35,7 +35,8 @@ cilium:
       egressFQDNs:
         - hosts:
             - argocd-repo-server.argocd.svc.cluster.local
-            - id.darkflame.dev
+            # OIDC egress is routed through the Istio egress waypoint and its
+            # ServiceEntry; do not permit a direct Cilium FQDN bypass here.
             - external.darkflame.dev
             - github.com
             - release-assets.githubusercontent.com
