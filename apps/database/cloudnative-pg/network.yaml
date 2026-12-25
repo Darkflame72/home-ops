@@ -20,6 +20,7 @@ cilium:
             - key: io.kubernetes.pod.namespace
               operator: In
               values:
+                - agents
                 - comms
                 - default
                 - kagent
