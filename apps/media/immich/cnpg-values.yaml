@@ -1,8 +1,7 @@
-# CNPG chart configuration. Cluster-specific spec is passed through to CNPG.
+# CNPG chart configuration. Only cluster-specific settings are listed.
 cluster:
   name: immich-pg18
   spec:
-    instances: 3
     managed:
       roles:
       - name: otel_monitor
@@ -12,14 +11,9 @@ cluster:
         - pg_monitor
         passwordSecret:
           name: pg-monitor-secret
-    primaryUpdateStrategy: unsupervised
-    inheritedMetadata:
-      labels:
-        istio.io/dataplane-mode: none
     affinity:
       podAntiAffinityType: required
       topologyKey: kubernetes.io/hostname
-    imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18-1.1.1
     resources:
       requests:
         cpu: 75m
@@ -28,7 +22,6 @@ cluster:
         memory: 4Gi
     storage:
       size: 25Gi
-      storageClass: openebs-hostpath
     bootstrap:
       initdb:
         database: immich
@@ -45,14 +38,5 @@ cluster:
         secretKeyRef:
           name: cnpg-backup-secret
           key: REGION
-    plugins:
-    - name: barman-cloud.cloudnative-pg.io
-      isWALArchiver: true
-      parameters:
-        barmanObjectName: immich-pg18
 backup:
   destinationPath: s3://cnpg/immich-pg18
-  endpointURL: http://10.0.60.15:30188
-  secretName: cnpg-backup-secret
-  retentionPolicy: 30d
-monitoring:

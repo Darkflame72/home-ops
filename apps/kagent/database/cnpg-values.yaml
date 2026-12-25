@@ -1,20 +1,13 @@
-# CNPG chart configuration. Cluster-specific spec is passed through to CNPG.
+# CNPG chart configuration. Only cluster-specific settings are listed.
 cluster:
   name: kagent-postgres
   spec:
-    instances: 3
     enableSuperuserAccess: true
-    imageName: ghcr.io/cloudnative-pg/postgresql:18.6
-    primaryUpdateStrategy: unsupervised
-    inheritedMetadata:
-      labels:
-        istio.io/dataplane-mode: none
     affinity:
       podAntiAffinityType: required
       topologyKey: kubernetes.io/hostname
     storage:
       size: 10Gi
-      storageClass: openebs-hostpath
     bootstrap:
       initdb:
         database: kagent
@@ -30,14 +23,5 @@ cluster:
         cpu: 75m
       limits:
         memory: 2Gi
-    plugins:
-    - name: barman-cloud.cloudnative-pg.io
-      isWALArchiver: true
-      parameters:
-        barmanObjectName: kagent-postgres
 backup:
   destinationPath: s3://cnpg/kagent-postgres
-  endpointURL: http://10.0.60.15:30188
-  secretName: cnpg-backup-secret
-  retentionPolicy: 30d
-monitoring:

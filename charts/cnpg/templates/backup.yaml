@@ -1,4 +1,9 @@
 {{- if not .Values.backup.destinationPath }}{{ fail "backup.destinationPath is required" }}{{- end }}
+{{- $endpointURL := .Values.backup.endpointURL | default "http://10.0.60.15:30188" }}
+{{- $secretName := .Values.backup.secretName | default "cnpg-backup-secret" }}
+{{- $compression := .Values.backup.compression | default "gzip" }}
+{{- $retentionPolicy := .Values.backup.retentionPolicy | default "30d" }}
+{{- $schedule := .Values.backup.schedule | default "0 0 2 * * *" }}
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:
@@ -7,22 +12,22 @@ metadata:
 spec:
   configuration:
     destinationPath: {{ .Values.backup.destinationPath | quote }}
-    endpointURL: {{ .Values.backup.endpointURL | quote }}
+    endpointURL: {{ $endpointURL | quote }}
     s3Credentials:
       accessKeyId:
-        name: {{ .Values.backup.secretName }}
+        name: {{ $secretName }}
         key: ACCESS_KEY_ID
       secretAccessKey:
-        name: {{ .Values.backup.secretName }}
+        name: {{ $secretName }}
         key: ACCESS_SECRET_KEY
       region:
-        name: {{ .Values.backup.secretName }}
+        name: {{ $secretName }}
         key: REGION
     wal:
-      compression: {{ .Values.backup.compression }}
+      compression: {{ $compression }}
     data:
-      compression: {{ .Values.backup.compression }}
-  retentionPolicy: {{ .Values.backup.retentionPolicy | quote }}
+      compression: {{ $compression }}
+  retentionPolicy: {{ $retentionPolicy | quote }}
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
@@ -30,7 +35,7 @@ metadata:
   name: {{ .Values.cluster.name }}-backup
   namespace: {{ .Release.Namespace }}
 spec:
-  schedule: {{ .Values.backup.schedule | quote }}
+  schedule: {{ $schedule | quote }}
   backupOwnerReference: self
   cluster:
     name: {{ .Values.cluster.name }}

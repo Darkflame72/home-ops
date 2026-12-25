@@ -4,5 +4,17 @@ kind: Cluster
 metadata:
   name: {{ .Values.cluster.name }}
   namespace: {{ .Release.Namespace }}
+{{- $spec := mergeOverwrite (dict
+  "imageName" "ghcr.io/cloudnative-pg/postgresql:18.6"
+  "primaryUpdateStrategy" "unsupervised"
+  "inheritedMetadata" (dict "labels" (dict "istio.io/dataplane-mode" "none"))
+  "storage" (dict "storageClass" "openebs-hostpath")
+) .Values.cluster.spec }}
+{{- $_ := set $spec "instances" 3 }}
+{{- $_ := set $spec "plugins" (list (dict
+  "name" "barman-cloud.cloudnative-pg.io"
+  "isWALArchiver" true
+  "parameters" (dict "barmanObjectName" .Values.cluster.name)
+)) }}
 spec:
-{{- toYaml .Values.cluster.spec | nindent 2 }}
+{{- toYaml $spec | nindent 2 }}

@@ -5,8 +5,3 @@ cluster:
 
 backup:
   destinationPath: "" # e.g. s3://cnpg/my-database
-  endpointURL: http://10.0.60.15:30188
-  secretName: cnpg-backup-secret
-  retentionPolicy: 30d
-  schedule: "0 0 2 * * *"
-  compression: gzip

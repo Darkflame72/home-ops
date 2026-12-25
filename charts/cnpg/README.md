@@ -23,21 +23,16 @@ Example `cnpg-values.yaml`:
 cluster:
   name: nextcloud-postgres
   spec:
-    instances: 3
-    imageName: ghcr.io/cloudnative-pg/postgresql:18.6
     storage:
       size: 20Gi
-      storageClass: openebs-hostpath
-    plugins:
-      - name: barman-cloud.cloudnative-pg.io
-        isWALArchiver: true
-        parameters:
-          barmanObjectName: nextcloud-postgres
 backup:
   destinationPath: s3://cnpg/nextcloud-postgres
 ```
 
-`cluster.spec` is passed through verbatim to CNPG, so app-specific settings and
-future CNPG fields remain available. The Helm release namespace is applied to all
+The chart defaults to PostgreSQL 18.6, `openebs-hostpath`, the Barman Cloud
+plugin, and the shared backup/monitoring settings. Per-app values only need to
+specify the cluster name, S3 destination, and any cluster-specific overrides.
+`cluster.spec` is passed through for those overrides, while the chart enforces
+exactly three instances. The Helm release namespace is applied to all
 resources. Backups and monitoring are always included. The configured secret must
 provide `ACCESS_KEY_ID`, `ACCESS_SECRET_KEY`, and `REGION`.
