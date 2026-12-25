@@ -12,7 +12,5 @@ cluster:
       parameters:
         max_connections: '100'
         shared_buffers: 128MB
-        pg_stat_statements.max: '10000'
-        pg_stat_statements.track: all
 backup:
   destinationPath: s3://cnpg/pocket-id-postgres

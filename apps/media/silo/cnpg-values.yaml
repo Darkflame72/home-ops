@@ -3,9 +3,6 @@ cluster:
   name: silo-pg
   spec:
     postgresql:
-      parameters:
-        pg_stat_statements.max: '10000'
-        pg_stat_statements.track: all
       extensions:
       - name: pgvector
         image:

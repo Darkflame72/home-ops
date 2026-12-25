@@ -10,6 +10,7 @@ metadata:
   "inheritedMetadata" (dict "labels" (dict "istio.io/dataplane-mode" "none"))
   "affinity" (dict "podAntiAffinityType" "required" "topologyKey" "kubernetes.io/hostname")
   "storage" (dict "storageClass" "openebs-hostpath" "size" "20Gi")
+  "postgresql" (dict "parameters" (dict "pg_stat_statements.max" "10000" "pg_stat_statements.track" "all"))
   "resources" (dict "requests" (dict "cpu" "75m" "memory" "256Mi"))
 ) .Values.cluster.spec }}
 {{- $_ := set $spec "instances" 3 }}
