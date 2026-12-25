@@ -1,7 +1,12 @@
 # yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
+backup:
+  destinationPath: s3://cnpg/recovery-20261225/forgejo-postgres
 cluster:
   name: forgejo-postgres
   spec:
+    resources:
+      requests:
+        memory: 768Mi
     postgresql:
       parameters:
         max_connections: '300'

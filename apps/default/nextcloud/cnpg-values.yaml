@@ -1,4 +1,6 @@
 # yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
+backup:
+  destinationPath: s3://cnpg/recovery-20261225/nextcloud-postgres
 cluster:
   name: nextcloud-postgres
   spec:

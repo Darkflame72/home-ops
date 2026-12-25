@@ -1,4 +1,8 @@
 # No yaml-language-server schema available: forgejo-contrib/forgejo-helm (codeberg, no schema published)
+serviceAccount:
+  create: true
+  name: forgejo
+  automountServiceAccountToken: false
 podSecurityContext:
   seccompProfile:
     type: RuntimeDefault

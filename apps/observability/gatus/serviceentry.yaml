@@ -35,7 +35,8 @@ spec:
     - skills.darkflame.dev
     - budget.darkflame.dev
     - ha.darkflame.dev
-    - id.darkflame.dev
+    # id.darkflame.dev is already routed by istio-egress/pocket-id-oidc.
+    # A second ambient VIP can redirect other workloads to this gateway.
   ports:
     - number: 443
       name: https

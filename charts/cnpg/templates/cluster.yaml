@@ -4,6 +4,9 @@ kind: Cluster
 metadata:
   name: {{ .Values.cluster.name }}
   namespace: {{ .Release.Namespace }}
+  annotations:
+    # A source change must never silently prune a database and its PVCs.
+    argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
 {{- $spec := mergeOverwrite (dict
   "imageName" "ghcr.io/cloudnative-pg/postgresql:18.6"
   "primaryUpdateStrategy" "unsupervised"

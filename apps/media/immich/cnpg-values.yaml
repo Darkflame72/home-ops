@@ -1,7 +1,10 @@
 # yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
+backup:
+  destinationPath: s3://cnpg/recovery-20261225/immich-pg18
 cluster:
   name: immich-pg18
   spec:
+    imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18-1.1.1
     storage:
       size: 25Gi
     bootstrap:
