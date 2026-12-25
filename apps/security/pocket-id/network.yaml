@@ -2,7 +2,6 @@ selector:
   app.kubernetes.io/name: pocket-id
 resourceNames:
   cilium: pocket-id-workload-egress-default-deny
-  peerAuthentication: pocket-id-strict-mtls
 cilium:
   enabled: true
   defaultDeny:
