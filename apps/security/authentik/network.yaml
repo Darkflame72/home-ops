@@ -7,7 +7,6 @@ cilium:
   enabled: true
   defaultDeny:
     ingress: false
-    egress: true
   egressEndpoints:
     - namespace: security
       selector:

@@ -6,9 +6,6 @@ resourceNames:
   peerAuthentication: skills-mcp-strict-mtls
 cilium:
   enabled: true
-  defaultDeny:
-    ingress: true
-    egress: true
   egress:
     - hosts:
         - chatgpt.com

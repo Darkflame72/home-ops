@@ -90,9 +90,5 @@ authorization:
       ports: ["80"]
 peerAuthentication:
   enabled: true
-  selector:
-    app.kubernetes.io/component: app
-    app.kubernetes.io/instance: nextcloud
-    app.kubernetes.io/name: nextcloud
 resourceNames:
   peerAuthentication: nextcloud-app-strict-mtls

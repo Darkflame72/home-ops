@@ -141,9 +141,6 @@ compactor:
 distributor:
   replicas: 2
   resources:
-    requests:
-      cpu: 100m
-      memory: 512Mi
     limits:
       # Backlog replay exceeded 2Gi and repeatedly OOMKilled the sole
       # distributor. Two replicas share ingestion bursts with recovery headroom.
@@ -164,8 +161,6 @@ ingester:
     storageClass: openebs-hostpath
     size: 30Gi
     enableRetentionPolicy: true
-    whenDeleted: Retain
-    whenScaled: Retain
   resources:
     requests:
       # Both ingesters use about 5Gi after recovery; keep a 4Gi request for

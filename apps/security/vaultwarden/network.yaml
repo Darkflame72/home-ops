@@ -6,9 +6,6 @@ resourceNames:
   peerAuthentication: vaultwarden-strict-mtls
 cilium:
   enabled: true
-  defaultDeny:
-    ingress: true
-    egress: true
   ingress:
     - name: external-gateway
       namespace: network

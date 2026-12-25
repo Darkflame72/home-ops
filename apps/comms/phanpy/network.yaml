@@ -6,9 +6,6 @@ resourceNames:
   cilium: phanpy-egress-default-deny
 cilium:
   enabled: true
-  defaultDeny:
-    ingress: true
-    egress: true
   ingress:
     - name: external-gateway
       namespace: network

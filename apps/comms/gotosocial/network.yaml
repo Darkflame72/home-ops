@@ -7,9 +7,6 @@ resourceNames:
   peerAuthentication: gotosocial-strict-mtls
 cilium:
   enabled: true
-  defaultDeny:
-    ingress: true
-    egress: true
   dns:
     patterns:
       - "*"

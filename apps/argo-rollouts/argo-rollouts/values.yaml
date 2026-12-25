@@ -11,6 +11,3 @@ controller:
     enabled: true
     serviceMonitor:
       enabled: true
-
-dashboard:
-  enabled: false

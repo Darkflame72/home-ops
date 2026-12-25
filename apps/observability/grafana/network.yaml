@@ -5,9 +5,6 @@ resourceNames:
   peerAuthentication: grafana-strict-mtls
 cilium:
   enabled: true
-  defaultDeny:
-    ingress: true
-    egress: true
   dns:
     hosts:
       - id.darkflame.dev.svc.cluster.local
