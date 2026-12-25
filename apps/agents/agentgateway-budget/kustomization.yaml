@@ -9,4 +9,5 @@ resources:
   - ./database-service.yaml
   - ./external-secret.yaml
   - ./network-policy.yaml
+  - ./postgres-network-policy.yaml
   - ./authorizationpolicy.yaml

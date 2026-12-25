@@ -1,0 +1,33 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-budget-postgres-egress
+  namespace: agents
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: agentgateway-budget-postgres
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: agents
+            k8s:cnpg.io/cluster: agentgateway-budget-postgres
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toCIDR:
+        - 10.0.60.15/32
+      toPorts:
+        - ports:
+            - port: "30188"
+              protocol: TCP
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP

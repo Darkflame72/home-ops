@@ -34,6 +34,11 @@ cilium:
       defaultDeny:
         ingress: false
         egress: true
+      dnsEnabled: false
+      egressCIDRs:
+        - cidrs: [10.0.60.15/32]
+          ports:
+            - port: "30188"
       egressEntities:
         - entity: kube-apiserver
           ports:
