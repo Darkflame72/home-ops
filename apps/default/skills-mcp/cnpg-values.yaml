@@ -2,9 +2,6 @@
 cluster:
   name: skills-postgres
   spec:
-    affinity:
-      podAntiAffinityType: required
-      topologyKey: kubernetes.io/hostname
     bootstrap:
       initdb:
         database: skills

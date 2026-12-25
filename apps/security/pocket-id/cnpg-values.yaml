@@ -2,9 +2,6 @@
 cluster:
   name: pocket-id-postgres
   spec:
-    affinity:
-      podAntiAffinityType: required
-      topologyKey: kubernetes.io/hostname
     storage:
       size: 10Gi
     bootstrap:

@@ -2,9 +2,6 @@
 cluster:
   name: silo-pg
   spec:
-    affinity:
-      podAntiAffinityType: required
-      topologyKey: kubernetes.io/hostname
     postgresql:
       parameters:
         pg_stat_statements.max: '10000'

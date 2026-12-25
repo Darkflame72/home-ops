@@ -3,11 +3,7 @@ cluster:
   name: gatus-postgres
   spec:
     enablePDB: false
-    affinity:
-      podAntiAffinityType: required
-      topologyKey: kubernetes.io/hostname
-    storage:
-      size: 20Gi
+    storage: {}
     postgresql:
       parameters:
         max_connections: '300'

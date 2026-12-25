@@ -29,9 +29,10 @@ backup:
   destinationPath: s3://cnpg/nextcloud-postgres
 ```
 
-The chart defaults to PostgreSQL 18.6, three instances, `openebs-hostpath`, the
-Barman Cloud plugin, the `otel_monitor` role, shared backup/monitoring settings,
-and 75m CPU / 256Mi memory requests.
+The chart defaults to PostgreSQL 18.6, three instances, 20Gi `openebs-hostpath`
+storage, required pod anti-affinity across hostnames, the Barman Cloud plugin,
+the `otel_monitor` role, shared backup/monitoring settings, and 75m CPU / 256Mi
+memory requests.
 Per-app values only need to specify the cluster name, S3 destination, and any
 cluster-specific overrides.
 `cluster.spec` is passed through for those overrides, while the chart enforces

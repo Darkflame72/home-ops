@@ -8,7 +8,8 @@ metadata:
   "imageName" "ghcr.io/cloudnative-pg/postgresql:18.6"
   "primaryUpdateStrategy" "unsupervised"
   "inheritedMetadata" (dict "labels" (dict "istio.io/dataplane-mode" "none"))
-  "storage" (dict "storageClass" "openebs-hostpath")
+  "affinity" (dict "podAntiAffinityType" "required" "topologyKey" "kubernetes.io/hostname")
+  "storage" (dict "storageClass" "openebs-hostpath" "size" "20Gi")
   "resources" (dict "requests" (dict "cpu" "75m" "memory" "256Mi"))
 ) .Values.cluster.spec }}
 {{- $_ := set $spec "instances" 3 }}

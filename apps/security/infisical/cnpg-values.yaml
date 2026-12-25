@@ -2,11 +2,7 @@
 cluster:
   name: infisical-postgres
   spec:
-    affinity:
-      podAntiAffinityType: required
-      topologyKey: kubernetes.io/hostname
-    storage:
-      size: 20Gi
+    storage: {}
     bootstrap:
       initdb:
         database: infisical

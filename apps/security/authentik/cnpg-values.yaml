@@ -2,11 +2,7 @@
 cluster:
   name: authentik-postgres
   spec:
-    affinity:
-      podAntiAffinityType: required
-      topologyKey: kubernetes.io/hostname
-    storage:
-      size: 20Gi
+    storage: {}
     postgresql:
       parameters:
         max_connections: '300'

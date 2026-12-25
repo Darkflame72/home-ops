@@ -2,9 +2,6 @@
 cluster:
   name: immich-pg18
   spec:
-    affinity:
-      podAntiAffinityType: required
-      topologyKey: kubernetes.io/hostname
     storage:
       size: 25Gi
     bootstrap:
