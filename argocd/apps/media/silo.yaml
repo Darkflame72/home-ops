@@ -16,6 +16,13 @@ spec:
       path: apps/media/silo
       targetRevision: main
       ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/cnpg
+      targetRevision: main
+      helm:
+        releaseName: silo-cnpg
+        valueFiles:
+          - $repo/apps/media/silo/cnpg-values.yaml
     - repoURL: ghcr.io/bjw-s-labs/helm
       chart: app-template
       targetRevision: 5.4.0

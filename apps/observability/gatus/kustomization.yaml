@@ -3,12 +3,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./cluster.yaml
   - ./pdb.yaml
-  - ./scheduled-backup.yaml
-  - ./objectstore.yaml
   - ./external-secret.yaml
-  - ./podmonitor.yaml
   - ./kopiur.yaml
   - ./serviceentry.yaml
 configMapGenerator:

@@ -16,6 +16,13 @@ spec:
       path: apps/default/nextcloud
       targetRevision: main
       ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/cnpg
+      targetRevision: main
+      helm:
+        releaseName: nextcloud-cnpg
+        valueFiles:
+          - $repo/apps/default/nextcloud/cnpg-values.yaml
     - repoURL: ghcr.io/nextcloud/helm
       chart: nextcloud
       targetRevision: 9.4.7

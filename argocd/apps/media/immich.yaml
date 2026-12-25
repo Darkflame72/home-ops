@@ -16,6 +16,13 @@ spec:
       path: apps/media/immich
       targetRevision: main
       ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/cnpg
+      targetRevision: main
+      helm:
+        releaseName: immich-cnpg
+        valueFiles:
+          - $repo/apps/media/immich/cnpg-values.yaml
     - repoURL: ghcr.io/immich-app/immich-charts
       chart: immich
       targetRevision: 0.14.0

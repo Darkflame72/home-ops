@@ -5,10 +5,6 @@ kind: Kustomization
 resources:
   - ./external-secret.yaml
   - ./blueprint-secrets.yaml
-  - ./cluster.yaml
-  - ./scheduled-backup.yaml
-  - ./objectstore.yaml
-  - ./podmonitor.yaml
   - ./httproute-oauth2-trailing-slash-fix.yaml
   - ./httproute-internal.yaml
 configMapGenerator:

@@ -15,6 +15,13 @@ spec:
       path: apps/agents/agentgateway-budget
       targetRevision: main
       ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/cnpg
+      targetRevision: main
+      helm:
+        releaseName: agentgateway-budget-cnpg
+        valueFiles:
+          - $repo/apps/agents/agentgateway-budget/cnpg-values.yaml
     - repoURL: ghcr.io/bjw-s-labs/helm
       chart: app-template
       targetRevision: 5.4.0

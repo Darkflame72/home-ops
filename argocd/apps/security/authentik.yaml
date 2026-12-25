@@ -15,6 +15,13 @@ spec:
       path: apps/security/authentik
       targetRevision: main
       ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/cnpg
+      targetRevision: main
+      helm:
+        releaseName: authentik-cnpg
+        valueFiles:
+          - $repo/apps/security/authentik/cnpg-values.yaml
     - repoURL: ghcr.io/goauthentik/helm-charts
       chart: authentik
       targetRevision: 2026.11.1

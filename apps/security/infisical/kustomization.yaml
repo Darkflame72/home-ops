@@ -6,7 +6,4 @@ resources:
   - ./bootstrap-external-secret.yaml
   - ./redis-password-generator.yaml
   - ./redis.yaml
-  - ./objectstore.yaml
-  - ./cluster.yaml
-  - ./scheduled-backup.yaml
   - ./httproute.yaml

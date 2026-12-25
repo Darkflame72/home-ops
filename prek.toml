@@ -10,6 +10,7 @@ hooks = [
   { id = "end-of-file-fixer" },
   {
     id = "check-yaml",
+    exclude = "charts/cnpg/templates/",
     args = [
       "--allow-multiple-documents",
       "--unsafe"
@@ -23,5 +24,5 @@ hooks = [
 repo = "https://github.com/adrienverge/yamllint"
 rev = "v1.38.0"
 hooks = [
-  { id = "yamllint" }
+  { id = "yamllint", exclude = "charts/cnpg/templates/" }
 ]

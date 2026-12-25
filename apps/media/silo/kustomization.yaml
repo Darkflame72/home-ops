@@ -5,9 +5,6 @@ resources:
   - ./external-secret.yaml
   - ./pvc.yaml
   - ./meilisearch-pvc.yaml
-  - ./cluster.yaml
-  - ./objectstore.yaml
-  - ./scheduled-backup.yaml
   - ./scaledobject.yaml
   - ./kopiur.yaml
   - ./redis.yaml

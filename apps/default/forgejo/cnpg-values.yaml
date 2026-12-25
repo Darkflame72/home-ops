@@ -1,0 +1,49 @@
+# CNPG chart configuration. Cluster-specific spec is passed through to CNPG.
+cluster:
+  name: forgejo-postgres
+  spec:
+    instances: 3
+    managed:
+      roles:
+      - name: otel_monitor
+        ensure: present
+        login: true
+        inRoles:
+        - pg_monitor
+        passwordSecret:
+          name: pg-monitor-secret
+    imageName: ghcr.io/cloudnative-pg/postgresql:18.6
+    primaryUpdateStrategy: unsupervised
+    inheritedMetadata:
+      labels:
+        istio.io/dataplane-mode: none
+    affinity:
+      podAntiAffinityType: required
+      topologyKey: kubernetes.io/hostname
+    storage:
+      size: 20Gi
+      storageClass: openebs-hostpath
+    postgresql:
+      parameters:
+        max_connections: '300'
+        shared_buffers: 512MB
+        pg_stat_statements.max: '10000'
+        pg_stat_statements.track: all
+    resources:
+      requests:
+        memory: 768Mi
+        cpu: 100m
+      limits:
+        memory: 4Gi
+    plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: forgejo-postgres
+backup:
+  destinationPath: s3://cnpg/forgejo-postgres
+  endpointURL: http://10.0.60.15:30188
+  secretName: cnpg-backup-secret
+  retentionPolicy: 30d
+  schedule: 0 0 2 * * *
+monitoring:

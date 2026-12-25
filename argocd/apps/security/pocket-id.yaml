@@ -16,6 +16,13 @@ spec:
       path: apps/security/pocket-id
       targetRevision: main
       ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/cnpg
+      targetRevision: main
+      helm:
+        releaseName: pocket-id-cnpg
+        valueFiles:
+          - $repo/apps/security/pocket-id/cnpg-values.yaml
     - repoURL: ghcr.io/aclerici38/charts
       chart: pocket-id-operator
       targetRevision: 1.2.0
