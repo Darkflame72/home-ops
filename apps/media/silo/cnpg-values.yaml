@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
+cluster:
+  name: silo-pg
+  spec:
+    postgresql:
+      extensions:
+      - name: pgvector
+        image:
+          reference: ghcr.io/cloudnative-pg/pgvector:0.8.1-202512091243-18-trixie
+    storage:
+      size: 25Gi
+    bootstrap:
+      initdb:
+        database: silo
+        owner: silo
+        postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS vector;

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
+cluster:
+  name: infisical-postgres
+  spec:
+    bootstrap:
+      initdb:
+        database: infisical
+        owner: infisical
+    postgresql:
+      parameters:
+        max_connections: '200'
+        shared_buffers: 256MB

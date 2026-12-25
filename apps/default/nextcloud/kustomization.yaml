@@ -6,9 +6,5 @@ resources:
   - ./external-secret.yaml
   - ./pvc.yaml
   - ./kopiur.yaml
-  - ./cluster.yaml
   - ./database-monitor-permissions.yaml
   - ./redis.yaml
-  - ./scheduled-backup.yaml
-  - ./objectstore.yaml
-  - ./podmonitor.yaml

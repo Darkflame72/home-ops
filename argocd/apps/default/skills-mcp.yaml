@@ -15,6 +15,13 @@ spec:
       path: apps/default/skills-mcp
       targetRevision: main
       ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/cnpg
+      targetRevision: main
+      helm:
+        releaseName: skills-mcp-cnpg
+        valueFiles:
+          - $repo/apps/default/skills-mcp/cnpg-values.yaml
     - repoURL: ghcr.io/exosomatic/charts
       chart: skills-mcp
       targetRevision: 0.3.0

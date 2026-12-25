@@ -1,0 +1,4 @@
+# Configure one PostgreSQL cluster. Resources are rendered in the Helm release namespace.
+cluster:
+  name: ""
+  spec: {}

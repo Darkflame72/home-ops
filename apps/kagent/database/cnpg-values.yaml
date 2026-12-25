@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
+cluster:
+  name: kagent-postgres
+  spec:
+    enableSuperuserAccess: true
+    storage:
+      size: 10Gi
+    bootstrap:
+      initdb:
+        database: kagent
+        owner: kagent_owner_user
+    postgresql:
+      parameters:
+        max_connections: '100'

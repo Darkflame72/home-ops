@@ -15,6 +15,13 @@ spec:
       path: apps/security/infisical
       targetRevision: main
       ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/cnpg
+      targetRevision: main
+      helm:
+        releaseName: infisical-cnpg
+        valueFiles:
+          - $repo/apps/security/infisical/cnpg-values.yaml
     - repoURL: https://dl.cloudsmith.io/public/infisical/helm-charts/helm/charts/
       chart: infisical-standalone
       targetRevision: 1.12.19

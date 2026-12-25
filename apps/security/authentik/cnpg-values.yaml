@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
+cluster:
+  name: authentik-postgres
+  spec:
+    postgresql:
+      parameters:
+        max_connections: '300'
+        shared_buffers: 512MB

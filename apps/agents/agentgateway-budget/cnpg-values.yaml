@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
+cluster:
+  name: agentgateway-budget-postgres
+  spec:
+    storage:
+      size: 10Gi
+    bootstrap:
+      initdb:
+        database: budget
+        owner: budget

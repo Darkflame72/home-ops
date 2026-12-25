@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
+cluster:
+  name: pocket-id-postgres
+  spec:
+    storage:
+      size: 10Gi
+    bootstrap:
+      initdb:
+        database: pocket_id
+        owner: pocket_id
+    postgresql:
+      parameters:
+        max_connections: '100'
+        shared_buffers: 128MB

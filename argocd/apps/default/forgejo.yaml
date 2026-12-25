@@ -16,6 +16,13 @@ spec:
       path: apps/default/forgejo
       targetRevision: main
       ref: repo
+    - repoURL: "https://github.com/Darkflame72/home-ops.git"
+      path: charts/cnpg
+      targetRevision: main
+      helm:
+        releaseName: forgejo-cnpg
+        valueFiles:
+          - $repo/apps/default/forgejo/cnpg-values.yaml
     - repoURL: code.forgejo.org/forgejo-helm
       chart: forgejo
       targetRevision: 17.3.5

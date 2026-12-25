@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
+cluster:
+  name: skills-postgres
+  spec:
+    bootstrap:
+      initdb:
+        database: skills
+        owner: skills
+    storage:
+      size: 10Gi

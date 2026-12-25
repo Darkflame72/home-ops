@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../charts/cnpg/values.schema.json
+cluster:
+  name: immich-pg18
+  spec:
+    storage:
+      size: 25Gi
+    bootstrap:
+      initdb:
+        database: immich
+        owner: immich
+    postgresql:
+      shared_preload_libraries:
+      - vchord.so
+    env:
+    - name: AWS_DEFAULT_REGION
+      valueFrom:
+        secretKeyRef:
+          name: cnpg-backup-secret
+          key: REGION
