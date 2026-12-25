@@ -4,6 +4,9 @@ kind: HTTPRoute
 metadata:
   name: home-assistant
   namespace: security
+  annotations:
+    # Gatus has a direct internal-gateway HTTP check for this route.
+    gatus.home-operations.com/enabled: "false"
 spec:
   hostnames:
     - ha.darkflame.dev

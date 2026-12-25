@@ -100,6 +100,10 @@ service:
         targetPort: ratelimit
 route:
   app:
+    annotations:
+      # Use an explicit HTTP check in Gatus; the sidecar's guarded check only
+      # verifies public DNS and does not probe this internal-only route.
+      gatus.home-operations.com/enabled: "false"
     hostnames:
       - budget.darkflame.dev
     parentRefs:

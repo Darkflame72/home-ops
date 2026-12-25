@@ -125,6 +125,30 @@ endpoints:
       - "[STATUS] == 200"
     alerts: *alerts
 
+  - name: agentgateway-budget
+    group: internal
+    url: https://budget.darkflame.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts: *alerts
+
+  - name: home-assistant
+    group: internal
+    url: https://ha.darkflame.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts: *alerts
+
+  - name: pocket-id-internal
+    group: internal
+    url: https://id.darkflame.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+    alerts: *alerts
+
   - name: atuin
     group: internal
     url: https://sh.darkflame.dev
