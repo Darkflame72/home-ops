@@ -58,6 +58,12 @@ persistence:
       - path: /app/policies.yaml
         subPath: policies.yaml
         readOnly: true
+defaultPodOptions:
+  annotations:
+    instrumentation.opentelemetry.io/inject-sdk: agentgateway-guardrails
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
 service:
   app:
     controller: guardrails
