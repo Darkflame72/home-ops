@@ -5,7 +5,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/darkflame72/agentgateway-budget
-          tag: main@sha256:74f01c22e4d565d10a38ba5130fcc8a3ad6a3934b9f80062fb879b39de94369e
+          tag: main@sha256:38d42d63cf6116d751bcd20cb026b1be1361a4e80a000b999673d3303d962ded
           pullPolicy: IfNotPresent
         ports:
           - name: http
