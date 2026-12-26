@@ -3,7 +3,11 @@ controllers:
   guardrails:
     type: deployment
     replicas: 1
+    annotations:
+      reloader.stakater.com/auto: "true"
     pod:
+      annotations:
+        home-ops.darkflame.dev/policy-revision: "response-threshold-0.9"
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
