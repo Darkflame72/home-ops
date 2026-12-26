@@ -42,6 +42,19 @@ cilium:
       selector:
         gateway.networking.k8s.io/gateway-name: waypoint
       port: "15008"
+  additionalPolicies:
+    - name: grafana-postgres-dns-egress
+      selector:
+        cnpg.io/cluster: grafana-postgres
+      defaultDeny:
+        ingress: false
+        egress: false
+      dnsProfile: names
+      dnsNames:
+        - grafana-postgres-rw.observability.svc.cluster.local
+        - grafana-postgres-rw.observability.svc.cluster.local.observability.svc.cluster.local
+        - grafana-postgres-rw.observability.svc.cluster.local.svc.cluster.local
+        - grafana-postgres-rw.observability.svc.cluster.local.cluster.local
   ingress:
     - name: external-gateway
       namespace: network
