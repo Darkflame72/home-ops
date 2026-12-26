@@ -1,6 +1,30 @@
 config:
   logging:
     level: debug
+  telemetry:
+    traces:
+      endpoint: http://opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local:4317
+      protocol: grpc
+    logs:
+      endpoint: http://opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local:4317
+      protocol: grpc
+    metrics:
+      endpoint: http://opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local:4317
+      protocol: grpc
+  metrics:
+    bindAddress: ":8443"
+    secure: false
+  runtimeDefaults:
+    telemetry:
+      traces:
+        endpoint: http://opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local:4317
+        protocol: grpc
+      logs:
+        endpoint: http://opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local:4317
+        protocol: grpc
+      metrics:
+        endpoint: http://opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local:4317
+        protocol: grpc
   sessions:
     automaticRecovery: true
   server:
@@ -15,6 +39,10 @@ database:
 
 
 controller:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
   substrateClientCertificate:
     enabled: true
 

@@ -114,6 +114,10 @@ cilium:
       selector:
         app: ate-api-server
       port: "8445"
+    - namespace: observability
+      selector:
+        app.kubernetes.io/name: opentelemetry-kube-stack-gateway-collector
+      port: "4317"
     - namespace: kagent
       selector:
         cnpg.io/cluster: kagent-postgres

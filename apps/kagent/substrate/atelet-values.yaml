@@ -1,3 +1,7 @@
+otel:
+  endpoint: http://opentelemetry-kube-stack-gateway-collector.observability.svc.cluster.local:4317
+  traces:
+    samplingRatio: 0.1
 preview:
   - PerTemplateSnapshotLocation
   - GoldenEgressPolicy
