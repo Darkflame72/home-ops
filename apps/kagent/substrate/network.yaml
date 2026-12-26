@@ -118,6 +118,10 @@ cilium:
       selector:
         app.kubernetes.io/name: opentelemetry-kube-stack-gateway-collector
       port: "4317"
+    - namespace: observability
+      selector:
+        app.kubernetes.io/name: opentelemetry-kube-stack-gateway-collector
+      port: "15008"
     - namespace: kagent
       selector:
         cnpg.io/cluster: kagent-postgres
