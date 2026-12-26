@@ -15,6 +15,7 @@ spec:
         - source:
             principals:
               - cluster.local/ns/agents/sa/agentgateway-proxy
+              - cluster.local/ns/agents/sa/agentgateway-budget
               - cluster.local/ns/agents/sa/waypoint
               - cluster.local/ns/comms/sa/gotosocial
               - cluster.local/ns/comms/sa/waypoint
