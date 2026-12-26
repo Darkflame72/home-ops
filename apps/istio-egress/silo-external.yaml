@@ -188,6 +188,7 @@ spec:
               - cluster.local/ns/security/sa/infisical-infisical
               - cluster.local/ns/agents/sa/waypoint
               - cluster.local/ns/agents/sa/default
+              - cluster.local/ns/agents/sa/agentgateway-budget
       to:
         - operation:
             ports:
