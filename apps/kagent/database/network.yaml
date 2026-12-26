@@ -1,5 +1,17 @@
 cilium:
   additionalPolicies:
+    - name: kagent-postgres-role-bootstrap-egress
+      selector:
+        job-name: kagent-postgres-role-bootstrap
+      defaultDeny:
+        ingress: false
+        egress: true
+      dnsProfile: both
+      egressEndpoints:
+        - namespace: kagent
+          selector:
+            cnpg.io/cluster: kagent-postgres
+          port: "5432"
     - name: kagent-postgres-isolation
       selector:
         cnpg.io/cluster: kagent-postgres
