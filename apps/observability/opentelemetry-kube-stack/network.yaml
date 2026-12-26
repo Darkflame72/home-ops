@@ -85,6 +85,14 @@ cilium:
             - namespace: security
               selector:
                 io.cilium.k8s.policy.serviceaccount: waypoint
+        - port: "4318"
+          sources:
+            - namespace: agents
+              selector:
+                io.cilium.k8s.policy.serviceaccount: agentgateway-guardrails
+            - namespace: agents
+              selector:
+                io.cilium.k8s.policy.serviceaccount: agentgateway-budget
         - port: "4317"
           sources:
             - namespace: istio-system

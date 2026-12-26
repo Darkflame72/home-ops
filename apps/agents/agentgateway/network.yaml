@@ -123,6 +123,11 @@ cilium:
         ingress: true
         egress: true
       dnsEnabled: true
+      egressEndpoints:
+        - namespace: observability
+          selector:
+            app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+          port: "4318"
       ingressEndpoints:
         - namespace: agents
           selector:
