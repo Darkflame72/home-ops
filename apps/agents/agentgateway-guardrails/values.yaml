@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/refs/heads/main/charts/other/app-template/values.schema.json
+controllers:
+  guardrails:
+    type: deployment
+    replicas: 1
+    pod:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+    containers:
+      app:
+        image:
+          repository: ghcr.io/darkflame72/agentgateway-guardrails
+          tag: sha-235bbf7
+          pullPolicy: IfNotPresent
+        command: []
+        args: ["--config", "/app/policies.yaml"]
+        env:
+          OPENAI_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: agentgateway-guardrails-openai
+                key: OPENAI_API_KEY
+        ports:
+          - name: extproc
+            containerPort: 9000
+            protocol: TCP
+          - name: health
+            containerPort: 9001
+            protocol: TCP
+        probes:
+          liveness: &healthProbe
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: health
+          readiness: *healthProbe
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+persistence:
+  policies:
+    type: configMap
+    name: agentgateway-guardrails
+    globalMounts:
+      - path: /app/policies.yaml
+        subPath: policies.yaml
+        readOnly: true
+service:
+  app:
+    controller: guardrails
+    ports:
+      extproc:
+        port: 9000
+        targetPort: extproc
+        protocol: TCP

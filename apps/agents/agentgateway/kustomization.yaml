@@ -16,4 +16,3 @@ resources:
   - ./codex.yaml
   - ./openai.yaml
   - ./mistral.yaml
-  - ./guardrails.yaml
