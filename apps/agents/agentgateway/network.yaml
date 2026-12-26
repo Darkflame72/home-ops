@@ -13,6 +13,7 @@ cilium:
         - pi.dev
         - api.mistral.ai
         - agentgateway-budget.agents.svc.cluster.local
+        - id.darkflame.dev
       egressEntities:
         - entity: kube-apiserver
       egressEndpoints:
