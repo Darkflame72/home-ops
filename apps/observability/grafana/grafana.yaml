@@ -14,6 +14,13 @@ spec:
       check_for_plugin_updates: "false"
       feedback_links_enabled: "false"
       reporting_enabled: "false"
+    database:
+      type: postgres
+      host: grafana-postgres-rw:5432
+      name: grafana
+      user: grafana
+      password: ${DB_PASSWORD}
+      ssl_mode: disable
     auth.anonymous:
       enabled: "false"
     auth:
@@ -62,6 +69,11 @@ spec:
           containers:
             - name: grafana
               env:
+                - name: DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: grafana-postgres-app
+                      key: password
                 - name: AUTH_CLIENT_ID
                   valueFrom:
                     secretKeyRef:

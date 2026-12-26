@@ -30,6 +30,10 @@ cilium:
       selector:
         app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
       port: "15008"
+    - namespace: observability
+      selector:
+        cnpg.io/cluster: grafana-postgres
+      port: "5432"
     - namespace: network
       selector:
         gateway.networking.k8s.io/gateway-name: envoy-external
