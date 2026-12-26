@@ -9,3 +9,4 @@ resources:
   - ./httproute.yaml
   - ./control-plane-collector.yaml
   - ./daemon-collector-authorizationpolicy.yaml
+  - ./gateway-collector-authorizationpolicy.yaml

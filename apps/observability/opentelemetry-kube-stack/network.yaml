@@ -32,6 +32,23 @@ cilium:
         - namespace: observability
           selector: {}
           port: "15008"
+        - port: "15008"
+          sources:
+            - namespace: kagent
+              selector:
+                io.cilium.k8s.policy.serviceaccount: kagent-controller
+            - namespace: kagent
+              selector:
+                io.cilium.k8s.policy.serviceaccount: kagent-default
+            - namespace: ate-system
+              selector:
+                io.cilium.k8s.policy.serviceaccount: ate-controller
+            - namespace: ate-system
+              selector:
+                io.cilium.k8s.policy.serviceaccount: ate-api-server
+            - namespace: ate-system
+              selector:
+                io.cilium.k8s.policy.serviceaccount: atelet
         - namespace: argocd
           selector:
             app.kubernetes.io/name: argocd-notifications-controller
