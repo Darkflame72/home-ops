@@ -41,7 +41,7 @@ spec:
       role_attribute_path: contains(groups, 'grafana-admins') && 'Admin' || 'Viewer'
       role_attribute_strict: "true"
       allow_assign_grafana_admin: "true"
-      allow_sign_up: "false"
+      allow_sign_up: "true"
       use_pkce: "true"
       use_refresh_token: "true"
     log:
