@@ -83,6 +83,8 @@ controllers:
                 port: http
               periodSeconds: 30
 defaultPodOptions:
+  annotations:
+    instrumentation.opentelemetry.io/inject-sdk: agentgateway-budget
   securityContext:
     seccompProfile:
       type: RuntimeDefault
