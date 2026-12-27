@@ -25,7 +25,7 @@ spec:
           - $repo/apps/observability/gatus/cnpg-values.yaml
     - repoURL: ghcr.io/bjw-s-labs/helm
       chart: app-template
-      targetRevision: 5.4.0
+      targetRevision: 5.5.1
       helm:
         releaseName: gatus
         valueFiles:
