@@ -17,7 +17,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/darkflame72/agentgateway-guardrails
-          tag: sha-40bd6f4@sha256:701f33bf53e0866e359e93c18afb6e6d7d895439b941a81ced7a010f4311ff2a
+          tag: sha-b8bf89b@sha256:eebe508088197260beb9401b7f2615aedb391d48b43a1af96c227c3f7954a980
           pullPolicy: IfNotPresent
         command: []
         args: ["--config", "/app/policies.yaml"]
